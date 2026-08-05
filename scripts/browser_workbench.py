@@ -44,6 +44,8 @@ except ImportError:  # Direct ``python scripts/browser_workbench.py`` execution.
 
 PLAYWRIGHT_VERSION = "1.58.0"
 BRIDGE_ROUTE = "/ai-ocr"
+EXPECTED_MAXIMUM_INPUT_BYTES = 20 * 1024 * 1024
+EXPECTED_MAXIMUM_PAGE_COUNT = 10
 BRIDGE_PROJECT = Path("samples/Tairitsua.Monica.AI.OCR.Bridge/Tairitsua.Monica.AI.OCR.Bridge.csproj")
 PACKAGED_BRIDGE_PROJECT = "PackagedOcrWorkbench.csproj"
 
@@ -54,6 +56,7 @@ using Tairitsua.Monica.AI.OCR.PaddleOCR.Modules;
 using Tairitsua.Monica.AI.OCR.UI.Modules;
 
 var builder = WebApplication.CreateBuilder(args);
+var ocrLimits = builder.Configuration.GetSection("Ocr:Limits");
 
 static Uri ReadServiceAddress(IConfiguration configuration, string key, string fallback) =>
     new(configuration[key] ?? fallback, UriKind.Absolute);
@@ -61,11 +64,11 @@ static Uri ReadServiceAddress(IConfiguration configuration, string key, string f
 var ocrV6Address = ReadServiceAddress(
     builder.Configuration,
     "PaddleOCR:Processors:PPOcrV6:BaseAddress",
-    "http://127.0.0.1:8080/");
+    "http://127.0.0.1:8081/");
 var structureV3Address = ReadServiceAddress(
     builder.Configuration,
     "PaddleOCR:Processors:PPStructureV3:BaseAddress",
-    "http://127.0.0.1:8082/");
+    "http://127.0.0.1:8083/");
 var ocrVl16Address = ReadServiceAddress(
     builder.Configuration,
     "PaddleOCR:Processors:PaddleOcrVl16:BaseAddress",
@@ -79,7 +82,15 @@ builder.AddMonica(monica =>
         options.AppName = "Monica OCR";
     });
 
-    monica.AddOcr()
+    monica.AddOcr(options =>
+        {
+            options.MaximumInputBytes = ocrLimits.GetValue(
+                nameof(options.MaximumInputBytes),
+                options.MaximumInputBytes);
+            options.MaximumPageCount = ocrLimits.GetValue(
+                nameof(options.MaximumPageCount),
+                options.MaximumPageCount);
+        })
         .AddPaddleOcrV6(options => options.BaseAddress = ocrV6Address)
         .AddPaddleStructureV3(options => options.BaseAddress = structureV3Address)
         .AddPaddleOcrVl16(options => options.BaseAddress = ocrVl16Address);
@@ -115,6 +126,7 @@ class LocaleText:
     cancelling: str
     cancelled_message: str
     health_available: str
+    limit_summary: str
 
 
 @dataclass(frozen=True, slots=True)
@@ -130,9 +142,9 @@ LOCALES = {
     "en-US": LocaleText(
         "en-US",
         "OCR Workbench",
-        "Text / Markdown",
+        "Text",
         "Layout",
-        "Canonical JSON",
+        "JSON",
         "Canonical JSON",
         "Plain text",
         "Markdown and assets (ZIP)",
@@ -142,13 +154,14 @@ LOCALES = {
         "Cancelling…",
         "The OCR operation was cancelled.",
         "Processor available",
+        "Up to 20 MiB per document · up to 10 pages per result",
     ),
     "zh-CN": LocaleText(
         "zh-CN",
         "OCR 工作台",
-        "文本 / Markdown",
+        "文本",
         "版面",
-        "标准 JSON",
+        "JSON",
         "标准 JSON",
         "纯文本",
         "Markdown 与资源（ZIP）",
@@ -158,6 +171,7 @@ LOCALES = {
         "正在取消…",
         "OCR 操作已取消。",
         "Processor 可用",
+        "每份文档最多 20 MiB · 每次结果最多 10 页",
     ),
 }
 
@@ -318,7 +332,7 @@ def _run_dotnet_with_log(
     )
     if completed.returncode != 0:
         raise BrowserWorkbenchFailure(
-            f"packaged-host command failed ({completed.returncode}): {' '.join(command)}"
+            f"dotnet host command failed ({completed.returncode}): {' '.join(command)}"
             + (f"\n{output}" if output else "")
         )
 
@@ -346,6 +360,22 @@ def prepare_bridge_host(
         )
         bridge_project = root / BRIDGE_PROJECT
         require(bridge_project.is_file(), f"bridge project not found: {bridge_project}")
+        _run_dotnet_with_log(
+            [
+                dotnet,
+                "build",
+                str(bridge_project),
+                "--configuration",
+                "Release",
+                "--nologo",
+                "--verbosity",
+                "minimal",
+                "--disable-build-servers",
+                "-warnaserror",
+            ],
+            root,
+            artifact_directory / "project-host-build.log",
+        )
         yield BridgeHost(root, BRIDGE_PROJECT, dotnet, "project")
         return
 
@@ -573,28 +603,30 @@ class BridgeProcess(AbstractContextManager["BridgeProcess"]):
             raise BrowserWorkbenchFailure("the bridge process is already running")
         environment = os.environ.copy()
         bridge_variables = {
-                "ASPNETCORE_ENVIRONMENT": "Development",
-                "DOTNET_NOLOGO": "1",
-                # On Windows-hosted .NET invoked from WSL, localhost reaches
-                # the WSL fixture servers through localhost forwarding. Keep
-                # those test-only loopback calls out of any inherited proxy;
-                # otherwise HttpClient can receive a proxy-generated 502 even
-                # though the service is healthy and directly reachable.
-                "NO_PROXY": "127.0.0.1,localhost",
-                "no_proxy": "127.0.0.1,localhost",
-                "PaddleOCR__Processors__PPOcrV6__BaseAddress":
-                    f"http://127.0.0.1:{self._fixture_ports[0]}/",
-                "PaddleOCR__Processors__PPStructureV3__BaseAddress":
-                    f"http://127.0.0.1:{self._fixture_ports[1]}/",
-                "PaddleOCR__Processors__PaddleOcrVl16__BaseAddress":
-                    f"http://127.0.0.1:{self._fixture_ports[2]}/",
+            "ASPNETCORE_ENVIRONMENT": "Development",
+            "DOTNET_NOLOGO": "1",
+            # On Windows-hosted .NET invoked from WSL, localhost reaches
+            # the WSL fixture servers through localhost forwarding. Keep
+            # those test-only loopback calls out of any inherited proxy;
+            # otherwise HttpClient can receive a proxy-generated 502 even
+            # though the service is healthy and directly reachable.
+            "NO_PROXY": "127.0.0.1,localhost",
+            "no_proxy": "127.0.0.1,localhost",
+            "PaddleOCR__Processors__PPOcrV6__BaseAddress":
+                f"http://127.0.0.1:{self._fixture_ports[0]}/",
+            "PaddleOCR__Processors__PPStructureV3__BaseAddress":
+                f"http://127.0.0.1:{self._fixture_ports[1]}/",
+            "PaddleOCR__Processors__PaddleOcrVl16__BaseAddress":
+                f"http://127.0.0.1:{self._fixture_ports[2]}/",
+            "Ocr__Limits__MaximumInputBytes": str(EXPECTED_MAXIMUM_INPUT_BYTES),
+            "Ocr__Limits__MaximumPageCount": str(EXPECTED_MAXIMUM_PAGE_COUNT),
         }
         environment.update(bridge_variables)
         if dotnet_uses_windows_runtime(self._host.dotnet):
             # WSL forwards newly-created variables to Windows executables only
             # when they are declared in WSLENV. Without this, dotnet silently
-            # reads the bridge's checked-in 8080/8082/8084 defaults instead of
-            # the task-owned fixture ports.
+            # reads checked-in configuration instead of the task-owned fixture
+            # ports and deterministic host limits.
             forwarded = ":".join(bridge_variables)
             inherited = environment.get("WSLENV", "")
             environment["WSLENV"] = ":".join(filter(None, (inherited, forwarded)))
@@ -1391,6 +1423,19 @@ def run_context(
         require(page.url.endswith(BRIDGE_ROUTE), "the workbench route changed unexpectedly")
         require(labels.page_title in page.title(), "the localized document title was not applied")
         require(page.get_by_role("main").count() == 1, "the workbench must expose one main landmark")
+        limit_summary = page.get_by_test_id("ocr-limit-summary")
+        limit_summary.wait_for(state="visible")
+        require(
+            labels.limit_summary in limit_summary.inner_text(),
+            "the effective OCR host limits are not visible or localized",
+        )
+        require(
+            limit_summary.get_attribute("data-maximum-input-bytes")
+            == str(EXPECTED_MAXIMUM_INPUT_BYTES)
+            and limit_summary.get_attribute("data-maximum-page-count")
+            == str(EXPECTED_MAXIMUM_PAGE_COUNT),
+            "the rendered OCR limit summary does not match the configured host values",
+        )
 
         upload_document(page, sample_document)
         downloads = artifact_directory / "downloads" / labels.culture
@@ -1434,6 +1479,63 @@ def run_context(
 
         activate_tab(page, labels.layout_tab)
         assert_accessibility_and_containment(page)
+        page.wait_for_function(
+            "() => document.querySelectorAll('#mud-snackbar-container .mud-snackbar').length === 0",
+            timeout=10_000,
+        )
+        preview_target = (
+            page.get_by_test_id("ocr-result-explorer")
+            if viewport["width"] <= 600
+            else page.get_by_test_id("ocr-review-workspace")
+        )
+        preview_target.evaluate(
+            "element => element.scrollIntoView({ block: 'start', inline: 'nearest' })"
+        )
+        page.wait_for_timeout(150)
+        demo_screenshot = artifact_directory / (
+            f"{labels.culture}-{viewport['width']}x{viewport['height']}-demo.png"
+        )
+        mobile_demo = viewport["width"] <= 600
+        if mobile_demo:
+            preview_target.evaluate(
+                """
+                element => {
+                    const results = element.querySelector('[data-testid="ocr-result-elements"]');
+                    if (!results) {
+                        throw new Error('the mobile demo result list is missing');
+                    }
+                    results.dataset.ocrDemoMaxHeight = results.style.maxHeight;
+                    results.dataset.ocrDemoOverflowY = results.style.overflowY;
+                    for (const child of Array.from(results.children).slice(1)) {
+                        child.dataset.ocrDemoHidden = child.hidden ? 'true' : 'false';
+                        child.hidden = true;
+                    }
+                    results.style.maxHeight = 'none';
+                    results.style.overflowY = 'visible';
+                }
+                """
+            )
+        try:
+            preview_target.screenshot(path=str(demo_screenshot))
+        finally:
+            if mobile_demo:
+                preview_target.evaluate(
+                    """
+                    element => {
+                        const results = element.querySelector('[data-testid="ocr-result-elements"]');
+                        for (const child of Array.from(results.children)) {
+                            if (child.dataset.ocrDemoHidden !== undefined) {
+                                child.hidden = child.dataset.ocrDemoHidden === 'true';
+                                delete child.dataset.ocrDemoHidden;
+                            }
+                        }
+                        results.style.maxHeight = results.dataset.ocrDemoMaxHeight;
+                        results.style.overflowY = results.dataset.ocrDemoOverflowY;
+                        delete results.dataset.ocrDemoMaxHeight;
+                        delete results.dataset.ocrDemoOverflowY;
+                    }
+                    """
+                )
         screenshot = artifact_directory / f"{labels.culture}-{viewport['width']}x{viewport['height']}.png"
         page.screenshot(path=str(screenshot), full_page=True)
         trace = artifact_directory / f"{labels.culture}-{viewport['width']}x{viewport['height']}-trace.zip"
@@ -1447,6 +1549,7 @@ def run_context(
             "progressSamples": processor_runs,
             "consoleWarnings": warnings,
             "failedRequests": requests_failed,
+            "demoScreenshot": str(demo_screenshot),
             "screenshot": str(screenshot),
             "trace": str(trace),
         }

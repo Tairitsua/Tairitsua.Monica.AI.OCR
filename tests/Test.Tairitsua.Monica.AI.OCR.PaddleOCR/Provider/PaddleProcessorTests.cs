@@ -61,6 +61,83 @@ public sealed class PaddleProcessorTests
     }
 
     [Theory]
+    [InlineData("inputBytes", OcrLimitKind.InputBytes)]
+    [InlineData("pageCount", OcrLimitKind.PageCount)]
+    [InlineData("pageDimension", OcrLimitKind.PageDimension)]
+    [InlineData("pagePixels", OcrLimitKind.PagePixels)]
+    [InlineData("documentPixels", OcrLimitKind.DocumentPixels)]
+    public async Task StructuredGatewayLimitViolationsAreMappedWithoutServerProse(
+        string wireKind,
+        OcrLimitKind expectedKind)
+    {
+        const long limit = 100;
+        const long actual = 101;
+        var handler = new DelegateHttpMessageHandler((_, _) => Task.FromResult(Json(
+            HttpStatusCode.RequestEntityTooLarge,
+            JsonSerializer.Serialize(new
+            {
+                detail = new
+                {
+                    code = "ocrLimitExceeded",
+                    kind = wireKind,
+                    limit,
+                    actual,
+                    message = "secret server prose"
+                }
+            }))));
+
+        var act = () => CreateRecognizer(new TestHttpClientFactory(handler))
+            .RecognizeAsync(new OcrRecognitionRequest(Jpeg()), cancellationToken: TestContext.Current.CancellationToken);
+
+        var error = await act.Should().ThrowAsync<OcrException>();
+        error.Which.ErrorCode.Should().Be(OcrErrorCode.PayloadTooLarge);
+        error.Which.LimitViolation.Should().Be(new OcrLimitViolation(expectedKind, limit, actual));
+        error.Which.Message.Should().NotContain("secret");
+    }
+
+    [Theory]
+    [InlineData("{\"detail\":\"secret server prose\"}")]
+    [InlineData("{\"detail\":{\"code\":\"unknown\",\"kind\":\"inputBytes\",\"limit\":100}}")]
+    public async Task UnknownPayloadTooLargeResponsesUseGenericFallback(string payload)
+    {
+        var handler = new DelegateHttpMessageHandler((_, _) => Task.FromResult(Json(
+            HttpStatusCode.RequestEntityTooLarge,
+            payload)));
+
+        var act = () => CreateRecognizer(new TestHttpClientFactory(handler))
+            .RecognizeAsync(new OcrRecognitionRequest(Jpeg()), cancellationToken: TestContext.Current.CancellationToken);
+
+        var error = await act.Should().ThrowAsync<OcrException>();
+        error.Which.ErrorCode.Should().Be(OcrErrorCode.PayloadTooLarge);
+        error.Which.LimitViolation.Should().BeNull();
+        error.Which.Message.Should().Be("The PaddleOCR companion service rejected the operation.");
+        error.Which.Message.Should().NotContain("secret");
+    }
+
+    [Fact]
+    public async Task OversizedPayloadTooLargeResponseIsBoundedAndUsesGenericFallback()
+    {
+        var responseStream = new CountingReadStream(
+            new MemoryStream(Encoding.UTF8.GetBytes(
+                $"{{\"detail\":\"secret-{new string('x', 1024 * 1024)}\"}}")));
+        var handler = new DelegateHttpMessageHandler((_, _) => Task.FromResult(new HttpResponseMessage(
+            HttpStatusCode.RequestEntityTooLarge)
+        {
+            Content = new StreamContent(responseStream)
+        }));
+
+        var act = () => CreateRecognizer(new TestHttpClientFactory(handler))
+            .RecognizeAsync(new OcrRecognitionRequest(Jpeg()), cancellationToken: TestContext.Current.CancellationToken);
+
+        var error = await act.Should().ThrowAsync<OcrException>();
+        error.Which.ErrorCode.Should().Be(OcrErrorCode.PayloadTooLarge);
+        error.Which.LimitViolation.Should().BeNull();
+        error.Which.Message.Should().Be("The PaddleOCR companion service rejected the operation.");
+        error.Which.Message.Should().NotContain("secret");
+        responseStream.BytesRead.Should().BeLessThanOrEqualTo(16 * 1024 + 1);
+    }
+
+    [Theory]
     [InlineData("submit", 307)]
     [InlineData("status", 308)]
     [InlineData("result", 307)]
@@ -437,6 +514,7 @@ public sealed class PaddleProcessorTests
     public async Task CancellationDeletesRunningJob()
     {
         var deleteObserved = false;
+        var deleteResponseStream = new CountingReadStream(new MemoryStream(new byte[1024 * 1024]));
         var statusRequestStarted = new TaskCompletionSource(
             TaskCreationOptions.RunContinuationsAsynchronously);
         var handler = new DelegateHttpMessageHandler(async (request, cancellationToken) =>
@@ -449,7 +527,10 @@ public sealed class PaddleProcessorTests
             if (request.Method == HttpMethod.Delete)
             {
                 deleteObserved = true;
-                return Json(HttpStatusCode.OK, Status("canceled", "completed", 0, 2));
+                return new HttpResponseMessage(HttpStatusCode.OK)
+                {
+                    Content = new StreamContent(deleteResponseStream)
+                };
             }
 
             statusRequestStarted.TrySetResult();
@@ -468,6 +549,7 @@ public sealed class PaddleProcessorTests
 
         await act.Should().ThrowAsync<OperationCanceledException>();
         deleteObserved.Should().BeTrue();
+        deleteResponseStream.BytesRead.Should().Be(0);
     }
 
     [Fact]
@@ -901,5 +983,65 @@ public sealed class PaddleProcessorTests
         internal List<OcrOperationProgress> Values { get; } = [];
 
         public void Report(OcrOperationProgress value) => Values.Add(value);
+    }
+
+    private sealed class CountingReadStream(Stream inner) : Stream
+    {
+        internal long BytesRead { get; private set; }
+
+        public override bool CanRead => inner.CanRead;
+
+        public override bool CanSeek => inner.CanSeek;
+
+        public override bool CanWrite => false;
+
+        public override long Length => inner.Length;
+
+        public override long Position
+        {
+            get => inner.Position;
+            set => inner.Position = value;
+        }
+
+        public override void Flush() => inner.Flush();
+
+        public override int Read(byte[] buffer, int offset, int count)
+        {
+            var read = inner.Read(buffer, offset, count);
+            BytesRead += read;
+            return read;
+        }
+
+        public override int Read(Span<byte> buffer)
+        {
+            var read = inner.Read(buffer);
+            BytesRead += read;
+            return read;
+        }
+
+        public override async ValueTask<int> ReadAsync(
+            Memory<byte> buffer,
+            CancellationToken cancellationToken = default)
+        {
+            var read = await inner.ReadAsync(buffer, cancellationToken);
+            BytesRead += read;
+            return read;
+        }
+
+        public override long Seek(long offset, SeekOrigin origin) => inner.Seek(offset, origin);
+
+        public override void SetLength(long value) => throw new NotSupportedException();
+
+        public override void Write(byte[] buffer, int offset, int count) => throw new NotSupportedException();
+
+        protected override void Dispose(bool disposing)
+        {
+            if (disposing)
+            {
+                inner.Dispose();
+            }
+
+            base.Dispose(disposing);
+        }
     }
 }

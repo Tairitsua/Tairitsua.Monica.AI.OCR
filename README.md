@@ -1,5 +1,19 @@
 # Tairitsua.Monica.AI.OCR
 
+<p align="center">
+  <img src="https://raw.githubusercontent.com/Tairitsua/Tairitsua.Monica.AI.OCR/main/monica-compatibility-mark.png" alt="Monica Compatibility Mark" width="128" />
+</p>
+
+<p align="center">
+  <a href="https://www.nuget.org/packages/Tairitsua.Monica.AI.OCR"><img src="https://img.shields.io/nuget/vpre/Tairitsua.Monica.AI.OCR.svg" alt="NuGet"></a>
+  <a href="https://github.com/Tairitsua/Tairitsua.Monica.AI.OCR/actions/workflows/ci.yml"><img src="https://github.com/Tairitsua/Tairitsua.Monica.AI.OCR/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-10B981.svg" alt="License: MIT"></a>
+</p>
+
+<p align="center">
+  English | <a href="README.zh_CN.md">简体中文</a>
+</p>
+
 Provider-neutral text recognition and document parsing for Monica, with three
 PaddleOCR 3.7 processors, progress-aware companion services, and a localized
 visual review workbench.
@@ -10,12 +24,31 @@ This repository publishes version `0.1.0-alpha.1` of three NuGet packages:
 
 | Package | Purpose |
 | --- | --- |
-| `Tairitsua.Monica.AI.OCR` | Provider-neutral processor catalog, typed recognition/parsing contracts, progress, geometry, results, and Facades |
+| `Tairitsua.Monica.AI.OCR` | Provider-neutral processor catalog, application service interfaces, typed recognition/parsing contracts, progress, geometry, and results |
 | `Tairitsua.Monica.AI.OCR.PaddleOCR` | One connector package containing additive PP-OCRv6, PP-StructureV3, and PaddleOCR-VL-1.6 Monica modules |
 | `Tairitsua.Monica.AI.OCR.UI` | Localized, provider-neutral `/ai-ocr` test and review workbench |
 
 All Monica dependencies are exact NuGet references to `1.0.0-rc.6`. There is no
 local Monica source override.
+
+## Workbench preview
+
+The package-only browser gate exercises the same responsive, localized
+workbench that ships in the UI NuGet package.
+
+### Desktop
+
+<p align="center">
+  <img src="https://raw.githubusercontent.com/Tairitsua/Tairitsua.Monica.AI.OCR/main/docs/images/ocr-workbench-en-desktop.png" alt="OCR workbench in English at desktop width" width="49%" />
+  <img src="https://raw.githubusercontent.com/Tairitsua/Tairitsua.Monica.AI.OCR/main/docs/images/ocr-workbench-zh-desktop.png" alt="OCR workbench in Simplified Chinese at desktop width" width="49%" />
+</p>
+
+### Narrow viewport
+
+<p align="center">
+  <img src="https://raw.githubusercontent.com/Tairitsua/Tairitsua.Monica.AI.OCR/main/docs/images/ocr-workbench-en-mobile.png" alt="OCR workbench in English at narrow width" width="366" />
+  <img src="https://raw.githubusercontent.com/Tairitsua/Tairitsua.Monica.AI.OCR/main/docs/images/ocr-workbench-zh-mobile.png" alt="OCR workbench in Simplified Chinese at narrow width" width="366" />
+</p>
 
 ## Choose a processor
 
@@ -64,9 +97,9 @@ builder.AddMonica(monica =>
             options.MaximumPageCount = 10;
         })
         .AddPaddleOcrV6(options =>
-            options.BaseAddress = new Uri("http://127.0.0.1:8080/"))
+            options.BaseAddress = new Uri("http://127.0.0.1:8081/"))
         .AddPaddleStructureV3(options =>
-            options.BaseAddress = new Uri("http://127.0.0.1:8082/"))
+            options.BaseAddress = new Uri("http://127.0.0.1:8083/"))
         .AddPaddleOcrVl16(options =>
             options.BaseAddress = new Uri("http://127.0.0.1:8084/"));
 
@@ -76,18 +109,40 @@ builder.AddMonica(monica =>
 });
 ```
 
-For the default local endpoints, `.AddPaddleOcrProcessors()` replaces the three
-explicit provider calls.
+The explicit addresses above match the GPU-only Compose profiles. The
+`.AddPaddleOcrProcessors()` convenience method retains the package defaults on
+ports 8080/8082/8084 for CPU-first or mixed local deployments.
 
-## Host/application API (Facades)
+### Input and result limits
+
+The Monica host owns the limits that apply consistently across processors. The
+workbench displays their effective values beside the document picker.
+
+| Host option | Default | Valid range |
+| --- | ---: | ---: |
+| `MaximumInputBytes` | 20 MiB | 1 KiB–100 MiB |
+| `MaximumPageCount` | 10 pages | 1–1,000 pages |
+
+The sample Bridge binds these values from `Ocr:Limits` in `appsettings.json`;
+normal ASP.NET Core overrides such as
+`Ocr__Limits__MaximumInputBytes=52428800` work as expected.
+
+Paddle companion containers independently protect decoded images. Their
+defaults are configurable with `OCR_MAX_INPUT_BYTES` (20 MiB),
+`OCR_MAX_PAGES` (10), `OCR_MAX_PAGE_DIMENSION` (16,384 px),
+`OCR_MAX_PAGE_PIXELS` (50,000,000), and `OCR_MAX_DOCUMENT_PIXELS`
+(100,000,000). Keep the shared byte/page values aligned with the Monica host.
+When any limit is exceeded, the client reports the specific limit category and
+threshold instead of a generic HTTP 413 message.
+
+## Application API (interfaces)
 
 Text recognition and structured parsing are intentionally separate operations.
-Boundary code in host applications, Minimal APIs, and UIs injects
-`OcrRecognitionFacade` or `DocumentParsingFacade` and selects a processor by
-stable ID.
+Application and module code injects `IOcrRecognitionService` or
+`IDocumentParsingService` and selects a processor by stable ID.
 
 ```csharp
-using Tairitsua.Monica.AI.OCR.Facades;
+using Tairitsua.Monica.AI.OCR.Abstractions;
 using Tairitsua.Monica.AI.OCR.Models;
 
 var progress = new Progress<OcrOperationProgress>(update =>
@@ -96,7 +151,7 @@ var progress = new Progress<OcrOperationProgress>(update =>
     // ETA is populated only after at least one page has completed.
 });
 
-var recognition = await recognitionFacade.RecognizeAsync(
+var recognition = await recognitionService.RecognizeAsync(
     "paddle.pp-ocrv6",
     await File.ReadAllBytesAsync("invoice.png", cancellationToken),
     "invoice.png",
@@ -109,7 +164,7 @@ var recognition = await recognitionFacade.RecognizeAsync(
     progress,
     cancellationToken);
 
-var parsed = await parsingFacade.ParseAsync(
+var parsed = await documentParsingService.ParseAsync(
     "paddle.pp-structure-v3",
     await File.ReadAllBytesAsync("report.pdf", cancellationToken),
     "report.pdf",
@@ -124,14 +179,18 @@ var parsed = await parsingFacade.ParseAsync(
     cancellationToken);
 ```
 
-The Facades validate the selected processor, input limits, format, language
+These services validate the selected processor, input limits, format, language
 hints, preprocessing flags, requested parser features, and exports before
-delegating the use case to internal services and the configured provider. This
-host-facing Facade boundary does not imply that every internal implementation
-dependency is a public interface. Cancellation is propagated to the connector
-and companion job. Provider failures become presentation-safe Monica `Res<T>`
-failures; caller-requested cancellation remains an
-`OperationCanceledException`.
+delegating to the configured provider. They return typed results and report
+stable failures as `OcrException`; caller-requested cancellation remains an
+`OperationCanceledException` and propagates to the connector and companion
+job.
+
+`OcrRecognitionFacade` and `DocumentParsingFacade` are presentation adapters
+used by the UI boundary. Each Facade depends on the corresponding public
+service interface and translates failures into presentation-safe Monica
+`Res<T>` values. Application and module consumers do not need to use the
+Facades.
 
 Every parsing page always carries ordered blocks and polygon geometry; layout
 and reading order are baseline result semantics, not an optional feature flag.
@@ -148,10 +207,11 @@ structured document provider implements `IDocumentParser`. A single provider
 may implement both capability interfaces. Register the implementation through
 `ModuleOcrGuide.AddProcessor<TProcessor>()`.
 
-When another Monica module integrates with OCR, it consumes the relevant public
-contracts from `Abstractions` and data types from `Models`. Facades remain the
-host application, Minimal API, and UI boundary; they are not cross-module
-contracts.
+When another Monica module integrates with OCR, it consumes
+`IOcrRecognitionService` or `IDocumentParsingService` plus the data types from
+`Models`. `IOcrRecognizer` and `IDocumentParser` are provider implementation
+contracts. Facades remain presentation/UI adapters and are not the primary
+cross-module API.
 
 ## Progress and result contract
 
@@ -259,6 +319,7 @@ docker compose --profile ocr-gpu up -d
 docker compose --profile structure-gpu up -d
 
 # PaddleOCR-VL gateway: http://127.0.0.1:8084; starts pipeline and vLLM
+# On a 12 GiB card, stop the other GPU processors before starting this profile.
 docker compose --profile vl-gpu up -d
 ```
 
@@ -340,7 +401,7 @@ python scripts/smoke_images.py --root . --accelerator cpu --skip-build
 python scripts/smoke_images.py --root . --accelerator nvidia --skip-build
 
 # Deterministic real-browser UI gate (fixture services, not model inference).
-# This default is the fast project-host path for development after a Release build:
+# This default builds and runs the project host for a fast development gate:
 python -m pip install "playwright==1.58.0"
 python -m playwright install chromium
 python scripts/browser_workbench.py --root . --artifacts .tmp/browser-workbench/local

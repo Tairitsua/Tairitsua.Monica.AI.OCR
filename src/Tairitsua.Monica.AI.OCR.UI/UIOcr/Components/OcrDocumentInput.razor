@@ -9,6 +9,24 @@
       <MudText Typo="Typo.body2" Color="Color.Secondary">@L["Input:Subtitle"]</MudText>
     </header>
 
+    <div class="ocr-input__limits"
+         role="note"
+         data-testid="ocr-limit-summary"
+         data-maximum-input-bytes="@State.MaximumInputBytes"
+         data-maximum-page-count="@State.MaximumPageCount">
+      <MudIcon Icon="@Icons.Material.Outlined.Policy" Color="Color.Info" aria-hidden="true" />
+      <div class="ocr-input__limit-copy">
+        <MudText Typo="Typo.subtitle2">@L["Input:LimitsLabel"]</MudText>
+        <MudText Typo="Typo.body2">
+          @L[
+            "Input:LimitsSummary",
+            OcrUIFormatting.FormatBytes(State.MaximumInputBytes),
+            OcrUIFormatting.FormatInteger(State.MaximumPageCount)]
+        </MudText>
+        <MudText Typo="Typo.caption" Color="Color.Secondary">@L["Input:LimitsHelp"]</MudText>
+      </div>
+    </div>
+
     <MudFileUpload T="IBrowserFile"
                    @ref="_fileUpload"
                    FilesChanged="@OnFileChangedAsync"
@@ -28,7 +46,7 @@
             <MudText Typo="Typo.body2" Color="Color.Secondary">@L["Input:DropHint"]</MudText>
           </div>
           <MudText Typo="Typo.caption" Color="Color.Secondary">
-            @L["Input:SupportedFormats", SupportedFormatNames, OcrUIFormatting.FormatBytes(State.MaximumInputBytes)]
+            @L["Input:SupportedFormats", SupportedFormatNames]
           </MudText>
           <div class="ocr-input__buttons">
             <MudButton Variant="Variant.Outlined"

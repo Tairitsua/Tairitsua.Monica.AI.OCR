@@ -8,6 +8,7 @@
   border: 1px solid var(--mud-palette-lines-default);
   border-radius: var(--mud-default-borderradius);
   background: var(--mud-palette-surface);
+  scroll-margin-block-start: 4.5rem;
 }
 
 .ocr-results__heading,
@@ -171,5 +172,17 @@
 
   .ocr-results ::deep .mud-tabs-scroll-button {
     display: none;
+  }
+
+  .ocr-results ::deep .mud-tabs-tabbar-content {
+    overflow-x: hidden;
+  }
+
+  .ocr-results ::deep .mud-tab {
+    width: auto;
+    min-width: 0;
+    flex: 1 1 0;
+    padding-inline: 0.35rem;
+    white-space: nowrap;
   }
 }

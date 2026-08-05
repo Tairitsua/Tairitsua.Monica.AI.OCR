@@ -39,7 +39,6 @@ CONSUMERS = {
     "Tairitsua.Monica.AI.OCR": ConsumerSpec(
         "Tairitsua.Monica.AI.OCR",
         """using Tairitsua.Monica.AI.OCR.Abstractions;
-using Tairitsua.Monica.AI.OCR.Facades;
 using Tairitsua.Monica.AI.OCR.Models;
 
 var confidence = OcrConfidence.FromRatio(0.875);
@@ -59,7 +58,7 @@ var progress = new OcrOperationProgress(
     unit: OcrProgressUnit.Bytes);
 
 Console.WriteLine(
-    $"{typeof(IOcrProcessorCatalog).FullName}:{typeof(OcrRecognitionFacade).FullName}:" +
+    $"{typeof(IOcrRecognitionService).FullName}:{typeof(IDocumentParsingService).FullName}:" +
     $"{request.Document.Format}:{options.MinimumConfidence?.Ratio}:{progress.Fraction}");
 """,
     ),

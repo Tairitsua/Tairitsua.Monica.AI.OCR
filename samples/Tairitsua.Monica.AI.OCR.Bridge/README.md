@@ -4,11 +4,21 @@ This development host uses the compact `Monica OCR` / `monica-ocr` shell
 identity, registers all three PaddleOCR processors, and redirects the Monica
 root route to `/ai-ocr`.
 
-Start the companion services required for the processors you want to exercise:
+Start the NVIDIA companion services:
 
 ```bash
-docker compose --profile ocr-cpu --profile structure-cpu up -d
-# PaddleOCR-VL requires NVIDIA Container Toolkit:
+docker compose \
+  --profile ocr-gpu \
+  --profile structure-gpu \
+  up -d
+```
+
+The VL profile is intentionally not started alongside them on a 12 GiB GPU:
+its pipeline and vLLM sidecar peak near 11.6 GiB together. Stop the two services
+above before testing PaddleOCR-VL-1.6, then start its exclusive profile:
+
+```bash
+docker compose stop pp-ocrv6-nvidia pp-structure-v3-nvidia
 docker compose --profile vl-gpu up -d
 ```
 
@@ -20,12 +30,31 @@ dotnet run --project samples/Tairitsua.Monica.AI.OCR.Bridge
 
 Default endpoints are configured in `appsettings.json`:
 
-- PP-OCRv6: `http://127.0.0.1:8080/`
-- PP-StructureV3: `http://127.0.0.1:8082/`
+- PP-OCRv6 NVIDIA: `http://127.0.0.1:8081/`
+- PP-StructureV3 NVIDIA: `http://127.0.0.1:8083/`
 - PaddleOCR-VL-1.6 pipeline: `http://127.0.0.1:8084/`
 
 The vLLM service is an internal dependency of the `vl-gpu` profile and is not
 called directly by the Monica connector.
+
+The same file configures the host-owned workbench limits:
+
+```json
+{
+  "Ocr": {
+    "Limits": {
+      "MaximumInputBytes": 20971520,
+      "MaximumPageCount": 10
+    }
+  }
+}
+```
+
+The effective values are shown beside the document picker. Override them with
+normal ASP.NET Core configuration, for example
+`Ocr__Limits__MaximumInputBytes=52428800`. Processor containers can enforce
+additional decoded-image safety limits, which are reported precisely when
+exceeded.
 
 ## Repeatable browser gate
 

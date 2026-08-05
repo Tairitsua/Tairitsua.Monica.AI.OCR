@@ -1,5 +1,6 @@
 using System.Diagnostics.CodeAnalysis;
 using AwesomeAssertions;
+using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging.Abstractions;
 using Microsoft.Extensions.Options;
 using Monica.Core.Results;
@@ -79,6 +80,32 @@ public sealed class DocumentParsingFacadeTests
     }
 
     [Fact]
+    public async Task ParseAsyncReturnsStructuredPageCountViolation()
+    {
+        var parser = new StubParser
+        {
+            ResultFactory = descriptor => new DocumentParsingResult(
+                descriptor,
+                [
+                    CreatePage(1),
+                    CreatePage(2)
+                ],
+                TimeSpan.Zero)
+        };
+        var facade = CreateFacade(parser, new ModuleOcrOption { MaximumPageCount = 1 });
+
+        var response = await facade.ParseAsync(
+            parser.Descriptor.Id,
+            new DocumentParsingRequest(OcrTestData.JpegDocument()),
+            cancellationToken: TestContext.Current.CancellationToken);
+
+        response.Status.Should().Be(ResStatus.PayloadTooLarge);
+        response.TryGetOcrLimitViolation(out var violation).Should().BeTrue();
+        violation.Should().Be(new OcrLimitViolation(OcrLimitKind.PageCount, 1, 2));
+        parser.CallCount.Should().Be(1);
+    }
+
+    [Fact]
     public async Task ParseAsyncRejectsBlocksOutsideRequestedFeatureSet()
     {
         var parser = new StubParser
@@ -132,11 +159,27 @@ public sealed class DocumentParsingFacadeTests
         response.Message.Should().NotContain("secret");
     }
 
-    private static DocumentParsingFacade CreateFacade(IOcrProcessor processor) =>
+    private static DocumentParsingFacade CreateFacade(
+        IOcrProcessor processor,
+        ModuleOcrOption? options = null)
+    {
+        var configuredOptions = options ?? new ModuleOcrOption();
+        var services = new ServiceCollection();
+        services.AddSingleton<IOcrProcessorCatalog>(new TestCatalog(processor));
+        services.AddSingleton(Options.Create(configuredOptions));
+        new ModuleOcr(configuredOptions).ConfigureServices(services);
+        var service = services
+            .BuildServiceProvider()
+            .GetRequiredService<IDocumentParsingService>();
+        return new DocumentParsingFacade(service, NullLogger<DocumentParsingFacade>.Instance);
+    }
+
+    private static DocumentParsingPage CreatePage(int pageNumber) =>
         new(
-            new TestCatalog(processor),
-            Options.Create(new ModuleOcrOption()),
-            NullLogger<DocumentParsingFacade>.Instance);
+            pageNumber,
+            new OcrRasterSize(100, 100),
+            OcrCoordinateSpace.InputRaster(new OcrRasterSize(100, 100)),
+            [new OcrTextBlock($"block-{pageNumber}", "Hello", OcrTestData.Rectangle())]);
 
     private sealed class StubParser : IDocumentParser
     {

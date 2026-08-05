@@ -3,11 +3,9 @@ using System.IO.Compression;
 using System.Text;
 using AwesomeAssertions;
 using Microsoft.Extensions.Logging.Abstractions;
-using Microsoft.Extensions.Options;
 using Tairitsua.Monica.AI.OCR.Abstractions;
 using Tairitsua.Monica.AI.OCR.Facades;
 using Tairitsua.Monica.AI.OCR.Models;
-using Tairitsua.Monica.AI.OCR.Modules;
 using Tairitsua.Monica.AI.OCR.UI.UIOcr.State;
 using Tairitsua.Monica.AI.OCR.UI.UIOcr.Support;
 
@@ -112,6 +110,28 @@ public sealed class OcrWorkbenchGatewayTests
         choice.Recognition.SupportsMinimumConfidenceFilter.Should().BeFalse();
         choice.SupportsCancellation.Should().BeTrue();
         choice.AnalysisProgressAccuracy.Should().Be(OcrWorkbenchProgressAccuracy.Measured);
+    }
+
+    [Fact]
+    public async Task StructuredLimitMetadataSurvivesTheFacadeBoundary()
+    {
+        var violation = new OcrLimitViolation(OcrLimitKind.PagePixels, 50_000_000, 60_000_000);
+        var processor = new VisualRecognizer(
+            "image/png",
+            failure: new OcrException(
+                OcrErrorCode.PayloadTooLarge,
+                "The decoded page is too large.",
+                violation));
+        var gateway = CreateGateway(processor);
+
+        Func<Task> act = async () => await gateway.ExecuteAsync(
+            Request(processor.Descriptor.Id),
+            new NullProgress(),
+            TestContext.Current.CancellationToken);
+
+        var assertion = await act.Should().ThrowAsync<OcrWorkbenchGatewayException>();
+        assertion.Which.ResourceKey.Should().Be("Messages:ProcessorLimitExceeded");
+        assertion.Which.LimitViolation.Should().Be(violation);
     }
 
     [Fact]
@@ -324,16 +344,14 @@ public sealed class OcrWorkbenchGatewayTests
     private static OcrWorkbenchGateway CreateGateway(IOcrProcessor processor)
     {
         var catalog = new TestCatalog(processor);
-        var options = Options.Create(new ModuleOcrOption());
+        var services = new TestOcrServices(catalog);
         return new OcrWorkbenchGateway(
             catalog,
             new OcrRecognitionFacade(
-                catalog,
-                options,
+                services,
                 NullLogger<OcrRecognitionFacade>.Instance),
             new DocumentParsingFacade(
-                catalog,
-                options,
+                services,
                 NullLogger<DocumentParsingFacade>.Instance));
     }
 
@@ -360,18 +378,21 @@ public sealed class OcrWorkbenchGatewayTests
         private readonly byte[] _resourceBytes;
         private readonly OcrRasterSize _rasterSize;
         private readonly bool _returnsEmptyPage;
+        private readonly OcrException? _failure;
 
         public VisualRecognizer(
             string mediaType,
             byte[]? resourceBytes = null,
             bool supportsMinimumConfidenceFilter = false,
             OcrRasterSize? rasterSize = null,
-            bool returnsEmptyPage = false)
+            bool returnsEmptyPage = false,
+            OcrException? failure = null)
         {
             _mediaType = mediaType;
             _resourceBytes = resourceBytes ?? CreateRaster(mediaType);
             _rasterSize = rasterSize ?? new OcrRasterSize(1, 1);
             _returnsEmptyPage = returnsEmptyPage;
+            _failure = failure;
             Descriptor = new OcrProcessorDescriptor(
                 "test.visual",
                 "Visual recognizer",
@@ -403,6 +424,11 @@ public sealed class OcrWorkbenchGatewayTests
             IProgress<OcrOperationProgress>? progress = null,
             CancellationToken cancellationToken = default)
         {
+            if (_failure is not null)
+            {
+                throw _failure;
+            }
+
             LastRequest = request;
             var extent = _rasterSize;
             var resource = new OcrDocumentResource(
@@ -681,6 +707,79 @@ public sealed class OcrWorkbenchGatewayTests
             processor = Processors.FirstOrDefault(candidate =>
                 string.Equals(candidate.Descriptor.Id, processorId, StringComparison.OrdinalIgnoreCase));
             return processor is not null;
+        }
+    }
+
+    private sealed class TestOcrServices(TestCatalog catalog)
+        : IOcrRecognitionService, IDocumentParsingService
+    {
+        IReadOnlyList<OcrProcessorDescriptor> IOcrRecognitionService.Processors => catalog.Processors
+            .OfType<IOcrRecognizer>()
+            .Select(static processor => processor.Descriptor)
+            .ToArray();
+
+        IReadOnlyList<OcrProcessorDescriptor> IDocumentParsingService.Processors => catalog.Processors
+            .OfType<IDocumentParser>()
+            .Select(static processor => processor.Descriptor)
+            .ToArray();
+
+        public Task<OcrRecognitionResult> RecognizeAsync(
+            string processorId,
+            ReadOnlyMemory<byte> content,
+            string fileName,
+            OcrRecognitionOptions? options = null,
+            IProgress<OcrOperationProgress>? progress = null,
+            CancellationToken cancellationToken = default) =>
+            RecognizeAsync(
+                processorId,
+                new OcrRecognitionRequest(OcrDocument.Create(content.Span, fileName), options),
+                progress,
+                cancellationToken);
+
+        public Task<OcrRecognitionResult> RecognizeAsync(
+            string processorId,
+            OcrRecognitionRequest request,
+            IProgress<OcrOperationProgress>? progress = null,
+            CancellationToken cancellationToken = default) =>
+            Resolve<IOcrRecognizer>(processorId).RecognizeAsync(request, progress, cancellationToken);
+
+        public Task<DocumentParsingResult> ParseAsync(
+            string processorId,
+            ReadOnlyMemory<byte> content,
+            string fileName,
+            DocumentParsingOptions? options = null,
+            IProgress<OcrOperationProgress>? progress = null,
+            CancellationToken cancellationToken = default) =>
+            ParseAsync(
+                processorId,
+                new DocumentParsingRequest(OcrDocument.Create(content.Span, fileName), options),
+                progress,
+                cancellationToken);
+
+        public Task<DocumentParsingResult> ParseAsync(
+            string processorId,
+            DocumentParsingRequest request,
+            IProgress<OcrOperationProgress>? progress = null,
+            CancellationToken cancellationToken = default) =>
+            Resolve<IDocumentParser>(processorId).ParseAsync(request, progress, cancellationToken);
+
+        public ValueTask<OcrProcessorHealth> CheckHealthAsync(
+            string processorId,
+            CancellationToken cancellationToken = default) =>
+            Resolve<IOcrProcessor>(processorId).CheckHealthAsync(cancellationToken);
+
+        private TProcessor Resolve<TProcessor>(string processorId)
+            where TProcessor : class, IOcrProcessor
+        {
+            if (catalog.TryGetProcessor(processorId, out var processor) &&
+                processor is TProcessor typed)
+            {
+                return typed;
+            }
+
+            throw new OcrException(
+                OcrErrorCode.ProcessorNotFound,
+                $"No test processor '{processorId}' implements {typeof(TProcessor).Name}.");
         }
     }
 

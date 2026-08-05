@@ -1,11 +1,7 @@
 using Microsoft.Extensions.Logging;
-using Microsoft.Extensions.Options;
 using Monica.Core.Results;
 using Tairitsua.Monica.AI.OCR.Abstractions;
 using Tairitsua.Monica.AI.OCR.Models;
-using Tairitsua.Monica.AI.OCR.Modules;
-using Tairitsua.Monica.AI.OCR.Services;
-using Tairitsua.Monica.AI.OCR.Services.Support;
 
 namespace Tairitsua.Monica.AI.OCR.Facades;
 
@@ -13,18 +9,15 @@ namespace Tairitsua.Monica.AI.OCR.Facades;
 public sealed partial class DocumentParsingFacade
 {
     private readonly ILogger<DocumentParsingFacade> _logger;
-    private readonly DocumentParsingService _service;
+    private readonly IDocumentParsingService _service;
 
     /// <summary>Creates a document-parsing Facade.</summary>
     public DocumentParsingFacade(
-        IOcrProcessorCatalog catalog,
-        IOptions<ModuleOcrOption> options,
+        IDocumentParsingService service,
         ILogger<DocumentParsingFacade> logger)
     {
-        ArgumentNullException.ThrowIfNull(catalog);
-        ArgumentNullException.ThrowIfNull(options);
+        _service = service ?? throw new ArgumentNullException(nameof(service));
         _logger = logger ?? throw new ArgumentNullException(nameof(logger));
-        _service = new DocumentParsingService(new OcrProcessorResolver(catalog, options));
     }
 
     /// <summary>Gets processors that implement structured-document parsing.</summary>
@@ -80,7 +73,10 @@ public sealed partial class DocumentParsingFacade
         catch (OcrException exception)
         {
             LogRejected(_logger, exception, processorId, "health check");
-            return OcrFacadeSupport.Failure<OcrProcessorHealth>(exception.Message, exception.ErrorCode);
+            return OcrFacadeSupport.Failure<OcrProcessorHealth>(
+                exception.Message,
+                exception.ErrorCode,
+                exception.LimitViolation);
         }
         catch (Exception exception)
         {
@@ -107,7 +103,10 @@ public sealed partial class DocumentParsingFacade
         catch (OcrException exception)
         {
             LogRejected(_logger, exception, processorId, "document parsing");
-            return OcrFacadeSupport.Failure<DocumentParsingResult>(exception.Message, exception.ErrorCode);
+            return OcrFacadeSupport.Failure<DocumentParsingResult>(
+                exception.Message,
+                exception.ErrorCode,
+                exception.LimitViolation);
         }
         catch (Exception exception)
         {

@@ -1,5 +1,19 @@
 # Tairitsua.Monica.AI.OCR
 
+<p align="center">
+  <img src="https://raw.githubusercontent.com/Tairitsua/Tairitsua.Monica.AI.OCR/main/monica-compatibility-mark.png" alt="Monica 兼容性标志" width="128" />
+</p>
+
+<p align="center">
+  <a href="https://www.nuget.org/packages/Tairitsua.Monica.AI.OCR"><img src="https://img.shields.io/nuget/vpre/Tairitsua.Monica.AI.OCR.svg" alt="NuGet"></a>
+  <a href="https://github.com/Tairitsua/Tairitsua.Monica.AI.OCR/actions/workflows/ci.yml"><img src="https://github.com/Tairitsua/Tairitsua.Monica.AI.OCR/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-10B981.svg" alt="许可证：MIT"></a>
+</p>
+
+<p align="center">
+  <a href="README.md">English</a> | 简体中文
+</p>
+
 面向 Monica 的 Provider 无关文本识别与文档解析扩展，包含三个 PaddleOCR 3.7
 处理器、可报告真实进度的配套服务，以及本地化可视化审阅工作台。
 
@@ -10,11 +24,30 @@
 
 | 包 | 用途 |
 | --- | --- |
-| `Tairitsua.Monica.AI.OCR` | Provider 无关的处理器目录、强类型识别/解析协议、进度、几何结果与 Facade |
+| `Tairitsua.Monica.AI.OCR` | Provider 无关的处理器目录、应用 Service 接口、强类型识别/解析协议、进度与几何结果 |
 | `Tairitsua.Monica.AI.OCR.PaddleOCR` | 一个连接器包，包含可增量注册的 PP-OCRv6、PP-StructureV3 与 PaddleOCR-VL-1.6 Monica 模块 |
 | `Tairitsua.Monica.AI.OCR.UI` | Provider 无关、本地化的 `/ai-ocr` 测试与审阅工作台 |
 
 所有 Monica 依赖均严格从 NuGet 引用 `1.0.0-rc.6`，不存在本地 Monica 源码替换。
+
+## 工作台预览
+
+仅使用发布包的浏览器门禁会测试 UI NuGet 包中实际交付的同一套响应式、本地化
+工作台。
+
+### 桌面端
+
+<p align="center">
+  <img src="https://raw.githubusercontent.com/Tairitsua/Tairitsua.Monica.AI.OCR/main/docs/images/ocr-workbench-zh-desktop.png" alt="桌面宽度下的简体中文 OCR 工作台" width="49%" />
+  <img src="https://raw.githubusercontent.com/Tairitsua/Tairitsua.Monica.AI.OCR/main/docs/images/ocr-workbench-en-desktop.png" alt="桌面宽度下的英文 OCR 工作台" width="49%" />
+</p>
+
+### 窄屏
+
+<p align="center">
+  <img src="https://raw.githubusercontent.com/Tairitsua/Tairitsua.Monica.AI.OCR/main/docs/images/ocr-workbench-zh-mobile.png" alt="窄屏下的简体中文 OCR 工作台" width="366" />
+  <img src="https://raw.githubusercontent.com/Tairitsua/Tairitsua.Monica.AI.OCR/main/docs/images/ocr-workbench-en-mobile.png" alt="窄屏下的英文 OCR 工作台" width="366" />
+</p>
 
 ## 处理器选择
 
@@ -61,9 +94,9 @@ builder.AddMonica(monica =>
             options.MaximumPageCount = 10;
         })
         .AddPaddleOcrV6(options =>
-            options.BaseAddress = new Uri("http://127.0.0.1:8080/"))
+            options.BaseAddress = new Uri("http://127.0.0.1:8081/"))
         .AddPaddleStructureV3(options =>
-            options.BaseAddress = new Uri("http://127.0.0.1:8082/"))
+            options.BaseAddress = new Uri("http://127.0.0.1:8083/"))
         .AddPaddleOcrVl16(options =>
             options.BaseAddress = new Uri("http://127.0.0.1:8084/"));
 
@@ -73,17 +106,38 @@ builder.AddMonica(monica =>
 });
 ```
 
-如果使用默认本地端点，可以用 `.AddPaddleOcrProcessors()` 替代上述三个显式
-Provider 调用。
+上述显式地址对应纯 GPU Compose Profile。`.AddPaddleOcrProcessors()` 便捷方法仍
+保留包的 8080/8082/8084 默认端口，适合 CPU 优先或混合的本地部署。
 
-## 宿主与应用 API（Facade）
+### 输入与结果限制
 
-文本识别和结构化文档解析是两个独立操作。宿主应用、Minimal API 和 UI 边界代码
-分别注入 `OcrRecognitionFacade` 或 `DocumentParsingFacade`，并通过稳定 ID 选择
-处理器。
+Monica 宿主统一管理跨 Processor 生效的限制，工作台会在文档选择区旁直接显示
+当前实际值。
+
+| 宿主选项 | 默认值 | 有效范围 |
+| --- | ---: | ---: |
+| `MaximumInputBytes` | 20 MiB | 1 KiB–100 MiB |
+| `MaximumPageCount` | 10 页 | 1–1,000 页 |
+
+示例 Bridge 从 `appsettings.json` 的 `Ocr:Limits` 读取这些值，也支持标准的
+ASP.NET Core 覆盖方式，例如 `Ocr__Limits__MaximumInputBytes=52428800`。
+
+Paddle 配套容器还会独立保护解码后的图像。其默认值可通过
+`OCR_MAX_INPUT_BYTES`（20 MiB）、`OCR_MAX_PAGES`（10）、
+`OCR_MAX_PAGE_DIMENSION`（16,384 像素）、
+`OCR_MAX_PAGE_PIXELS`（50,000,000）与
+`OCR_MAX_DOCUMENT_PIXELS`（100,000,000）配置。共享的字节数和页数应与
+Monica 宿主保持一致。超过任一限制时，客户端会报告具体限制类别与阈值，而不是
+笼统的 HTTP 413 错误。
+
+## 应用 API（接口）
+
+文本识别和结构化文档解析是两个独立操作。应用与模块代码分别注入
+`IOcrRecognitionService` 或 `IDocumentParsingService`，并通过稳定 ID 选择
+Processor。
 
 ```csharp
-using Tairitsua.Monica.AI.OCR.Facades;
+using Tairitsua.Monica.AI.OCR.Abstractions;
 using Tairitsua.Monica.AI.OCR.Models;
 
 var progress = new Progress<OcrOperationProgress>(update =>
@@ -91,7 +145,7 @@ var progress = new Progress<OcrOperationProgress>(update =>
     // Accuracy 区分实测、预估和不确定进度；至少完成一页后才会出现 ETA。
 });
 
-var recognition = await recognitionFacade.RecognizeAsync(
+var recognition = await recognitionService.RecognizeAsync(
     "paddle.pp-ocrv6",
     await File.ReadAllBytesAsync("invoice.png", cancellationToken),
     "invoice.png",
@@ -104,7 +158,7 @@ var recognition = await recognitionFacade.RecognizeAsync(
     progress,
     cancellationToken);
 
-var parsed = await parsingFacade.ParseAsync(
+var parsed = await documentParsingService.ParseAsync(
     "paddle.pp-structure-v3",
     await File.ReadAllBytesAsync("report.pdf", cancellationToken),
     "report.pdf",
@@ -119,11 +173,14 @@ var parsed = await parsingFacade.ParseAsync(
     cancellationToken);
 ```
 
-Facade 会先校验处理器、输入限制、格式、语言提示、预处理、解析特性和导出能力，
-再把用例委托给内部 Service 与已配置的 Provider。这个面向宿主的 Facade 边界并不
-表示每个内部实现依赖都必须是公共接口。取消会传递到连接器及配套任务；Provider
-错误转换为适合界面展示的 Monica `Res<T>`，调用方主动取消仍抛出
-`OperationCanceledException`。
+这些 Service 会先校验 Processor、输入限制、格式、语言提示、预处理、解析特性
+和导出能力，再委托给已配置的 Provider。它们直接返回强类型结果，并通过
+`OcrException` 报告稳定错误；调用方主动取消仍抛出
+`OperationCanceledException`，并会传递到连接器及配套任务。
+
+`OcrRecognitionFacade` 与 `DocumentParsingFacade` 是 UI 展示边界使用的适配器。
+每个 Facade 都依赖对应的公共 Service 接口，并把错误转换为适合界面展示的 Monica
+`Res<T>`。应用与模块使用者不需要依赖 Facade。
 
 每个解析页面始终包含有序块及其多边形几何信息；版面与阅读顺序属于结果的基础
 语义，而不是可选特性开关。`requestedFeatures` 只筛选表格、公式、图表、印章、
@@ -136,8 +193,10 @@ Provider 都实现 `IOcrProcessor`；文本识别 Provider 还实现 `IOcrRecogn
 结构化文档 Provider 实现 `IDocumentParser`。同一个 Provider 可以同时实现两个
 能力接口。通过 `ModuleOcrGuide.AddProcessor<TProcessor>()` 注册实现。
 
-其他 Monica 模块集成 OCR 时，应使用 `Abstractions` 中相关的公共契约和 `Models`
-中的数据类型。Facade 保持为宿主应用、Minimal API 与 UI 边界，不作为跨模块契约。
+其他 Monica 模块集成 OCR 时，应使用 `IOcrRecognitionService` 或
+`IDocumentParsingService` 以及 `Models` 中的数据类型。`IOcrRecognizer` 与
+`IDocumentParser` 属于 Provider 实现契约。Facade 保持为展示/UI 适配器，不作为
+主要的跨模块 API。
 
 ## 进度与结果协议
 
@@ -235,6 +294,7 @@ docker compose --profile ocr-gpu up -d
 docker compose --profile structure-gpu up -d
 
 # PaddleOCR-VL Gateway：http://127.0.0.1:8084；同时启动流水线和 vLLM
+# 12 GiB 显卡启动此 Profile 前，应先停止其他 GPU Processor。
 docker compose --profile vl-gpu up -d
 ```
 
@@ -306,7 +366,7 @@ python scripts/smoke_images.py --root . --accelerator cpu --skip-build
 python scripts/smoke_images.py --root . --accelerator nvidia --skip-build
 
 # 确定性的真实浏览器 UI 门禁（使用 Fixture Service，不替代模型推理）。
-# 默认命令保留项目 Host，适合已完成 Release 构建后的快速开发循环：
+# 默认命令会自行构建并运行项目 Host，适合作为快速开发门禁：
 python -m pip install "playwright==1.58.0"
 python -m playwright install chromium
 python scripts/browser_workbench.py --root . --artifacts .tmp/browser-workbench/local

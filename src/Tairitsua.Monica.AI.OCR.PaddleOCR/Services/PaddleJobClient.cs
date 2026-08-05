@@ -17,6 +17,8 @@ internal sealed class PaddleJobClient(
 {
     internal const string HttpClientName = "Tairitsua.Monica.AI.OCR.PaddleOCR.Jobs";
     private const int MaximumHealthResponseBytes = 64 * 1024;
+    private const int MaximumErrorResponseBytes = 16 * 1024;
+    private const string LimitErrorCode = "ocrLimitExceeded";
     private static readonly JsonSerializerOptions JsonOptions = new(JsonSerializerDefaults.Web);
 
     public async Task<PaddleJobExecutionResult> ExecuteAsync(
@@ -154,9 +156,15 @@ internal sealed class PaddleJobClient(
             new StringContent(JsonSerializer.Serialize(processorOptions, JsonOptions), Encoding.UTF8),
             "options");
 
-        using var response = await Client.PostAsync(CreateEndpoint("v1/jobs"), form, cancellationToken)
-            .ConfigureAwait(false);
-        EnsureSuccess(response.StatusCode);
+        using var request = new HttpRequestMessage(HttpMethod.Post, CreateEndpoint("v1/jobs"))
+        {
+            Content = form
+        };
+        using var response = await Client.SendAsync(
+            request,
+            HttpCompletionOption.ResponseHeadersRead,
+            cancellationToken).ConfigureAwait(false);
+        await EnsureSuccessAsync(response, cancellationToken).ConfigureAwait(false);
         var create = await ReadAsync<PaddleCreateJobResponse>(
             response.Content,
             options.MaximumResponseBytes,
@@ -185,7 +193,7 @@ internal sealed class PaddleJobClient(
                 CreateEndpoint($"v1/jobs/{jobId}"),
                 HttpCompletionOption.ResponseHeadersRead,
                 cancellationToken).ConfigureAwait(false);
-            EnsureSuccess(response.StatusCode);
+            await EnsureSuccessAsync(response, cancellationToken).ConfigureAwait(false);
             var status = await ReadAsync<PaddleJobStatus>(
                 response.Content,
                 options.MaximumResponseBytes,
@@ -257,7 +265,7 @@ internal sealed class PaddleJobClient(
             CreateEndpoint($"v1/jobs/{jobId}/result"),
             HttpCompletionOption.ResponseHeadersRead,
             cancellationToken).ConfigureAwait(false);
-        EnsureSuccess(response.StatusCode);
+        await EnsureSuccessAsync(response, cancellationToken).ConfigureAwait(false);
         var result = await ReadAsync<PaddleJobResult>(
             response.Content,
             options.MaximumResponseBytes,
@@ -279,9 +287,14 @@ internal sealed class PaddleJobClient(
         using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(5));
         try
         {
-            using var response = await Client.DeleteAsync(CreateEndpoint($"v1/jobs/{jobId}"), timeout.Token)
-                .ConfigureAwait(false);
-            EnsureSuccess(response.StatusCode);
+            using var request = new HttpRequestMessage(
+                HttpMethod.Delete,
+                CreateEndpoint($"v1/jobs/{jobId}"));
+            using var response = await Client.SendAsync(
+                request,
+                HttpCompletionOption.ResponseHeadersRead,
+                timeout.Token).ConfigureAwait(false);
+            await EnsureSuccessAsync(response, timeout.Token).ConfigureAwait(false);
         }
         catch (Exception exception) when (
             exception is HttpRequestException or OperationCanceledException or OcrException)
@@ -429,11 +442,27 @@ internal sealed class PaddleJobClient(
 
     private Uri CreateEndpoint(string relativePath) => new(options.BaseAddress, relativePath);
 
-    private static void EnsureSuccess(HttpStatusCode statusCode)
+    private static async Task EnsureSuccessAsync(
+        HttpResponseMessage response,
+        CancellationToken cancellationToken)
     {
+        var statusCode = response.StatusCode;
         if ((int)statusCode is >= 200 and <= 299)
         {
             return;
+        }
+
+        if (statusCode == HttpStatusCode.RequestEntityTooLarge)
+        {
+            var violation = await TryReadLimitViolationAsync(response.Content, cancellationToken)
+                .ConfigureAwait(false);
+            if (violation is not null)
+            {
+                throw new OcrException(
+                    OcrErrorCode.PayloadTooLarge,
+                    "The PaddleOCR companion service rejected the document because a configured limit was exceeded.",
+                    violation);
+            }
         }
 
         var code = statusCode switch
@@ -447,6 +476,48 @@ internal sealed class PaddleJobClient(
             _ => OcrErrorCode.ProcessorFailure
         };
         throw new OcrException(code, "The PaddleOCR companion service rejected the operation.");
+    }
+
+    private static async Task<OcrLimitViolation?> TryReadLimitViolationAsync(
+        HttpContent content,
+        CancellationToken cancellationToken)
+    {
+        try
+        {
+            var bytes = await LimitedHttpContentReader.ReadAsync(
+                content,
+                MaximumErrorResponseBytes,
+                cancellationToken).ConfigureAwait(false);
+            var detail = JsonSerializer.Deserialize<PaddleErrorResponse>(bytes, JsonOptions)?.Detail;
+            if (detail is null ||
+                !string.Equals(detail.Code, LimitErrorCode, StringComparison.Ordinal) ||
+                detail.Limit is not > 0 ||
+                detail.Actual is { } actual && actual <= detail.Limit ||
+                !TryMapLimitKind(detail.Kind, out var kind))
+            {
+                return null;
+            }
+
+            return new OcrLimitViolation(kind, detail.Limit.Value, detail.Actual);
+        }
+        catch (Exception exception) when (exception is JsonException or IOException or OcrException)
+        {
+            return null;
+        }
+    }
+
+    private static bool TryMapLimitKind(string? value, out OcrLimitKind kind)
+    {
+        kind = value switch
+        {
+            "inputBytes" => OcrLimitKind.InputBytes,
+            "pageCount" => OcrLimitKind.PageCount,
+            "pageDimension" => OcrLimitKind.PageDimension,
+            "pagePixels" => OcrLimitKind.PagePixels,
+            "documentPixels" => OcrLimitKind.DocumentPixels,
+            _ => default
+        };
+        return value is "inputBytes" or "pageCount" or "pageDimension" or "pagePixels" or "documentPixels";
     }
 
     private static OcrProcessorHealth Unavailable(OcrProcessorDescriptor descriptor, TimeSpan latency) =>

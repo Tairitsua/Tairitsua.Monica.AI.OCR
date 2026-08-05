@@ -12,7 +12,7 @@ public sealed class OcrWorkbenchStateTests
     public async Task RunPublishesProviderNeutralResultAndSelectedOptions()
     {
         var gateway = new ControlledGateway();
-        await using var state = new OcrWorkbenchState(gateway, 1024);
+        await using var state = new OcrWorkbenchState(gateway, Limits(1024));
         await state.LoadFileAsync(JpegFile());
         state.KnownPageCount.Should().Be(1);
         state.SetLanguage("zh-Hans");
@@ -43,7 +43,7 @@ public sealed class OcrWorkbenchStateTests
     public async Task OriginalImagePreviewRemainsAvailableWhenTheResultHasNoAlignedRaster()
     {
         var gateway = new ControlledGateway { Result = Result(withVisual: false) };
-        await using var state = new OcrWorkbenchState(gateway, 1024);
+        await using var state = new OcrWorkbenchState(gateway, Limits(1024));
         await state.LoadFileAsync(JpegFile());
         var originalPreview = state.SourcePreviewDataUrl;
 
@@ -66,7 +66,7 @@ public sealed class OcrWorkbenchStateTests
             SupportsTextLineOrientation = false
         };
         var gateway = new ControlledGateway([Processor(operation)]);
-        await using var state = new OcrWorkbenchState(gateway, 1024);
+        await using var state = new OcrWorkbenchState(gateway, Limits(1024));
         await state.LoadFileAsync(JpegFile());
 
         state.SetLanguage("ar");
@@ -86,7 +86,7 @@ public sealed class OcrWorkbenchStateTests
     {
         var operation = RecognitionOperation() with { SupportsAutomaticLanguageDetection = false };
         var gateway = new ControlledGateway([Processor(operation)]);
-        await using var state = new OcrWorkbenchState(gateway, 1024);
+        await using var state = new OcrWorkbenchState(gateway, Limits(1024));
 
         state.Language.Should().Be("en");
         state.CanConfigureLanguage.Should().BeTrue();
@@ -106,7 +106,7 @@ public sealed class OcrWorkbenchStateTests
         var recognizer = Processor();
         var gateway = new ControlledGateway([parser, recognizer]);
 
-        await using var state = new OcrWorkbenchState(gateway, 1024);
+        await using var state = new OcrWorkbenchState(gateway, Limits(1024));
 
         state.SelectedProcessorId.Should().Be(recognizer.Id);
         state.Mode.Should().Be(OcrWorkbenchMode.Recognition);
@@ -125,7 +125,7 @@ public sealed class OcrWorkbenchStateTests
             SupportsCancellation: true,
             AnalysisProgressAccuracy: OcrWorkbenchProgressAccuracy.Measured);
         var gateway = new ControlledGateway([recognizer, parser]);
-        await using var state = new OcrWorkbenchState(gateway, 1024);
+        await using var state = new OcrWorkbenchState(gateway, Limits(1024));
         var snapshots = new List<(string? ProcessorId, OcrWorkbenchMode Mode, bool HasOperation)>();
         state.Changed += () => snapshots.Add((
             state.SelectedProcessorId,
@@ -147,7 +147,7 @@ public sealed class OcrWorkbenchStateTests
         var gateway = new ControlledGateway([
             Processor(parsing: ParsingOperation())
         ]);
-        await using var state = new OcrWorkbenchState(gateway, 1024);
+        await using var state = new OcrWorkbenchState(gateway, Limits(1024));
         state.SetMode(OcrWorkbenchMode.DocumentParsing);
 
         state.SelectedParsingFeatures.Should().Be(DocumentParsingFeatures.All);
@@ -167,7 +167,7 @@ public sealed class OcrWorkbenchStateTests
     public async Task CancellationPreventsLateResultPublication()
     {
         var gateway = new ControlledGateway { WaitForCancellation = true };
-        await using var state = new OcrWorkbenchState(gateway, 1024);
+        await using var state = new OcrWorkbenchState(gateway, Limits(1024));
         await state.LoadFileAsync(JpegFile());
         var execution = state.RunAsync();
         await gateway.Started.Task.WaitAsync(
@@ -188,7 +188,7 @@ public sealed class OcrWorkbenchStateTests
     public async Task DisposalSuppressesLateOperationFeedback()
     {
         var gateway = new ControlledGateway { WaitForCancellation = true };
-        var state = new OcrWorkbenchState(gateway, 1024);
+        var state = new OcrWorkbenchState(gateway, Limits(1024));
         await state.LoadFileAsync(JpegFile());
         var execution = state.RunAsync();
         await gateway.Started.Task.WaitAsync(
@@ -214,7 +214,7 @@ public sealed class OcrWorkbenchStateTests
             SupportsCancellation: true,
             AnalysisProgressAccuracy: OcrWorkbenchProgressAccuracy.Measured);
         var gateway = new ControlledGateway([Processor(), parser]);
-        await using var state = new OcrWorkbenchState(gateway, 1024);
+        await using var state = new OcrWorkbenchState(gateway, Limits(1024));
         await state.LoadFileAsync(JpegFile());
         await state.RunAsync();
         state.Progress.Should().NotBeNull();
@@ -229,7 +229,7 @@ public sealed class OcrWorkbenchStateTests
     public async Task OperationModeSwitchClearsCompletedProgress()
     {
         var gateway = new ControlledGateway([Processor(parsing: ParsingOperation())]);
-        await using var state = new OcrWorkbenchState(gateway, 1024);
+        await using var state = new OcrWorkbenchState(gateway, Limits(1024));
         await state.LoadFileAsync(JpegFile());
         await state.RunAsync();
         state.Progress.Should().NotBeNull();
@@ -244,7 +244,7 @@ public sealed class OcrWorkbenchStateTests
     public async Task ProgressNeverRegressesWhileAnOperationIsRunning()
     {
         var gateway = new ControlledGateway { PauseAfterProgress = true };
-        await using var state = new OcrWorkbenchState(gateway, 1024);
+        await using var state = new OcrWorkbenchState(gateway, Limits(1024));
         await state.LoadFileAsync(JpegFile());
         var execution = state.RunAsync();
         await gateway.ProgressReported.Task.WaitAsync(
@@ -273,7 +273,7 @@ public sealed class OcrWorkbenchStateTests
             PauseAfterProgress = true,
             ReportSinglePageProgress = true
         };
-        await using var state = new OcrWorkbenchState(gateway, 1024);
+        await using var state = new OcrWorkbenchState(gateway, Limits(1024));
         await state.LoadFileAsync(JpegFile());
         var execution = state.RunAsync();
         await gateway.ProgressReported.Task.WaitAsync(
@@ -303,7 +303,7 @@ public sealed class OcrWorkbenchStateTests
     public async Task UnsupportedDocumentRemainsAvailableForProcessorSwitching()
     {
         var gateway = new ControlledGateway();
-        await using var state = new OcrWorkbenchState(gateway, 1024);
+        await using var state = new OcrWorkbenchState(gateway, Limits(1024));
 
         var feedback = await state.LoadFileAsync(
             new BrowserFileStub("%PDF-1.7"u8.ToArray(), "sample.pdf", "application/pdf"));
@@ -319,15 +319,47 @@ public sealed class OcrWorkbenchStateTests
     public async Task InputLimitIsEnforcedBeforeReadingBrowserFile()
     {
         var gateway = new ControlledGateway();
-        await using var state = new OcrWorkbenchState(gateway, 3);
+        await using var state = new OcrWorkbenchState(gateway, Limits(3));
         var file = new BrowserFileStub([0xff, 0xd8, 0xff, 0x00], "sample.jpg", "image/jpeg");
 
         var feedback = await state.LoadFileAsync(file);
 
         feedback.Kind.Should().Be(OcrWorkbenchFeedbackKind.Warning);
-        feedback.ResourceKey.Should().Be("Messages:FileTooLarge");
+        feedback.ResourceKey.Should().Be("Messages:InputBytesLimitExceeded");
         file.OpenCount.Should().Be(0);
         state.Document.Should().BeNull();
+    }
+
+    [Theory]
+    [InlineData(OcrLimitKind.InputBytes, 20L * 1024 * 1024, "Messages:InputBytesLimitExceeded")]
+    [InlineData(OcrLimitKind.PageCount, 10, "Messages:PageCountLimitExceeded")]
+    [InlineData(OcrLimitKind.PageDimension, 16_384, "Messages:PageDimensionLimitExceeded")]
+    [InlineData(OcrLimitKind.PagePixels, 50_000_000, "Messages:PagePixelsLimitExceeded")]
+    [InlineData(OcrLimitKind.DocumentPixels, 100_000_000, "Messages:DocumentPixelsLimitExceeded")]
+    public async Task StructuredProcessorLimitsProduceSpecificFeedback(
+        OcrLimitKind kind,
+        long limit,
+        string expectedResourceKey)
+    {
+        var violation = new OcrLimitViolation(kind, limit);
+        var gateway = new ControlledGateway
+        {
+            Failure = new OcrWorkbenchGatewayException(
+                "Messages:ProcessorLimitExceeded",
+                violation)
+        };
+        await using var state = new OcrWorkbenchState(gateway, Limits(1024, 7));
+        await state.LoadFileAsync(JpegFile());
+
+        var feedback = await state.RunAsync();
+
+        feedback.Kind.Should().Be(OcrWorkbenchFeedbackKind.Error);
+        feedback.ResourceKey.Should().Be(expectedResourceKey);
+        feedback.Arguments.Should().ContainSingle().Which.Should().Be(
+            kind == OcrLimitKind.InputBytes
+                ? OcrUIFormatting.FormatBytes(limit)
+                : OcrUIFormatting.FormatInteger(limit));
+        state.MaximumPageCount.Should().Be(7);
     }
 
     private static async Task WaitUntilAsync(Func<bool> predicate, CancellationToken cancellationToken)
@@ -339,6 +371,9 @@ public sealed class OcrWorkbenchStateTests
             await Task.Delay(10, timeout.Token);
         }
     }
+
+    private static OcrWorkbenchLimits Limits(int maximumInputBytes, int maximumPageCount = 10) =>
+        new(maximumInputBytes, maximumPageCount);
 
     private static BrowserFileStub JpegFile() =>
         new([0xff, 0xd8, 0xff], "sample.jpg", "image/jpeg");
@@ -437,6 +472,8 @@ public sealed class OcrWorkbenchStateTests
 
         public bool ReportSinglePageProgress { get; init; }
 
+        public Exception? Failure { get; init; }
+
         public TaskCompletionSource Started { get; } = new(TaskCreationOptions.RunContinuationsAsynchronously);
 
         public TaskCompletionSource ProgressReported { get; } = new(TaskCreationOptions.RunContinuationsAsynchronously);
@@ -450,6 +487,11 @@ public sealed class OcrWorkbenchStateTests
         {
             LastRequest = request;
             Started.TrySetResult();
+            if (Failure is not null)
+            {
+                throw Failure;
+            }
+
             if (WaitForCancellation)
             {
                 await Task.Delay(Timeout.InfiniteTimeSpan, cancellationToken);

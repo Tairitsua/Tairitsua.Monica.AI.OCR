@@ -5,7 +5,7 @@ using Tairitsua.Monica.AI.OCR.Services.Support;
 
 namespace Tairitsua.Monica.AI.OCR.Services;
 
-internal sealed class OcrRecognitionService(OcrProcessorResolver resolver)
+internal sealed class OcrRecognitionService(OcrProcessorResolver resolver) : IOcrRecognitionService
 {
     public IReadOnlyList<OcrProcessorDescriptor> Processors => resolver.GetDescriptors<IOcrRecognizer>();
 

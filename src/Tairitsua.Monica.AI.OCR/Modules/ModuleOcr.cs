@@ -8,11 +8,12 @@ using Monica.Core.Modularity.Annotations;
 using Monica.Core.Modularity.Models;
 using Tairitsua.Monica.AI.OCR.Abstractions;
 using Tairitsua.Monica.AI.OCR.Facades;
+using Tairitsua.Monica.AI.OCR.Services;
 using Tairitsua.Monica.AI.OCR.Services.Support;
 
 namespace Tairitsua.Monica.AI.OCR.Modules;
 
-/// <summary>Registers provider-neutral OCR services and the host-facing Facade.</summary>
+/// <summary>Registers provider-neutral OCR services and presentation Facades.</summary>
 [ModuleKey("Tairitsua.Monica.AI.OCR")]
 public sealed class ModuleOcr(ModuleOcrOption option)
     : ModuleBase<ModuleOcr, ModuleOcrOption, ModuleOcrGuide>(option)
@@ -37,6 +38,9 @@ public sealed class ModuleOcr(ModuleOcrOption option)
                 IValidateOptions<OcrProcessorCatalogValidationOptions>,
                 OcrProcessorCatalogStartupValidator>());
         services.AddOptions<OcrProcessorCatalogValidationOptions>().ValidateOnStart();
+        services.TryAddScoped<OcrProcessorResolver>();
+        services.TryAddScoped<IOcrRecognitionService, OcrRecognitionService>();
+        services.TryAddScoped<IDocumentParsingService, DocumentParsingService>();
         services.AddScoped<OcrRecognitionFacade>();
         services.AddScoped<DocumentParsingFacade>();
     }

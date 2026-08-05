@@ -63,7 +63,11 @@ internal sealed class OcrProcessorResolver(
         {
             throw new OcrException(
                 OcrErrorCode.PayloadTooLarge,
-                $"The OCR result exceeds the configured {_options.MaximumPageCount} page limit.");
+                $"The OCR result exceeds the configured {_options.MaximumPageCount} page limit.",
+                new OcrLimitViolation(
+                    OcrLimitKind.PageCount,
+                    _options.MaximumPageCount,
+                    pageCount));
         }
     }
 
@@ -85,7 +89,11 @@ internal sealed class OcrProcessorResolver(
         {
             throw new OcrException(
                 OcrErrorCode.PayloadTooLarge,
-                $"The OCR input exceeds the configured {_options.MaximumInputBytes} byte limit.");
+                $"The OCR input exceeds the configured {_options.MaximumInputBytes} byte limit.",
+                new OcrLimitViolation(
+                    OcrLimitKind.InputBytes,
+                    _options.MaximumInputBytes,
+                    length));
         }
     }
 }

@@ -28,6 +28,8 @@ public sealed class OcrModuleCompositionTests
             "test.recognizer");
         catalog.TryGetProcessor("TEST.RECOGNIZER", out var recognizer).Should().BeTrue();
         recognizer.Should().BeAssignableTo<IOcrRecognizer>();
+        scope.Resolve<IOcrRecognitionService>().Processors.Should().ContainSingle();
+        scope.Resolve<IDocumentParsingService>().Processors.Should().ContainSingle();
         scope.Resolve<OcrRecognitionFacade>().Processors.Should().ContainSingle();
         scope.Resolve<DocumentParsingFacade>().Processors.Should().ContainSingle();
         application.ModuleSnapshots.Should().ContainSingle(snapshot =>

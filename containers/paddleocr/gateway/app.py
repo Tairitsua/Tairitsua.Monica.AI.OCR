@@ -6,7 +6,6 @@ import json
 import math
 import os
 import tempfile
-import warnings
 from contextlib import asynccontextmanager
 from pathlib import Path
 from typing import Annotated, Any
@@ -45,6 +44,12 @@ SUPPORTED_MEDIA_TYPES = {
     "image/tiff": ".tiff",
     "application/pdf": ".pdf",
 }
+LIMIT_ERROR_CODE = "ocrLimitExceeded"
+LIMIT_INPUT_BYTES = "inputBytes"
+LIMIT_PAGE_COUNT = "pageCount"
+LIMIT_PAGE_DIMENSION = "pageDimension"
+LIMIT_PAGE_PIXELS = "pagePixels"
+LIMIT_DOCUMENT_PIXELS = "documentPixels"
 
 
 @asynccontextmanager
@@ -173,10 +178,7 @@ async def _save_upload(file: UploadFile, directory: Path) -> tuple[Path, str]:
         while chunk := await file.read(UPLOAD_CHUNK_BYTES):
             total += len(chunk)
             if total > MAXIMUM_INPUT_BYTES:
-                raise HTTPException(
-                    status_code=status.HTTP_413_CONTENT_TOO_LARGE,
-                    detail=f"Documents may not exceed {MAXIMUM_INPUT_BYTES} bytes.",
-                )
+                raise _limit_violation(LIMIT_INPUT_BYTES, MAXIMUM_INPUT_BYTES, total)
             output.write(chunk)
     if total == 0:
         raise HTTPException(status_code=status.HTTP_422_UNPROCESSABLE_ENTITY, detail="The document is empty.")
@@ -194,6 +196,10 @@ async def _save_upload(file: UploadFile, directory: Path) -> tuple[Path, str]:
 
 
 def _page_count(path: Path, media_type: str) -> int:
+    # The gateway validates dimensions from image headers before decoding. Turn
+    # off Pillow's independent process-global threshold so it cannot contradict
+    # the configured OCR limit during validation or later pipeline decoding.
+    Image.MAX_IMAGE_PIXELS = None
     try:
         total_pixels = 0
         if media_type == "application/pdf":
@@ -211,29 +217,20 @@ def _page_count(path: Path, media_type: str) -> int:
                     )
                     _validate_document_pixel_budget(total_pixels)
         elif media_type == "image/tiff":
-            with warnings.catch_warnings():
-                warnings.simplefilter("error", Image.DecompressionBombWarning)
-                with Image.open(path) as image:
-                    count = _validate_page_count(getattr(image, "n_frames", 1))
-                    for frame_index in range(count):
-                        image.seek(frame_index)
-                        total_pixels += _validate_page_dimensions(image.width, image.height)
-                        _validate_document_pixel_budget(total_pixels)
-        else:
-            with warnings.catch_warnings():
-                warnings.simplefilter("error", Image.DecompressionBombWarning)
-                with Image.open(path) as image:
-                    total_pixels = _validate_page_dimensions(image.width, image.height)
+            with Image.open(path) as image:
+                count = _validate_page_count(getattr(image, "n_frames", 1))
+                for frame_index in range(count):
+                    image.seek(frame_index)
+                    total_pixels += _validate_page_dimensions(image.width, image.height)
                     _validate_document_pixel_budget(total_pixels)
-                    image.verify()
+        else:
+            with Image.open(path) as image:
+                total_pixels = _validate_page_dimensions(image.width, image.height)
+                _validate_document_pixel_budget(total_pixels)
+                image.verify()
             count = _validate_page_count(1)
     except HTTPException:
         raise
-    except (Image.DecompressionBombError, Image.DecompressionBombWarning) as exception:
-        raise HTTPException(
-            status_code=status.HTTP_413_CONTENT_TOO_LARGE,
-            detail="A decoded page exceeds Pillow's decompression safety limit.",
-        ) from exception
     except Exception as exception:
         raise HTTPException(
             status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
@@ -249,10 +246,7 @@ def _validate_page_count(count: int) -> int:
             detail="The document has no pages.",
         )
     if count > MAXIMUM_PAGES:
-        raise HTTPException(
-            status_code=status.HTTP_413_CONTENT_TOO_LARGE,
-            detail=f"Documents may contain at most {MAXIMUM_PAGES} pages.",
-        )
+        raise _limit_violation(LIMIT_PAGE_COUNT, MAXIMUM_PAGES, count)
     return count
 
 
@@ -262,27 +256,35 @@ def _validate_page_dimensions(width: int, height: int) -> int:
             status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
             detail="The document contains an invalid page raster.",
         )
-    if (
-        width > MAXIMUM_PAGE_DIMENSION
-        or height > MAXIMUM_PAGE_DIMENSION
-        or width * height > MAXIMUM_PAGE_PIXELS
-    ):
-        raise HTTPException(
-            status_code=status.HTTP_413_CONTENT_TOO_LARGE,
-            detail=(
-                "A decoded page exceeds the configured raster limit "
-                f"({MAXIMUM_PAGE_DIMENSION}px per dimension, {MAXIMUM_PAGE_PIXELS} pixels)."
-            ),
+    largest_dimension = max(width, height)
+    if largest_dimension > MAXIMUM_PAGE_DIMENSION:
+        raise _limit_violation(
+            LIMIT_PAGE_DIMENSION,
+            MAXIMUM_PAGE_DIMENSION,
+            largest_dimension,
         )
-    return width * height
+
+    page_pixels = width * height
+    if page_pixels > MAXIMUM_PAGE_PIXELS:
+        raise _limit_violation(LIMIT_PAGE_PIXELS, MAXIMUM_PAGE_PIXELS, page_pixels)
+    return page_pixels
 
 
 def _validate_document_pixel_budget(total_pixels: int) -> None:
     if total_pixels > MAXIMUM_DOCUMENT_PIXELS:
-        raise HTTPException(
-            status_code=status.HTTP_413_CONTENT_TOO_LARGE,
-            detail=(
-                "The decoded document exceeds the configured aggregate raster limit "
-                f"({MAXIMUM_DOCUMENT_PIXELS} pixels)."
-            ),
+        raise _limit_violation(
+            LIMIT_DOCUMENT_PIXELS,
+            MAXIMUM_DOCUMENT_PIXELS,
+            total_pixels,
         )
+
+
+def _limit_violation(kind: str, limit: int, actual: int | None = None) -> HTTPException:
+    detail: dict[str, str | int] = {
+        "code": LIMIT_ERROR_CODE,
+        "kind": kind,
+        "limit": limit,
+    }
+    if actual is not None:
+        detail["actual"] = actual
+    return HTTPException(status_code=status.HTTP_413_CONTENT_TOO_LARGE, detail=detail)

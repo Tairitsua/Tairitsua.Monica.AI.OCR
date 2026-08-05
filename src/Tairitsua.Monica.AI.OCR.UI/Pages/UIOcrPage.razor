@@ -31,7 +31,9 @@
     <OcrExecutionPanel State="@State" />
   </div>
 
-  <section class="ocr-page__review" aria-label="@L["Review:WorkspaceLabel"]">
+  <section class="ocr-page__review"
+           aria-label="@L["Review:WorkspaceLabel"]"
+           data-testid="ocr-review-workspace">
     <CascadingValue Value="@Browser" IsFixed="true">
       <OcrDocumentCanvas State="@State" ElementActivated="@RevealResultAsync" />
     </CascadingValue>

@@ -20,7 +20,10 @@ internal static class LimitedHttpContentReader
 
         while (true)
         {
-            var read = await source.ReadAsync(buffer, cancellationToken);
+            var remaining = maximumBytes - checked((int)destination.Length);
+            var read = await source.ReadAsync(
+                buffer.AsMemory(0, remaining >= buffer.Length ? buffer.Length : remaining + 1),
+                cancellationToken);
             if (read == 0)
             {
                 return destination.ToArray();

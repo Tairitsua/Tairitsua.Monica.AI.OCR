@@ -1,3 +1,5 @@
+using Tairitsua.Monica.AI.OCR.Models;
+
 namespace Tairitsua.Monica.AI.OCR.Abstractions;
 
 /// <summary>Identifies stable OCR failure categories independent of a concrete processor.</summary>
@@ -41,6 +43,18 @@ public sealed class OcrException : Exception
         ErrorCode = errorCode;
     }
 
+    /// <summary>Creates an OCR exception for a structured resource-limit violation.</summary>
+    public OcrException(
+        OcrErrorCode errorCode,
+        string message,
+        OcrLimitViolation limitViolation)
+        : base(message)
+    {
+        EnsureLimitError(errorCode);
+        ErrorCode = errorCode;
+        LimitViolation = limitViolation ?? throw new ArgumentNullException(nameof(limitViolation));
+    }
+
     /// <summary>Creates an OCR exception while retaining an internal cause.</summary>
     public OcrException(OcrErrorCode errorCode, string message, Exception innerException)
         : base(message, innerException)
@@ -48,6 +62,32 @@ public sealed class OcrException : Exception
         ErrorCode = errorCode;
     }
 
+    /// <summary>Creates an OCR exception for a structured resource-limit violation while retaining an internal cause.</summary>
+    public OcrException(
+        OcrErrorCode errorCode,
+        string message,
+        OcrLimitViolation limitViolation,
+        Exception innerException)
+        : base(message, innerException)
+    {
+        EnsureLimitError(errorCode);
+        ErrorCode = errorCode;
+        LimitViolation = limitViolation ?? throw new ArgumentNullException(nameof(limitViolation));
+    }
+
     /// <summary>Gets the stable failure category.</summary>
     public OcrErrorCode ErrorCode { get; }
+
+    /// <summary>Gets structured resource-limit details when <see cref="ErrorCode"/> is <see cref="OcrErrorCode.PayloadTooLarge"/>.</summary>
+    public OcrLimitViolation? LimitViolation { get; }
+
+    private static void EnsureLimitError(OcrErrorCode errorCode)
+    {
+        if (errorCode != OcrErrorCode.PayloadTooLarge)
+        {
+            throw new ArgumentException(
+                "A limit violation can only accompany a payload-too-large OCR error.",
+                nameof(errorCode));
+        }
+    }
 }

@@ -589,10 +589,17 @@ internal sealed class OcrWorkbenchGateway : IOcrWorkbenchGateway
 
     private static OcrWorkbenchGatewayException CreateFailure(Res error)
     {
-        var key = error.TryGetOcrErrorCode(out var errorCode) ? errorCode switch
+        var hasOcrErrorCode = error.TryGetOcrErrorCode(out var errorCode);
+        OcrLimitViolation? limitViolation = null;
+        if (hasOcrErrorCode && errorCode == OcrErrorCode.PayloadTooLarge)
+        {
+            _ = error.TryGetOcrLimitViolation(out limitViolation);
+        }
+
+        var key = hasOcrErrorCode ? errorCode switch
         {
             OcrErrorCode.InvalidInput => "Messages:InvalidRequest",
-            OcrErrorCode.PayloadTooLarge => "Messages:FileTooLargeGeneric",
+            OcrErrorCode.PayloadTooLarge => "Messages:ProcessorLimitExceeded",
             OcrErrorCode.UnsupportedFormat => "Messages:ProcessorUnsupportedInput",
             OcrErrorCode.ProcessorNotFound => "Messages:NoProcessor",
             OcrErrorCode.OperationNotSupported => "Messages:OperationUnsupported",
@@ -602,7 +609,7 @@ internal sealed class OcrWorkbenchGateway : IOcrWorkbenchGateway
             OcrErrorCode.ProcessorFailure => "Messages:OperationFailed",
             _ => "Messages:OperationFailed"
         } : "Messages:OperationFailed";
-        return new OcrWorkbenchGatewayException(key);
+        return new OcrWorkbenchGatewayException(key, limitViolation);
     }
 
     private static OcrPreprocessingFeatures GetPreprocessing(OcrWorkbenchRequest request)

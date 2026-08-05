@@ -23,10 +23,10 @@ public sealed class OcrWorkbenchState : IAsyncDisposable
 
     private static ReadOnlySpan<byte> BigEndianTiffSignature => [0x4d, 0x4d, 0x00, 0x2a];
 
-    internal OcrWorkbenchState(IOcrWorkbenchGateway gateway, int maximumInputBytes)
+    internal OcrWorkbenchState(IOcrWorkbenchGateway gateway, OcrWorkbenchLimits limits)
     {
         _gateway = gateway;
-        MaximumInputBytes = maximumInputBytes;
+        Limits = limits;
         var firstProcessor = gateway.Processors.FirstOrDefault(static processor => processor.SupportsRecognition) ??
                              (gateway.Processors.Count == 0 ? null : gateway.Processors[0]);
         SelectedProcessorId = firstProcessor?.Id;
@@ -79,7 +79,11 @@ public sealed class OcrWorkbenchState : IAsyncDisposable
         !IsBusy &&
         SelectedOperation is { SupportsLanguageSelection: true, SupportedLanguages.Count: > 0 };
 
-    internal int MaximumInputBytes { get; }
+    internal OcrWorkbenchLimits Limits { get; }
+
+    internal int MaximumInputBytes => Limits.MaximumInputBytes;
+
+    internal int MaximumPageCount => Limits.MaximumPageCount;
 
     internal double MinimumConfidenceRatio { get; private set; } = 0.5d;
 
@@ -376,9 +380,7 @@ public sealed class OcrWorkbenchState : IAsyncDisposable
         catch (OcrWorkbenchGatewayException exception)
         {
             return CompleteOperation(operation, () => Progress = null)
-                ? new OcrWorkbenchFeedback(
-                    OcrWorkbenchFeedbackKind.Error,
-                    exception.ResourceKey)
+                ? CreateGatewayFailureFeedback(exception)
                 : OcrWorkbenchFeedback.None;
         }
         catch (Exception)
@@ -427,7 +429,7 @@ public sealed class OcrWorkbenchState : IAsyncDisposable
         catch (OcrWorkbenchGatewayException exception)
         {
             return CompleteOperation(operation)
-                ? new OcrWorkbenchFeedback(OcrWorkbenchFeedbackKind.Error, exception.ResourceKey)
+                ? CreateGatewayFailureFeedback(exception)
                 : OcrWorkbenchFeedback.None;
         }
         catch (Exception)
@@ -671,8 +673,36 @@ public sealed class OcrWorkbenchState : IAsyncDisposable
     private OcrWorkbenchFeedback FileTooLargeFeedback() =>
         new(
             OcrWorkbenchFeedbackKind.Warning,
-            "Messages:FileTooLarge",
+            "Messages:InputBytesLimitExceeded",
             OcrUIFormatting.FormatBytes(MaximumInputBytes));
+
+    private static OcrWorkbenchFeedback CreateGatewayFailureFeedback(
+        OcrWorkbenchGatewayException exception)
+    {
+        if (exception.LimitViolation is not { } violation)
+        {
+            return new OcrWorkbenchFeedback(
+                OcrWorkbenchFeedbackKind.Error,
+                exception.ResourceKey);
+        }
+
+        var resourceKey = violation.Kind switch
+        {
+            OcrLimitKind.InputBytes => "Messages:InputBytesLimitExceeded",
+            OcrLimitKind.PageCount => "Messages:PageCountLimitExceeded",
+            OcrLimitKind.PageDimension => "Messages:PageDimensionLimitExceeded",
+            OcrLimitKind.PagePixels => "Messages:PagePixelsLimitExceeded",
+            OcrLimitKind.DocumentPixels => "Messages:DocumentPixelsLimitExceeded",
+            _ => "Messages:ProcessorLimitExceeded"
+        };
+        var formattedLimit = violation.Kind == OcrLimitKind.InputBytes
+            ? OcrUIFormatting.FormatBytes(violation.Limit)
+            : OcrUIFormatting.FormatInteger(violation.Limit);
+        return new OcrWorkbenchFeedback(
+            OcrWorkbenchFeedbackKind.Error,
+            resourceKey,
+            formattedLimit);
+    }
 
     private void NotifyChanged()
     {
@@ -814,10 +844,24 @@ internal sealed class OcrWorkbenchStateFactory
         _options = options;
     }
 
-    internal OcrWorkbenchState Create() => new(_gateway, _options.Value.MaximumInputBytes);
+    internal OcrWorkbenchState Create()
+    {
+        var options = _options.Value;
+        return new OcrWorkbenchState(
+            _gateway,
+            new OcrWorkbenchLimits(options.MaximumInputBytes, options.MaximumPageCount));
+    }
 }
 
-internal sealed class OcrWorkbenchGatewayException(string resourceKey) : Exception(resourceKey)
+internal readonly record struct OcrWorkbenchLimits(
+    int MaximumInputBytes,
+    int MaximumPageCount);
+
+internal sealed class OcrWorkbenchGatewayException(
+    string resourceKey,
+    OcrLimitViolation? limitViolation = null) : Exception(resourceKey)
 {
     internal string ResourceKey { get; } = resourceKey;
+
+    internal OcrLimitViolation? LimitViolation { get; } = limitViolation;
 }

@@ -33,6 +33,9 @@ internal static class OcrUIFormatting
     internal static string FormatInteger(int value) =>
         value.ToString(CultureInfo.CurrentCulture);
 
+    internal static string FormatInteger(long value) =>
+        value.ToString("N0", CultureInfo.CurrentCulture);
+
     internal static string FormatLanguage(string tag)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(tag);

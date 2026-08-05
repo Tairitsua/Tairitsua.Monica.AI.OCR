@@ -93,7 +93,7 @@ class PackageConsumerVerificationTests(unittest.TestCase):
         )
         self.assertNotIn("ProjectReference", project)
 
-    def test_consumers_compile_against_split_facades_and_three_paddle_modules(self) -> None:
+    def test_consumers_compile_against_service_interfaces_and_three_paddle_modules(self) -> None:
         core = verify_package_consumers.CONSUMERS[
             "Tairitsua.Monica.AI.OCR"
         ].program_source
@@ -101,10 +101,10 @@ class PackageConsumerVerificationTests(unittest.TestCase):
             "Tairitsua.Monica.AI.OCR.PaddleOCR"
         ].program_source
 
-        self.assertIn("OcrRecognitionFacade", core)
-        self.assertIn("IOcrProcessorCatalog", core)
+        self.assertIn("IOcrRecognitionService", core)
+        self.assertIn("IDocumentParsingService", core)
         self.assertIn("OcrOperationProgress", core)
-        self.assertNotIn("OcrFacade", core.replace("OcrRecognitionFacade", ""))
+        self.assertNotIn("Facades", core)
         self.assertIn("ModulePaddleOcrV6Option", provider)
         self.assertIn("ModulePaddleStructureV3Option", provider)
         self.assertIn("ModulePaddleOcrVl16Option", provider)

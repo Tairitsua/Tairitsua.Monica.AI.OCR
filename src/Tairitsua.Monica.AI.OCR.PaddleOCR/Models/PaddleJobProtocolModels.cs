@@ -15,6 +15,27 @@ internal sealed class PaddleCreateJobResponse
     public string? ResultUrl { get; init; }
 }
 
+internal sealed class PaddleErrorResponse
+{
+    [JsonPropertyName("detail")]
+    public PaddleLimitViolationDetail? Detail { get; init; }
+}
+
+internal sealed class PaddleLimitViolationDetail
+{
+    [JsonPropertyName("code")]
+    public string? Code { get; init; }
+
+    [JsonPropertyName("kind")]
+    public string? Kind { get; init; }
+
+    [JsonPropertyName("limit")]
+    public long? Limit { get; init; }
+
+    [JsonPropertyName("actual")]
+    public long? Actual { get; init; }
+}
+
 internal sealed class PaddleJobStatus
 {
     [JsonPropertyName("id")]

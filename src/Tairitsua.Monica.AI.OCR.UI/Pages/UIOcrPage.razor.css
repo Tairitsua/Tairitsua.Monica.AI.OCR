@@ -52,6 +52,7 @@
   min-height: 0;
   gap: 1rem;
   align-items: stretch;
+  scroll-margin-block-start: 4.5rem;
 }
 
 @media (min-width: 761px) and (max-width: 1200px) {

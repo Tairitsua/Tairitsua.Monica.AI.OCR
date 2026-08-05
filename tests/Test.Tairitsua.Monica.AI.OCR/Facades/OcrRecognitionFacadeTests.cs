@@ -1,5 +1,7 @@
 using System.Diagnostics.CodeAnalysis;
+using System.Text.Json;
 using AwesomeAssertions;
+using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging.Abstractions;
 using Microsoft.Extensions.Options;
 using Monica.Core.Results;
@@ -207,7 +209,21 @@ public sealed class OcrRecognitionFacadeTests
             cancellationToken: TestContext.Current.CancellationToken);
 
         response.Status.Should().Be(ResStatus.PayloadTooLarge);
+        response.TryGetOcrLimitViolation(out var violation).Should().BeTrue();
+        violation.Should().Be(new OcrLimitViolation(OcrLimitKind.InputBytes, 1024, 1025));
         processor.CallCount.Should().Be(0);
+
+        var serialized = JsonSerializer.Serialize(response.Metadata);
+        var roundTripped = JsonSerializer.Deserialize<Dictionary<string, JsonElement>>(serialized)!;
+        var metadata = (IDictionary<string, object?>)response.Metadata!;
+        metadata.Clear();
+        foreach (var item in roundTripped)
+        {
+            metadata[item.Key] = item.Value;
+        }
+
+        response.TryGetOcrLimitViolation(out violation).Should().BeTrue();
+        violation.Should().Be(new OcrLimitViolation(OcrLimitKind.InputBytes, 1024, 1025));
     }
 
     [Fact]
@@ -247,11 +263,18 @@ public sealed class OcrRecognitionFacadeTests
 
     private static OcrRecognitionFacade CreateFacade(
         IOcrProcessor processor,
-        ModuleOcrOption? options = null) =>
-        new(
-            new TestCatalog(processor),
-            Options.Create(options ?? new ModuleOcrOption()),
-            NullLogger<OcrRecognitionFacade>.Instance);
+        ModuleOcrOption? options = null)
+    {
+        var configuredOptions = options ?? new ModuleOcrOption();
+        var services = new ServiceCollection();
+        services.AddSingleton<IOcrProcessorCatalog>(new TestCatalog(processor));
+        services.AddSingleton(Options.Create(configuredOptions));
+        new ModuleOcr(configuredOptions).ConfigureServices(services);
+        var service = services
+            .BuildServiceProvider()
+            .GetRequiredService<IOcrRecognitionService>();
+        return new OcrRecognitionFacade(service, NullLogger<OcrRecognitionFacade>.Instance);
+    }
 
     private static OcrProcessorDescriptor CreateRecognitionDescriptor(OcrExecutionCapabilities execution) =>
         new(

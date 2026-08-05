@@ -1,11 +1,7 @@
 using Microsoft.Extensions.Logging;
-using Microsoft.Extensions.Options;
 using Monica.Core.Results;
 using Tairitsua.Monica.AI.OCR.Abstractions;
 using Tairitsua.Monica.AI.OCR.Models;
-using Tairitsua.Monica.AI.OCR.Modules;
-using Tairitsua.Monica.AI.OCR.Services;
-using Tairitsua.Monica.AI.OCR.Services.Support;
 
 namespace Tairitsua.Monica.AI.OCR.Facades;
 
@@ -13,18 +9,15 @@ namespace Tairitsua.Monica.AI.OCR.Facades;
 public sealed partial class OcrRecognitionFacade
 {
     private readonly ILogger<OcrRecognitionFacade> _logger;
-    private readonly OcrRecognitionService _service;
+    private readonly IOcrRecognitionService _service;
 
     /// <summary>Creates a text-recognition Facade.</summary>
     public OcrRecognitionFacade(
-        IOcrProcessorCatalog catalog,
-        IOptions<ModuleOcrOption> options,
+        IOcrRecognitionService service,
         ILogger<OcrRecognitionFacade> logger)
     {
-        ArgumentNullException.ThrowIfNull(catalog);
-        ArgumentNullException.ThrowIfNull(options);
+        _service = service ?? throw new ArgumentNullException(nameof(service));
         _logger = logger ?? throw new ArgumentNullException(nameof(logger));
-        _service = new OcrRecognitionService(new OcrProcessorResolver(catalog, options));
     }
 
     /// <summary>Gets processors that implement text recognition.</summary>
@@ -80,7 +73,10 @@ public sealed partial class OcrRecognitionFacade
         catch (OcrException exception)
         {
             LogRejected(_logger, exception, processorId, "health check");
-            return OcrFacadeSupport.Failure<OcrProcessorHealth>(exception.Message, exception.ErrorCode);
+            return OcrFacadeSupport.Failure<OcrProcessorHealth>(
+                exception.Message,
+                exception.ErrorCode,
+                exception.LimitViolation);
         }
         catch (Exception exception)
         {
@@ -107,7 +103,10 @@ public sealed partial class OcrRecognitionFacade
         catch (OcrException exception)
         {
             LogRejected(_logger, exception, processorId, "recognition");
-            return OcrFacadeSupport.Failure<OcrRecognitionResult>(exception.Message, exception.ErrorCode);
+            return OcrFacadeSupport.Failure<OcrRecognitionResult>(
+                exception.Message,
+                exception.ErrorCode,
+                exception.LimitViolation);
         }
         catch (Exception exception)
         {
