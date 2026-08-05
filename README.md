@@ -395,7 +395,7 @@ python scripts/promote_paddlex_fixtures.py promote \
   --capture paddle.paddleocr-vl-1.6=.tmp/live-provider-captures/gpu/paddle-paddleocr-vl-1-6
 
 python scripts/promote_paddlex_fixtures.py validate \
-  --root . --artifacts artifacts \
+  --root . \
   --fixture-directory tests/Test.Tairitsua.Monica.AI.OCR.PaddleOCR/Fixtures/Exact
 ```
 
@@ -403,9 +403,11 @@ Promotion refuses incomplete, stale, tampered, failed, or hand-shaped captures
 before changing any checked-in fixture. All three captures must identify the
 same package version and core/connector SHA-256 set, and that evidence must match
 the current NuGet files in `artifacts`. Pack once and do not rebuild or replace
-those packages between capture and promotion. Ordinary provider tests require
-and inspect all three promoted bundles; the synthetic fixtures remain separate
-for malformed-response and security cases.
+those packages between capture and promotion. Later validation treats those
+package hashes as immutable historical capture evidence; current packages are
+independently inspected and exercised by package-only consumers. Ordinary
+provider tests require and inspect all three promoted bundles; the synthetic
+fixtures remain separate for malformed-response and security cases.
 
 CI builds with zero warnings, tests the contracts and package-only consumers,
 then drives the English desktop and Chinese 390 px workbench from that isolated

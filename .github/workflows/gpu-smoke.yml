@@ -23,7 +23,7 @@ jobs:
           python-version: "3.12"
       - uses: actions/setup-dotnet@a98b56852c35b8e3190ac28c8c2271da59106c68 # v6.0.0
         with:
-          dotnet-version: "10.0.x"
+          global-json-file: global.json
       - uses: docker/setup-buildx-action@bb05f3f5519dd87d3ba754cc423b652a5edd6d2c # v4.2.0
         with:
           cleanup: true
@@ -71,6 +71,8 @@ jobs:
               pp-structure-v3-nvidia-cu126-amd64 \
               paddleocr-vl-1-6-nvidia-cu126-amd64 \
               paddleocr-vl-1-6-vllm-nvidia-cu128-amd64 \
+              --provenance=false \
+              --sbom=false \
               --load
       - name: Inspect NVIDIA metadata and platforms
         run: |

@@ -291,13 +291,10 @@ def _current_package_provenance(
     }
 
 
-def _validate_coordinated_package_provenance(
+def _coordinated_fixture_package_provenance(
     fixtures: Mapping[str, Mapping[str, Any]],
-    *,
-    current_package_version: str,
-    current_package_artifacts: Mapping[str, Any],
-) -> None:
-    """Require one package build across all processors and the current feed."""
+) -> tuple[str, dict[str, Any]]:
+    """Return the single historical package build proven by all processors."""
 
     observed: list[tuple[str, dict[str, Any]]] = []
     for processor_id in sorted(PROCESSOR_FILES):
@@ -320,11 +317,26 @@ def _validate_coordinated_package_provenance(
             "all three processor fixtures must share one coordinated package version "
             "and artifact SHA-256 set"
         )
-    if coordinated_version != current_package_version:
+    return coordinated_version, coordinated_artifacts
+
+
+def _require_package_provenance_matches_current_artifacts(
+    root: Path,
+    artifacts_directory: Path,
+    *,
+    package_version: str,
+    package_artifacts: Mapping[str, Any],
+) -> None:
+    """Bind a new capture set to the exact packages used during promotion."""
+
+    current_package_version, current_package_artifacts = _current_package_provenance(
+        root, artifacts_directory
+    )
+    if package_version != current_package_version:
         raise FixturePromotionFailure(
             "fixture package version does not match the current packed OCR artifacts"
         )
-    if coordinated_artifacts != current_package_artifacts:
+    if package_artifacts != current_package_artifacts:
         raise FixturePromotionFailure(
             "fixture package SHA-256 evidence does not match the current packed OCR artifacts"
         )
@@ -615,13 +627,14 @@ def promote_fixture_set(
         validate_promoted_fixture(
             fixture, processor_id=processor_id, model_lock_sha256=model_lock_sha
         )
-    current_version, current_artifacts = _current_package_provenance(
-        root, artifacts_directory
+    package_version, package_artifacts = _coordinated_fixture_package_provenance(
+        promoted
     )
-    _validate_coordinated_package_provenance(
-        promoted,
-        current_package_version=current_version,
-        current_package_artifacts=current_artifacts,
+    _require_package_provenance_matches_current_artifacts(
+        root,
+        artifacts_directory,
+        package_version=package_version,
+        package_artifacts=package_artifacts,
     )
     destinations: list[Path] = []
     for processor_id in sorted(PROCESSOR_FILES):
@@ -634,8 +647,9 @@ def promote_fixture_set(
 def validate_fixture_set(
     root: Path,
     fixture_directory: Path,
-    artifacts_directory: Path,
 ) -> list[Path]:
+    """Validate the self-contained historical evidence in a promoted fixture set."""
+
     model_lock_sha = _model_lock_sha256(root)
     expected_names = set(PROCESSOR_FILES.values())
     actual_names = {path.name for path in fixture_directory.glob("*.json")}
@@ -657,14 +671,7 @@ def validate_fixture_set(
         )
         fixtures[processor_id] = fixture
         validated.append(path)
-    current_version, current_artifacts = _current_package_provenance(
-        root, artifacts_directory
-    )
-    _validate_coordinated_package_provenance(
-        fixtures,
-        current_package_version=current_version,
-        current_package_artifacts=current_artifacts,
-    )
+    _coordinated_fixture_package_provenance(fixtures)
     return validated
 
 
@@ -698,12 +705,6 @@ def _build_parser() -> argparse.ArgumentParser:
     )
     validate = subparsers.add_parser("validate", help="validate the checked-in fixture set")
     validate.add_argument("--root", required=True, type=Path)
-    validate.add_argument(
-        "--artifacts",
-        required=True,
-        type=Path,
-        help="directory containing the current packed core and Paddle connector nupkgs",
-    )
     validate.add_argument("--fixture-directory", required=True, type=Path)
     return parser
 
@@ -728,7 +729,6 @@ def main(argv: Sequence[str] | None = None) -> int:
             paths = validate_fixture_set(
                 arguments.root.resolve(),
                 arguments.fixture_directory.resolve(),
-                arguments.artifacts.resolve(),
             )
             action = "validated"
     except (FixturePromotionFailure, verify_live_provider.LiveProviderFailure, OSError) as exc:

@@ -22,7 +22,7 @@ jobs:
           python-version: "3.12"
       - uses: actions/setup-dotnet@a98b56852c35b8e3190ac28c8c2271da59106c68 # v6.0.0
         with:
-          dotnet-version: "10.0.x"
+          global-json-file: global.json
       - name: Install exact Playwright browser toolchain
         run: |
           python -m pip install --disable-pip-version-check --no-cache-dir "playwright==1.58.0"
@@ -33,6 +33,9 @@ jobs:
           python scripts/validate_repository.py --root .
           python scripts/validate_localization.py --root . --strict
           python scripts/validate_paddle_cuda_lock.py --root .
+          python scripts/promote_paddlex_fixtures.py validate \
+            --root . \
+            --fixture-directory tests/Test.Tairitsua.Monica.AI.OCR.PaddleOCR/Fixtures/Exact
           python -m unittest discover --start-directory scripts/tests --verbose
       - name: Restore exact NuGet graph
         run: dotnet restore Tairitsua.Monica.AI.OCR.slnx --locked-mode
@@ -45,9 +48,6 @@ jobs:
       - name: Inspect and consume only packed artifacts
         run: |
           python scripts/inspect_packages.py --root . --artifacts artifacts
-          python scripts/promote_paddlex_fixtures.py validate \
-            --root . --artifacts artifacts \
-            --fixture-directory tests/Test.Tairitsua.Monica.AI.OCR.PaddleOCR/Fixtures/Exact
           python scripts/verify_package_consumers.py --root . --artifacts artifacts
       - name: Test the packaged OCR workbench in two localized browsers
         run: |
@@ -80,7 +80,7 @@ jobs:
           python-version: "3.12"
       - uses: actions/setup-dotnet@a98b56852c35b8e3190ac28c8c2271da59106c68 # v6.0.0
         with:
-          dotnet-version: "10.0.x"
+          global-json-file: global.json
       - uses: docker/setup-buildx-action@bb05f3f5519dd87d3ba754cc423b652a5edd6d2c # v4.2.0
         with:
           cleanup: true
@@ -118,6 +118,8 @@ jobs:
             docker buildx bake --file docker-bake.hcl \
               pp-ocrv6-cpu-amd64 \
               pp-structure-v3-cpu-amd64 \
+              --provenance=false \
+              --sbom=false \
               --load
       - name: Inspect CPU metadata and platforms
         run: |

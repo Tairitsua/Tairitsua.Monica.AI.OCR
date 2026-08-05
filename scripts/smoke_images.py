@@ -314,7 +314,17 @@ def build_images(root: Path, accelerator: str, targets: Sequence[str], timeout: 
     environment.setdefault("RELEASE_VERSION", load_image_contract(root)[1])
     try:
         completed = subprocess.run(
-            ["docker", "buildx", "bake", "--file", "docker-bake.hcl", *targets, "--load"],
+            [
+                "docker",
+                "buildx",
+                "bake",
+                "--file",
+                "docker-bake.hcl",
+                *targets,
+                "--provenance=false",
+                "--sbom=false",
+                "--load",
+            ],
             cwd=root,
             env=environment,
             check=False,

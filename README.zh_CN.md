@@ -361,15 +361,16 @@ python scripts/promote_paddlex_fixtures.py promote \
   --capture paddle.paddleocr-vl-1.6=.tmp/live-provider-captures/gpu/paddle-paddleocr-vl-1-6
 
 python scripts/promote_paddlex_fixtures.py validate \
-  --root . --artifacts artifacts \
+  --root . \
   --fixture-directory tests/Test.Tairitsua.Monica.AI.OCR.PaddleOCR/Fixtures/Exact
 ```
 
 提升过程会在改动任何已检入 Fixture 前拒绝不完整、过期、被篡改、映射失败或手工
 拼装的捕获。三个捕获必须记录完全一致的包版本以及 Core/Connector SHA-256 集合，且
 该证据必须与 `artifacts` 中当前的 NuGet 文件一致。捕获前只打包一次，在捕获与提升
-之间不要重新构建或替换这些包。普通 Provider 测试强制读取并检查三个提升后的
-Bundle；用于畸形响应与安全测试的合成 Fixture 仍独立保留。
+之间不要重新构建或替换这些包。后续验证会将这些包哈希视为不可变的历史捕获证据；
+当前包则由纯包消费者独立检查并执行。普通 Provider 测试强制读取并检查三个提升后
+的 Bundle；用于畸形响应与安全测试的合成 Fixture 仍独立保留。
 
 CI 以零警告构建，验证协议与纯 NuGet 消费者，然后从隔离的已打包制品 Host 驱动
 英文桌面和中文 390 px 工作台。两种语言与视口都会执行全部三个 Processor 以及完整

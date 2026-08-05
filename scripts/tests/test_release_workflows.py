@@ -52,6 +52,23 @@ class ReleaseWorkflowContractTests(unittest.TestCase):
                     self.assertEqual(40, len(reference))
                     self.assertEqual(PINNED_ACTIONS[action], reference)
 
+    def test_every_workflow_uses_the_exact_repository_dotnet_sdk(self) -> None:
+        global_json = json.loads((ROOT / "global.json").read_text(encoding="utf-8"))
+
+        self.assertEqual(
+            {
+                "version": "10.0.302",
+                "rollForward": "disable",
+                "allowPrerelease": False,
+            },
+            global_json["sdk"],
+        )
+        for workflow in sorted(WORKFLOW_DIRECTORY.glob("*.yml")):
+            with self.subTest(workflow=workflow.name):
+                content = workflow.read_text(encoding="utf-8")
+                self.assertIn("global-json-file: global.json", content)
+                self.assertNotIn("dotnet-version:", content)
+
     def test_ci_uses_only_locked_nuget_and_package_consumers(self) -> None:
         ci = self._workflow("ci.yml")
 
@@ -70,10 +87,15 @@ class ReleaseWorkflowContractTests(unittest.TestCase):
             "tests/Test.Tairitsua.Monica.AI.OCR.PaddleOCR/Fixtures/Exact",
             ci,
         )
-        self.assertIn("--root . --artifacts artifacts", ci)
+        fixture_validation = ci[
+            ci.index("python scripts/promote_paddlex_fixtures.py validate") :
+            ci.index("python -m unittest discover")
+        ]
+        self.assertIn("--root .", fixture_validation)
+        self.assertNotIn("--artifacts", fixture_validation)
         self.assertLess(
-            ci.index("Pack all three public packages"),
             ci.index("python scripts/promote_paddlex_fixtures.py validate"),
+            ci.index("Pack all three public packages"),
         )
 
     def test_every_image_workflow_validates_the_paddle_cuda_lock(self) -> None:
@@ -193,6 +215,21 @@ class ReleaseWorkflowContractTests(unittest.TestCase):
         self.assertEqual(6, len(self.targets))
         self.assertIn("ocr-smoke-2.tiff", publish)
 
+    def test_local_image_loads_disable_registry_only_attestations(self) -> None:
+        for name in ("ci.yml", "gpu-smoke.yml", "publish.yml"):
+            with self.subTest(workflow=name):
+                content = self._workflow(name)
+                load = content.index("--load")
+                local_export = content[max(0, load - 300) : load]
+                self.assertIn("--provenance=false", local_export)
+                self.assertIn("--sbom=false", local_export)
+
+        publish = self._workflow("publish.yml")
+        remote_export = publish[publish.index("Export the verified image graph") :]
+        self.assertIn("--push", remote_export)
+        self.assertNotIn("--provenance=false", remote_export)
+        self.assertNotIn("--sbom=false", remote_export)
+
     def test_release_refuses_existing_ghcr_and_nuget_identities(self) -> None:
         publish = self._workflow("publish.yml")
 
@@ -269,6 +306,8 @@ class ReleaseWorkflowContractTests(unittest.TestCase):
         self.assertIn('environment[host_port_variable] = "0"', smoke)
         self.assertIn('"--pull",', smoke)
         self.assertIn('"never",', smoke)
+        self.assertIn('"--provenance=false",', smoke)
+        self.assertIn('"--sbom=false",', smoke)
         self.assertNotIn("PADDLE_RUNTIME_ARGUMENTS", smoke)
         self.assertNotIn('("docker", "run"', smoke)
 

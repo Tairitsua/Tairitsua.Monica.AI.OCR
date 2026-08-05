@@ -215,9 +215,7 @@ class PaddleXFixturePromotionTests(unittest.TestCase):
         self.assertEqual(first_bytes, {path.name: path.read_bytes() for path in second_paths})
         self.assertEqual(
             paths,
-            promote_paddlex_fixtures.validate_fixture_set(
-                self.root, destination, self.artifacts
-            ),
+            promote_paddlex_fixtures.validate_fixture_set(self.root, destination),
         )
         self.assertEqual(set(promote_paddlex_fixtures.PROCESSOR_FILES.values()), set(first_bytes))
         for processor_id, file_name in promote_paddlex_fixtures.PROCESSOR_FILES.items():
@@ -322,11 +320,12 @@ class PaddleXFixturePromotionTests(unittest.TestCase):
                 self.root, self.captures, self.root / "fixtures", self.artifacts
             )
 
-    def test_validation_rejects_changed_current_connector_package(self) -> None:
+    def test_validation_keeps_historical_evidence_independent_of_later_repacks(self) -> None:
         destination = self.root / "fixtures"
-        promote_paddlex_fixtures.promote_fixture_set(
+        paths = promote_paddlex_fixtures.promote_fixture_set(
             self.root, self.captures, destination, self.artifacts
         )
+        promoted_bytes = {path.name: path.read_bytes() for path in paths}
         connector = (
             self.artifacts
             / f"{verify_live_provider.PROVIDER_PACKAGE}.{self.package_version}.nupkg"
@@ -334,13 +333,37 @@ class PaddleXFixturePromotionTests(unittest.TestCase):
         with zipfile.ZipFile(connector, "a") as archive:
             archive.writestr("changed-after-promotion.txt", "changed")
 
+        self.assertEqual(
+            paths,
+            promote_paddlex_fixtures.validate_fixture_set(self.root, destination),
+        )
+        self.assertEqual(
+            promoted_bytes,
+            {path.name: path.read_bytes() for path in paths},
+        )
+
+    def test_validation_rejects_uncoordinated_historical_package_evidence(self) -> None:
+        destination = self.root / "fixtures"
+        promote_paddlex_fixtures.promote_fixture_set(
+            self.root, self.captures, destination, self.artifacts
+        )
+        fixture_path = (
+            destination
+            / promote_paddlex_fixtures.PROCESSOR_FILES[
+                verify_live_provider.PROCESSOR_STRUCTURE
+            ]
+        )
+        fixture = json.loads(fixture_path.read_text(encoding="utf-8"))
+        fixture["provenance"]["packageArtifacts"][
+            verify_live_provider.PROVIDER_PACKAGE
+        ]["sha256"] = "0" * 64
+        fixture_path.write_bytes(promote_paddlex_fixtures._canonical_bytes(fixture))
+
         with self.assertRaisesRegex(
             promote_paddlex_fixtures.FixturePromotionFailure,
-            "does not match the current packed OCR artifacts",
+            "one coordinated package version and artifact SHA-256 set",
         ):
-            promote_paddlex_fixtures.validate_fixture_set(
-                self.root, destination, self.artifacts
-            )
+            promote_paddlex_fixtures.validate_fixture_set(self.root, destination)
 
     def test_validation_rejects_stale_model_lock(self) -> None:
         destination = self.root / "fixtures"
@@ -354,9 +377,7 @@ class PaddleXFixturePromotionTests(unittest.TestCase):
         with self.assertRaisesRegex(
             promote_paddlex_fixtures.FixturePromotionFailure, "model lock is stale"
         ):
-            promote_paddlex_fixtures.validate_fixture_set(
-                self.root, destination, self.artifacts
-            )
+            promote_paddlex_fixtures.validate_fixture_set(self.root, destination)
 
 
 if __name__ == "__main__":
