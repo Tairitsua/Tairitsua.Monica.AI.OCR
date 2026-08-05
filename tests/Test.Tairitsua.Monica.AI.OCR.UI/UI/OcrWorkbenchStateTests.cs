@@ -280,7 +280,11 @@ public sealed class OcrWorkbenchStateTests
             TimeSpan.FromSeconds(2),
             TestContext.Current.CancellationToken);
         await WaitUntilAsync(
-            () => state.Progress?.Accuracy == OcrWorkbenchProgressAccuracy.Indeterminate,
+            () => state.Progress is
+            {
+                Stage: OcrWorkbenchProgressStage.Analyzing,
+                Accuracy: OcrWorkbenchProgressAccuracy.Indeterminate
+            },
             TestContext.Current.CancellationToken);
 
         state.Progress.Should().Match<OcrWorkbenchProgress>(progress =>

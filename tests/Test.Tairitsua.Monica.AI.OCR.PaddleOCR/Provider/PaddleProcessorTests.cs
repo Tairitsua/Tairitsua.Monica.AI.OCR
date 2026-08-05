@@ -437,6 +437,8 @@ public sealed class PaddleProcessorTests
     public async Task CancellationDeletesRunningJob()
     {
         var deleteObserved = false;
+        var statusRequestStarted = new TaskCompletionSource(
+            TaskCreationOptions.RunContinuationsAsynchronously);
         var handler = new DelegateHttpMessageHandler(async (request, cancellationToken) =>
         {
             if (request.Method == HttpMethod.Post)
@@ -450,13 +452,19 @@ public sealed class PaddleProcessorTests
                 return Json(HttpStatusCode.OK, Status("canceled", "completed", 0, 2));
             }
 
+            statusRequestStarted.TrySetResult();
             await Task.Delay(Timeout.InfiniteTimeSpan, cancellationToken);
             throw new InvalidOperationException();
         });
-        using var cancellation = new CancellationTokenSource(TimeSpan.FromMilliseconds(30));
+        using var cancellation = new CancellationTokenSource();
 
-        var act = () => CreateRecognizer(new TestHttpClientFactory(handler))
+        var execution = CreateRecognizer(new TestHttpClientFactory(handler))
             .RecognizeAsync(new OcrRecognitionRequest(Jpeg()), cancellationToken: cancellation.Token);
+        await statusRequestStarted.Task.WaitAsync(
+            TimeSpan.FromSeconds(2),
+            TestContext.Current.CancellationToken);
+        await cancellation.CancelAsync();
+        var act = async () => await execution;
 
         await act.Should().ThrowAsync<OperationCanceledException>();
         deleteObserved.Should().BeTrue();
@@ -467,6 +475,8 @@ public sealed class PaddleProcessorTests
     {
         var deleteCount = 0;
         var observed = new ConcurrentQueue<Uri>();
+        var statusRequestStarted = new TaskCompletionSource(
+            TaskCreationOptions.RunContinuationsAsynchronously);
         var handler = new DelegateHttpMessageHandler(async (request, cancellationToken) =>
         {
             observed.Enqueue(request.RequestUri!);
@@ -481,13 +491,19 @@ public sealed class PaddleProcessorTests
                 return Redirect(HttpStatusCode.PermanentRedirect);
             }
 
+            statusRequestStarted.TrySetResult();
             await Task.Delay(Timeout.InfiniteTimeSpan, cancellationToken);
             throw new InvalidOperationException();
         });
-        using var cancellation = new CancellationTokenSource(TimeSpan.FromMilliseconds(30));
+        using var cancellation = new CancellationTokenSource();
 
-        var act = () => CreateRecognizer(new TestHttpClientFactory(handler))
+        var execution = CreateRecognizer(new TestHttpClientFactory(handler))
             .RecognizeAsync(new OcrRecognitionRequest(Jpeg()), cancellationToken: cancellation.Token);
+        await statusRequestStarted.Task.WaitAsync(
+            TimeSpan.FromSeconds(2),
+            TestContext.Current.CancellationToken);
+        await cancellation.CancelAsync();
+        var act = async () => await execution;
 
         await act.Should().ThrowAsync<OperationCanceledException>();
         deleteCount.Should().Be(1);
