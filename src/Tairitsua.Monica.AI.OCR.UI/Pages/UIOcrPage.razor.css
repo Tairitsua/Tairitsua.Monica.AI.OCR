@@ -36,9 +36,14 @@
 
 .ocr-page__setup {
   display: grid;
-  grid-template-columns: minmax(18rem, 0.85fr) minmax(24rem, 1.2fr) minmax(18rem, 0.8fr);
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 23rem), 1fr));
   gap: 1rem;
-  align-items: start;
+  align-items: stretch;
+}
+
+.ocr-page__setup ::deep > * {
+  display: grid;
+  min-width: 0;
 }
 
 .ocr-page__review {
@@ -46,15 +51,11 @@
   grid-template-columns: minmax(0, 1.12fr) minmax(0, 0.88fr);
   min-height: 0;
   gap: 1rem;
-  align-items: start;
+  align-items: stretch;
 }
 
-@media (max-width: 1320px) {
-  .ocr-page__setup {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
-  .ocr-page__setup > :last-child {
+@media (min-width: 761px) and (max-width: 1200px) {
+  .ocr-page__setup ::deep > :last-child {
     grid-column: 1 / -1;
   }
 }
@@ -62,16 +63,6 @@
 @media (max-width: 1040px) {
   .ocr-page__review {
     grid-template-columns: minmax(0, 1fr);
-  }
-}
-
-@media (max-width: 760px) {
-  .ocr-page__setup {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  .ocr-page__setup > :last-child {
-    grid-column: auto;
   }
 }
 

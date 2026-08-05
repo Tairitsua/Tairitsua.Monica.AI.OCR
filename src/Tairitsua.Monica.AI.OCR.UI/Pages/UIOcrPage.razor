@@ -32,7 +32,9 @@
   </div>
 
   <section class="ocr-page__review" aria-label="@L["Review:WorkspaceLabel"]">
-    <OcrDocumentCanvas State="@State" ElementActivated="@RevealResultAsync" />
+    <CascadingValue Value="@Browser" IsFixed="true">
+      <OcrDocumentCanvas State="@State" ElementActivated="@RevealResultAsync" />
+    </CascadingValue>
     <OcrResultExplorer @ref="_resultExplorer" State="@State" ExportRequested="@ExportAsync" />
   </section>
 </div>
@@ -50,6 +52,9 @@
 
   private OcrWorkbenchState State => _state ?? throw new InvalidOperationException(
     "The OCR workbench state has not been initialized.");
+
+  private OcrWorkbenchBrowserSession Browser => _browser ?? throw new InvalidOperationException(
+    "The OCR browser session has not been initialized.");
 
   protected override void OnInitialized()
   {

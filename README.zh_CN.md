@@ -76,10 +76,11 @@ builder.AddMonica(monica =>
 如果使用默认本地端点，可以用 `.AddPaddleOcrProcessors()` 替代上述三个显式
 Provider 调用。
 
-## 强类型接口
+## 宿主与应用 API（Facade）
 
-文本识别和结构化文档解析是两个独立操作。业务代码分别注入
-`OcrRecognitionFacade` 或 `DocumentParsingFacade`，并通过稳定 ID 选择处理器。
+文本识别和结构化文档解析是两个独立操作。宿主应用、Minimal API 和 UI 边界代码
+分别注入 `OcrRecognitionFacade` 或 `DocumentParsingFacade`，并通过稳定 ID 选择
+处理器。
 
 ```csharp
 using Tairitsua.Monica.AI.OCR.Facades;
@@ -118,13 +119,25 @@ var parsed = await parsingFacade.ParseAsync(
     cancellationToken);
 ```
 
-Facade 会在调用 Provider 之前校验处理器、输入限制、格式、语言提示、预处理、解析
-特性和导出能力。取消会传递到连接器及配套任务；Provider 错误转换为适合界面展示
-的 Monica `Res<T>`，调用方主动取消仍抛出 `OperationCanceledException`。
+Facade 会先校验处理器、输入限制、格式、语言提示、预处理、解析特性和导出能力，
+再把用例委托给内部 Service 与已配置的 Provider。这个面向宿主的 Facade 边界并不
+表示每个内部实现依赖都必须是公共接口。取消会传递到连接器及配套任务；Provider
+错误转换为适合界面展示的 Monica `Res<T>`，调用方主动取消仍抛出
+`OperationCanceledException`。
 
 每个解析页面始终包含有序块及其多边形几何信息；版面与阅读顺序属于结果的基础
 语义，而不是可选特性开关。`requestedFeatures` 只筛选表格、公式、图表、印章、
 图片等类型化内容，不会关闭 Provider 内部必需的版面分析。
+
+## Provider 与跨模块契约
+
+Provider 作者实现 `Tairitsua.Monica.AI.OCR.Abstractions` 中的公共契约。每个
+Provider 都实现 `IOcrProcessor`；文本识别 Provider 还实现 `IOcrRecognizer`，
+结构化文档 Provider 实现 `IDocumentParser`。同一个 Provider 可以同时实现两个
+能力接口。通过 `ModuleOcrGuide.AddProcessor<TProcessor>()` 注册实现。
+
+其他 Monica 模块集成 OCR 时，应使用 `Abstractions` 中相关的公共契约和 `Models`
+中的数据类型。Facade 保持为宿主应用、Minimal API 与 UI 边界，不作为跨模块契约。
 
 ## 进度与结果协议
 

@@ -5,6 +5,7 @@
 .ocr-execution ::deep .ocr-execution__surface {
   display: grid;
   min-width: 0;
+  align-content: start;
   gap: 1rem;
   padding: 1rem;
   border: 1px solid var(--mud-palette-lines-default);
@@ -57,7 +58,7 @@
 
 .ocr-execution__timing {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr));
   min-width: 0;
   gap: 0.65rem;
 }
@@ -77,7 +78,6 @@
     margin-inline-start: 0;
   }
 
-  .ocr-execution__timing,
   .ocr-execution__actions {
     display: grid;
     grid-template-columns: minmax(0, 1fr);

@@ -119,7 +119,7 @@ def _parsing_page(processor_id: str, page_number: int) -> dict[str, Any]:
             "block_id": 1,
             "block_label": "doc_title",
             "block_content": heading,
-            "block_polygon_points": [[18, 18], [300, 16], [298, 58], [20, 60]],
+            "block_polygon_points": [[18, 18], [160, 14], [300, 16], [298, 58], [20, 60]],
             "score": 0.975 if processor_id == "paddle.pp-structure-v3" else None,
         },
         {

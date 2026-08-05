@@ -24,6 +24,12 @@ var ocrVl16Address = ReadServiceAddress(
 
 builder.AddMonica(monica =>
 {
+    monica.ConfigureApplication(options =>
+    {
+        options.AppId = "monica-ocr";
+        options.AppName = "Monica OCR";
+    });
+
     monica.AddOcr()
         .AddPaddleOcrV6(options => options.BaseAddress = ocrV6Address)
         .AddPaddleStructureV3(options => options.BaseAddress = structureV3Address)

@@ -5,6 +5,7 @@
 .ocr-settings ::deep .ocr-settings__surface {
   display: grid;
   min-width: 0;
+  align-content: start;
   gap: 1rem;
   padding: 1rem;
   border: 1px solid var(--mud-palette-lines-default);
@@ -28,7 +29,7 @@
 .ocr-settings__switch-grid {
   display: grid;
   min-width: 0;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
   gap: 0.75rem;
 }
 
@@ -53,11 +54,4 @@
 
 .ocr-settings__capabilities {
   flex-wrap: wrap;
-}
-
-@media (max-width: 620px) {
-  .ocr-settings__selectors,
-  .ocr-settings__switch-grid {
-    grid-template-columns: minmax(0, 1fr);
-  }
 }

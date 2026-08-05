@@ -168,7 +168,7 @@
     "NextResultPage": "Next result page",
     "ResultPageCount": "Result page {0} of {1}",
     "NoPreview": "No safe preview content is available.",
-    "Vertices": "{0} polygon vertices"
+    "NonStandardGeometry": "Non-standard geometry · {0} points"
   },
   "Elements": {
     "Text": "Text",

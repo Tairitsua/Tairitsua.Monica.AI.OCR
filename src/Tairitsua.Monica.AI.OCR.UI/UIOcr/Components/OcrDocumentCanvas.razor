@@ -1,9 +1,6 @@
-@implements IAsyncDisposable
 @inject IStringLocalizer<OcrUIResource> L
-@inject IJSRuntime JS
 
-<section @ref="_root"
-         class="ocr-canvas"
+<section class="ocr-canvas"
          aria-labelledby="ocr-canvas-heading"
          data-testid="ocr-source-review">
   <header class="ocr-canvas__heading">
@@ -90,20 +87,21 @@
              class="@GetCanvasClass()"
              data-ocr-canvas
              data-ocr-page="@(page.PageNumber)"
+             width="@(page.CoordinateWidth)"
+             height="@(page.CoordinateHeight)"
              viewBox="@State.Review.ViewBox"
              preserveAspectRatio="xMidYMid meet"
              role="group"
              tabindex="0"
              aria-label="@L["Review:AlignedPageVisual", page.PageNumber]"
-             @onclick="@State.Review.ClearSelection"
+             @onclick="@HandleCanvasClick"
              @onkeydown="@HandleKeyDown"
              @onwheel="@HandleWheel"
              @onwheel:preventDefault="@State.Review.CanZoom"
              @onpointerdown="@BeginPanAsync"
-             @onpointerdown:preventDefault="@State.Review.CanPan"
-             @onpointermove="@ContinuePan"
-             @onpointerup="@EndPan"
-             @onpointercancel="@EndPan">
+             @onpointermove="@ContinuePanAsync"
+             @onpointerup="@EndPanAsync"
+             @onpointercancel="@EndPanAsync">
           <title>@L["Review:AlignedPageVisual", page.PageNumber]</title>
           <image href="@visual.DataUrl"
                  x="0"
@@ -122,7 +120,7 @@
                        role="button"
                        aria-pressed="@(State.Review.IsPinned(element.Id) ? "true" : "false")"
                        aria-label="@L["Review:ElementPolygon", GetElementKindLabel(element.Kind), element.Sequence]"
-                       @onclick="@(() => ActivateElementAsync(element.Id))"
+                       @onclick="@(() => ActivatePolygonFromPointerAsync(element.Id))"
                        @onclick:stopPropagation="true"
                        @onmouseenter="@(() => State.Review.Hover(element.Id))"
                        @onmouseleave="@(() => State.Review.Hover(null))"
@@ -196,71 +194,125 @@
   [Parameter, EditorRequired]
   public EventCallback<string> ElementActivated { get; set; }
 
-  private readonly CancellationTokenSource _lifetimeCancellation = new();
-  private OcrWorkbenchBrowserSession? _browser;
-  private ElementReference _root;
+  [CascadingParameter]
+  internal OcrWorkbenchBrowserSession Browser { get; set; } = null!;
+
   private ElementReference _canvas;
-  private bool _disposed;
-
-  protected override void OnInitialized()
-  {
-    _browser = new OcrWorkbenchBrowserSession(JS);
-  }
-
-  protected override async Task OnAfterRenderAsync(bool firstRender)
-  {
-    if (!firstRender || _browser is null)
-    {
-      return;
-    }
-
-    try
-    {
-      await _browser.InitializeAsync(_root);
-    }
-    catch (OperationCanceledException) when (_lifetimeCancellation.IsCancellationRequested)
-    {
-    }
-    catch (JSDisconnectedException)
-    {
-    }
-    catch (JSException)
-    {
-      // Zoom and keyboard navigation remain available without optional browser helpers.
-    }
-  }
+  private long? _panPointerId;
+  private bool _hasPointerCapture;
+  private long _suppressCanvasClickUntil;
 
   private async Task BeginPanAsync(PointerEventArgs args)
   {
-    if (_browser is null || !_browser.IsReady || !State.Review.CanPan)
+    if (!Browser.IsReady || !State.Review.CanPan)
     {
       return;
     }
 
+    _panPointerId = args.PointerId;
     try
     {
-      var measurement = await _browser.MeasureAsync(_canvas, _lifetimeCancellation.Token);
-      if (_disposed)
+      var measurement = await Browser.MeasureAsync(_canvas);
+      if (_panPointerId != args.PointerId || !State.Review.CanPan)
       {
         return;
       }
 
       State.Review.BeginDrag(args.ClientX, args.ClientY, measurement.Width, measurement.Height);
-      await _browser.CapturePointerAsync(_canvas, args.PointerId, _lifetimeCancellation.Token);
     }
-    catch (OperationCanceledException) when (_lifetimeCancellation.IsCancellationRequested)
-    {
-    }
-    catch (JSException)
+    catch (Exception exception) when (exception is JSException or JSDisconnectedException or ObjectDisposedException)
     {
       State.Review.EndDrag();
+      ResetPointerGesture();
     }
   }
 
-  private void ContinuePan(PointerEventArgs args) =>
-    State.Review.ContinueDrag(args.ClientX, args.ClientY);
+  private async Task ContinuePanAsync(PointerEventArgs args)
+  {
+    if (args.Buttons == 0)
+    {
+      State.Review.EndDrag();
+      ResetPointerGesture();
+      return;
+    }
 
-  private void EndPan(PointerEventArgs _) => State.Review.EndDrag();
+    if (_panPointerId != args.PointerId || !State.Review.ContinueDrag(args.ClientX, args.ClientY))
+    {
+      return;
+    }
+
+    if (_hasPointerCapture || !Browser.IsReady)
+    {
+      return;
+    }
+
+    _hasPointerCapture = true;
+    try
+    {
+      await Browser.CapturePointerAsync(_canvas, args.PointerId);
+    }
+    catch (Exception exception) when (exception is JSException or JSDisconnectedException or ObjectDisposedException)
+    {
+      State.Review.EndDrag();
+      ResetPointerGesture();
+    }
+  }
+
+  private async Task EndPanAsync(PointerEventArgs args)
+  {
+    if (_panPointerId != args.PointerId)
+    {
+      return;
+    }
+
+    if (State.Review.EndDrag())
+    {
+      _suppressCanvasClickUntil = Environment.TickCount64 + 250;
+    }
+
+    var hadPointerCapture = _hasPointerCapture;
+    ResetPointerGesture();
+    if (!hadPointerCapture || !Browser.IsReady)
+    {
+      return;
+    }
+
+    try
+    {
+      await Browser.ReleasePointerAsync(_canvas, args.PointerId);
+    }
+    catch (Exception exception) when (exception is JSException or JSDisconnectedException or ObjectDisposedException)
+    {
+      // Native pointer-up also releases capture; no recovery is required.
+    }
+  }
+
+  private void HandleCanvasClick()
+  {
+    if (ConsumeSuppressedPointerClick())
+    {
+      return;
+    }
+
+    State.Review.ClearSelection();
+  }
+
+  private bool ConsumeSuppressedPointerClick()
+  {
+    if (Environment.TickCount64 > _suppressCanvasClickUntil)
+    {
+      return false;
+    }
+
+    _suppressCanvasClickUntil = 0;
+    return true;
+  }
+
+  private void ResetPointerGesture()
+  {
+    _panPointerId = null;
+    _hasPointerCapture = false;
+  }
 
   private void HandleWheel(WheelEventArgs args)
   {
@@ -329,6 +381,11 @@
     await ElementActivated.InvokeAsync(elementId);
   }
 
+  private Task ActivatePolygonFromPointerAsync(string elementId) =>
+    ConsumeSuppressedPointerClick()
+      ? Task.CompletedTask
+      : ActivateElementAsync(elementId);
+
   private void ResetView()
   {
     State.Review.ResetViewport();
@@ -349,21 +406,4 @@
 
   private string GetElementKindLabel(OcrReviewElementKind kind) =>
     OcrUIFormatting.GetElementLabel(kind, L);
-
-  public async ValueTask DisposeAsync()
-  {
-    if (_disposed)
-    {
-      return;
-    }
-
-    _disposed = true;
-    _lifetimeCancellation.Cancel();
-    if (_browser is not null)
-    {
-      await _browser.DisposeAsync();
-    }
-
-    _lifetimeCancellation.Dispose();
-  }
 }

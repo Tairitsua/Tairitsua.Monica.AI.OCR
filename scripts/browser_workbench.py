@@ -73,6 +73,12 @@ var ocrVl16Address = ReadServiceAddress(
 
 builder.AddMonica(monica =>
 {
+    monica.ConfigureApplication(options =>
+    {
+        options.AppId = "monica-ocr";
+        options.AppName = "Monica OCR";
+    });
+
     monica.AddOcr()
         .AddPaddleOcrV6(options => options.BaseAddress = ocrV6Address)
         .AddPaddleStructureV3(options => options.BaseAddress = structureV3Address)
@@ -866,15 +872,64 @@ def assert_canonical_json(page: Any, labels: LocaleText) -> dict[str, Any]:
     return payload
 
 
-def assert_geometry_review(page: Any, labels: LocaleText) -> None:
+def visible_polygon_hit_point(page: Any, element_id: str) -> dict[str, float]:
+    return page.evaluate(
+        """
+        id => {
+          const polygon = document.querySelector(`[data-ocr-polygon="${CSS.escape(id)}"]`);
+          const canvas = document.querySelector('[data-ocr-canvas]');
+          const polygonBounds = polygon.getBoundingClientRect();
+          const canvasBounds = canvas.getBoundingClientRect();
+          const left = Math.max(polygonBounds.left, canvasBounds.left);
+          const right = Math.min(polygonBounds.right, canvasBounds.right);
+          const top = Math.max(polygonBounds.top, canvasBounds.top);
+          const bottom = Math.min(polygonBounds.bottom, canvasBounds.bottom);
+          return { x: (left + right) / 2, y: (top + bottom) / 2 };
+        }
+        """,
+        element_id,
+    )
+
+
+def assert_geometry_review(
+    page: Any,
+    labels: LocaleText,
+    *,
+    expected_nonstandard_geometry: int,
+) -> None:
     activate_tab(page, labels.layout_tab)
+    page.get_by_test_id("ocr-fit-page").click()
+    for _ in range(3):
+        page.get_by_test_id("ocr-zoom-in").click()
+    page.wait_for_function(
+        "() => document.querySelector('[data-testid=ocr-zoom-value]')?.textContent?.trim() === '175%'"
+    )
+
     cards = page.locator("[data-ocr-element]")
     cards.first.wait_for(state="visible")
+    require(
+        page.get_by_test_id("ocr-nonstandard-geometry").count()
+        == expected_nonstandard_geometry,
+        "result cards did not reduce ordinary quadrilateral metadata correctly",
+    )
     first = cards.first
     element_id = first.get_attribute("data-ocr-element")
     require(bool(element_id), "a result card is missing its stable element ID")
     polygon = page.locator(f'[data-ocr-polygon="{element_id}"]')
     require(polygon.count() == 1, "a result card must have exactly one aligned polygon")
+    canvas = page.locator("[data-ocr-canvas]")
+
+    canvas.focus()
+    before_keyboard_pan = canvas.get_attribute("viewBox")
+    canvas.press("ArrowRight")
+    page.wait_for_function(
+        "before => document.querySelector('[data-ocr-canvas]')?.getAttribute('viewBox') !== before",
+        arg=before_keyboard_pan,
+    )
+    for _ in range(4):
+        canvas.press("ArrowRight")
+    page.wait_for_timeout(150)
+    panned_view_box = canvas.get_attribute("viewBox")
 
     first.hover()
     page.wait_for_function(
@@ -904,6 +959,10 @@ def assert_geometry_review(page: Any, labels: LocaleText) -> None:
         "id => document.querySelector(`[data-ocr-element=\"${CSS.escape(id)}\"]`)?.getAttribute('aria-pressed')?.toLowerCase() === 'true'",
         arg=element_id,
     )
+    page.wait_for_function(
+        "before => document.querySelector('[data-ocr-canvas]')?.getAttribute('viewBox') !== before",
+        arg=panned_view_box,
+    )
     require("is-pinned" in (polygon.get_attribute("class") or ""), "pinning did not synchronize the polygon")
     page.keyboard.press("Escape")
     page.wait_for_function(
@@ -911,18 +970,63 @@ def assert_geometry_review(page: Any, labels: LocaleText) -> None:
         arg=element_id,
     )
 
-    polygon.click()
+    polygon.scroll_into_view_if_needed()
+    hit_point = visible_polygon_hit_point(page, element_id)
+    page.evaluate("() => { window.__lastOcrScrolledElement = null; }")
+    click_view_box = canvas.get_attribute("viewBox")
+    page.mouse.move(hit_point["x"], hit_point["y"])
+    page.mouse.down()
+    page.wait_for_timeout(75)
+    page.mouse.move(hit_point["x"] + 2, hit_point["y"] + 1)
+    page.wait_for_timeout(50)
+    page.mouse.up()
     page.wait_for_function("id => window.__lastOcrScrolledElement === id", arg=element_id)
     page.wait_for_function(
         "id => document.querySelector(`[data-ocr-element=\"${CSS.escape(id)}\"]`)?.getAttribute('aria-pressed')?.toLowerCase() === 'true'",
         arg=element_id,
     )
     require("is-pinned" in (polygon.get_attribute("class") or ""), "polygon activation did not pin its result")
+    require(
+        canvas.get_attribute("viewBox") == click_view_box,
+        "sub-threshold pointer jitter panned the zoomed canvas",
+    )
+
+    canvas.scroll_into_view_if_needed()
+    hit_point = visible_polygon_hit_point(page, element_id)
+    canvas_bounds = canvas.bounding_box()
+    require(canvas_bounds is not None, "the aligned canvas has no rendered bounds")
+    drag_start_x = hit_point["x"]
+    drag_start_y = hit_point["y"]
+    drag_view_box = canvas.get_attribute("viewBox")
+    drag_origin_x, _, drag_visible_width, _ = map(float, drag_view_box.split())
+    coordinate_width = float(canvas.get_attribute("width") or "0")
+    maximum_origin_x = max(0.0, coordinate_width - drag_visible_width)
+    drag_direction = -1 if drag_origin_x <= maximum_origin_x / 2 else 1
+    drag_distance = max(40, canvas_bounds["width"] * 0.14)
+    page.mouse.move(drag_start_x, drag_start_y)
+    page.mouse.down()
+    page.wait_for_timeout(200)
+    page.mouse.move(drag_start_x + drag_direction * 10, drag_start_y)
+    page.wait_for_timeout(150)
+    page.mouse.move(drag_start_x + drag_direction * drag_distance, drag_start_y)
+    page.wait_for_timeout(150)
+    page.mouse.up()
+    page.wait_for_function(
+        "before => document.querySelector('[data-ocr-canvas]')?.getAttribute('viewBox') !== before",
+        arg=drag_view_box,
+    )
+    require(
+        (first.get_attribute("aria-pressed") or "").casefold() == "true",
+        "panning cleared the pinned result",
+    )
+
+    page.wait_for_timeout(300)
     page.locator("[data-ocr-canvas]").dispatch_event("click")
     page.wait_for_function(
         "id => document.querySelector(`[data-ocr-element=\"${CSS.escape(id)}\"]`)?.getAttribute('aria-pressed')?.toLowerCase() === 'false'",
         arg=element_id,
     )
+    page.get_by_test_id("ocr-fit-page").click()
 
 
 def assert_page_zoom_and_pan(page: Any) -> None:
@@ -1009,7 +1113,7 @@ def assert_recognition_result(page: Any, labels: LocaleText, downloads: Path) ->
     metrics = page.get_by_test_id("ocr-result-metrics").inner_text()
     require(labels.total_recognition_time in metrics, "recognition duration was not rendered")
     assert_page_zoom_and_pan(page)
-    assert_geometry_review(page, labels)
+    assert_geometry_review(page, labels, expected_nonstandard_geometry=0)
     assert_confidence_filter(page)
     payload = assert_canonical_json(page, labels)
     require(payload.get("processor", {}).get("id") == "paddle.pp-ocrv6", "wrong canonical OCR processor")
@@ -1046,7 +1150,7 @@ def assert_parser_result(
         require(page.get_by_test_id("ocr-display-confidence").count() == 0, "VL exposed a synthetic confidence filter")
     else:
         assert_confidence_filter(page)
-    assert_geometry_review(page, labels)
+    assert_geometry_review(page, labels, expected_nonstandard_geometry=1)
     payload = assert_canonical_json(page, labels)
     require(payload.get("processor", {}).get("id") == processor_id, "wrong canonical parser processor")
 
@@ -1106,7 +1210,18 @@ def assert_accessibility_and_containment(page: Any) -> None:
               scrollWidth: node.scrollWidth,
               clientWidth: node.clientWidth
             }));
-          return { unnamed, duplicateIds: [...new Set(duplicateIds)], missingAlt, overflow };
+          const brandName = root.ownerDocument.querySelector('.navbar-brand .brand-name');
+          const compactNav = root.ownerDocument.querySelector('.navbar-nav-compact');
+          const brandOverlap = brandName && compactNav && visible(compactNav)
+            ? brandName.getBoundingClientRect().right > compactNav.getBoundingClientRect().left + 1
+            : false;
+          return {
+            unnamed,
+            duplicateIds: [...new Set(duplicateIds)],
+            missingAlt,
+            overflow,
+            brandOverlap
+          };
         }
         """
     )
@@ -1114,6 +1229,91 @@ def assert_accessibility_and_containment(page: Any) -> None:
     require(not findings["duplicateIds"], "duplicate element IDs: " + repr(findings["duplicateIds"]))
     require(not findings["missingAlt"], "visible images without alt text: " + repr(findings["missingAlt"]))
     require(not findings["overflow"], "unexpected horizontal overflow: " + repr(findings["overflow"]))
+    require(not findings["brandOverlap"], "the compact shell brand overlaps navigation")
+
+
+def assert_layout_density(page: Any, viewport_width: int) -> None:
+    geometry = page.evaluate(
+        """
+        () => {
+          const bounds = selector => {
+            const node = document.querySelector(selector);
+            if (!node) return null;
+            const rect = node.getBoundingClientRect();
+            return { width: rect.width, height: rect.height };
+          };
+          const setup = [...document.querySelectorAll('.ocr-page__setup > *')]
+            .map(node => node.getBoundingClientRect().height);
+          const svg = document.querySelector('[data-ocr-canvas]');
+          return {
+            setup,
+            canvasSurface: bounds('.ocr-canvas'),
+            resultsSurface: bounds('.ocr-results'),
+            canvasViewport: bounds('.ocr-canvas__viewport'),
+            svg: bounds('[data-ocr-canvas]'),
+            coordinateRatio: Number(svg?.getAttribute('width')) / Number(svg?.getAttribute('height'))
+          };
+        }
+        """
+    )
+    require(
+        geometry["canvasViewport"] is not None and geometry["svg"] is not None,
+        "the aligned canvas did not expose measurable layout geometry",
+    )
+    rendered_ratio = geometry["svg"]["width"] / geometry["svg"]["height"]
+    require(
+        abs(rendered_ratio - geometry["coordinateRatio"]) < 0.03,
+        "the source canvas no longer preserves the document aspect ratio",
+    )
+    require(
+        geometry["canvasViewport"]["height"] - geometry["svg"]["height"] <= 3,
+        "the source viewport reserves a large empty letterbox below its document",
+    )
+
+    if viewport_width >= 1040:
+        require(
+            max(geometry["setup"]) - min(geometry["setup"]) <= 2,
+            "same-row setup cards do not share a stable height",
+        )
+        require(
+            abs(
+                geometry["canvasSurface"]["height"]
+                - geometry["resultsSurface"]["height"]
+            )
+            <= 2,
+            "same-row review cards do not share a stable height",
+        )
+
+        original_viewport = page.viewport_size
+        require(original_viewport is not None, "the browser viewport is unavailable")
+        page.set_viewport_size({"width": 900, "height": original_viewport["height"]})
+        page.wait_for_timeout(100)
+        intermediate = page.evaluate(
+            """
+            () => {
+              const setup = document.querySelector('.ocr-page__setup').getBoundingClientRect();
+              const cards = [...document.querySelectorAll('.ocr-page__setup > *')]
+                .map(node => {
+                  const rect = node.getBoundingClientRect();
+                  return { left: rect.left, top: rect.top, right: rect.right, width: rect.width };
+                });
+              return { setup: { left: setup.left, right: setup.right, width: setup.width }, cards };
+            }
+            """
+        )
+        require(len(intermediate["cards"]) == 3, "the setup workspace must render three cards")
+        first, second, third = intermediate["cards"]
+        require(
+            abs(first["top"] - second["top"]) <= 2 and third["top"] > first["top"],
+            "the 900px setup workspace does not form a two-row grid",
+        )
+        require(
+            abs(third["left"] - intermediate["setup"]["left"]) <= 2
+            and abs(third["width"] - intermediate["setup"]["width"]) <= 2,
+            "the third setup card does not span the intermediate-width row",
+        )
+        page.set_viewport_size(original_viewport)
+        page.wait_for_timeout(100)
 
 
 def new_context(browser: Any, base_url: str, labels: LocaleText, viewport: dict[str, int]) -> Any:
@@ -1210,6 +1410,7 @@ def run_context(
             "() => window.__ocrProgressSamples"
         )
         assert_recognition_result(page, labels, downloads / "pp-ocrv6")
+        assert_layout_density(page, viewport["width"])
 
         processor_runs["paddle.pp-structure-v3"] = run_processor(
             page, "paddle.pp-structure-v3"

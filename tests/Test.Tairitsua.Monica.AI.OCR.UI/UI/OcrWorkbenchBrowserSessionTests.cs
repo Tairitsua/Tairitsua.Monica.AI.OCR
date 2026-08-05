@@ -21,6 +21,7 @@ public sealed class OcrWorkbenchBrowserSessionTests
 
         runtime.Module.DisposeCount.Should().Be(1);
         runtime.Session.DisposeCount.Should().Be(1);
+        runtime.Session.DisposeInvocationCount.Should().Be(1);
         browser.IsReady.Should().BeFalse();
     }
 
@@ -161,6 +162,8 @@ public sealed class OcrWorkbenchBrowserSessionTests
     {
         public int DisposeCount { get; private set; }
 
+        public int DisposeInvocationCount { get; private set; }
+
         public ValueTask<TValue> InvokeAsync<TValue>(string identifier, object?[]? args) =>
             InvokeAsync<TValue>(identifier, CancellationToken.None, args);
 
@@ -169,6 +172,12 @@ public sealed class OcrWorkbenchBrowserSessionTests
             CancellationToken cancellationToken,
             object?[]? args)
         {
+            if (identifier == "dispose" && createdSession is null)
+            {
+                DisposeInvocationCount++;
+                return ValueTask.FromResult(default(TValue)!);
+            }
+
             identifier.Should().Be("create");
             createdSession.Should().NotBeNull();
             return ValueTask.FromResult((TValue)(object)createdSession!);
@@ -238,6 +247,7 @@ public sealed class OcrWorkbenchBrowserSessionTests
                         "image/png",
                         clipboardContent)),
                 "download" => CompleteDownload<TValue>(arguments),
+                "dispose" => ValueTask.FromResult(default(TValue)!),
                 _ => throw new InvalidOperationException($"Unexpected JS invocation '{identifier}'.")
             };
         }

@@ -79,11 +79,12 @@ builder.AddMonica(monica =>
 For the default local endpoints, `.AddPaddleOcrProcessors()` replaces the three
 explicit provider calls.
 
-## Typed API
+## Host/application API (Facades)
 
 Text recognition and structured parsing are intentionally separate operations.
-Application code injects `OcrRecognitionFacade` or `DocumentParsingFacade` and
-selects a processor by stable ID.
+Boundary code in host applications, Minimal APIs, and UIs injects
+`OcrRecognitionFacade` or `DocumentParsingFacade` and selects a processor by
+stable ID.
 
 ```csharp
 using Tairitsua.Monica.AI.OCR.Facades;
@@ -125,15 +126,32 @@ var parsed = await parsingFacade.ParseAsync(
 
 The Facades validate the selected processor, input limits, format, language
 hints, preprocessing flags, requested parser features, and exports before
-invoking a provider. Cancellation is propagated to the connector and companion
-job. Provider failures become presentation-safe Monica `Res<T>` failures;
-caller-requested cancellation remains an `OperationCanceledException`.
+delegating the use case to internal services and the configured provider. This
+host-facing Facade boundary does not imply that every internal implementation
+dependency is a public interface. Cancellation is propagated to the connector
+and companion job. Provider failures become presentation-safe Monica `Res<T>`
+failures; caller-requested cancellation remains an
+`OperationCanceledException`.
 
 Every parsing page always carries ordered blocks and polygon geometry; layout
 and reading order are baseline result semantics, not an optional feature flag.
 `requestedFeatures` filters typed content such as tables, formulas, charts,
 seals, and images without disabling the provider's required internal layout
 analysis.
+
+## Provider and cross-module contracts
+
+Provider authors implement the public contracts in
+`Tairitsua.Monica.AI.OCR.Abstractions`. Every provider implements
+`IOcrProcessor`; a recognition provider also implements `IOcrRecognizer`, and a
+structured document provider implements `IDocumentParser`. A single provider
+may implement both capability interfaces. Register the implementation through
+`ModuleOcrGuide.AddProcessor<TProcessor>()`.
+
+When another Monica module integrates with OCR, it consumes the relevant public
+contracts from `Abstractions` and data types from `Models`. Facades remain the
+host application, Minimal API, and UI boundary; they are not cross-module
+contracts.
 
 ## Progress and result contract
 

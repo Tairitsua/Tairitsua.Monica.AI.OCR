@@ -1,7 +1,8 @@
 # OCR workbench bridge
 
-This development host registers all three PaddleOCR processors and redirects
-the Monica root route to `/ai-ocr`.
+This development host uses the compact `Monica OCR` / `monica-ocr` shell
+identity, registers all three PaddleOCR processors, and redirects the Monica
+root route to `/ai-ocr`.
 
 Start the companion services required for the processors you want to exercise:
 

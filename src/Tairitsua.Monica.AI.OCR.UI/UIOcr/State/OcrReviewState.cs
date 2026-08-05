@@ -4,6 +4,7 @@ internal sealed class OcrReviewState(Action notifyChanged)
 {
     private const double MINIMUM_ZOOM = 0.25d;
     private const double MAXIMUM_ZOOM = 4d;
+    private const double DRAG_START_THRESHOLD = 5d;
     private readonly HashSet<OcrReviewElementKind> _visibleKinds = Enum.GetValues<OcrReviewElementKind>().ToHashSet();
     private OcrReviewResult? _result;
     private int _pageIndex;
@@ -11,8 +12,11 @@ internal sealed class OcrReviewState(Action notifyChanged)
     private double _originY;
     private double _dragClientX;
     private double _dragClientY;
+    private double _dragStartClientX;
+    private double _dragStartClientY;
     private double _dragViewportWidth;
     private double _dragViewportHeight;
+    private bool _isDragPending;
     private bool _isDragging;
 
     internal OcrReviewResult? Result => _result;
@@ -196,6 +200,25 @@ internal sealed class OcrReviewState(Action notifyChanged)
         notifyChanged();
     }
 
+    internal void ActivateFromResults(string elementId)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(elementId);
+        if (CurrentPage?.Elements.FirstOrDefault(element => element.Id == elementId) is not { } element ||
+            !IsVisible(element))
+        {
+            return;
+        }
+
+        var isNewPin = PinnedElementId != elementId;
+        PinnedElementId = isNewPin ? elementId : null;
+        if (isNewPin)
+        {
+            RevealElement(element);
+        }
+
+        notifyChanged();
+    }
+
     internal void ClearSelection()
     {
         ClearSelectionCore();
@@ -248,21 +271,39 @@ internal sealed class OcrReviewState(Action notifyChanged)
     {
         if (!CanPan || viewportWidth <= 0d || viewportHeight <= 0d)
         {
+            ResetDragCore();
             return;
         }
 
+        _dragStartClientX = clientX;
+        _dragStartClientY = clientY;
         _dragClientX = clientX;
         _dragClientY = clientY;
         _dragViewportWidth = viewportWidth;
         _dragViewportHeight = viewportHeight;
-        _isDragging = true;
+        _isDragPending = true;
+        _isDragging = false;
     }
 
-    internal void ContinueDrag(double clientX, double clientY)
+    internal bool ContinueDrag(double clientX, double clientY)
     {
-        if (!_isDragging || CurrentPage is not { } page)
+        if (!_isDragPending || CurrentPage is not { } page)
         {
-            return;
+            return false;
+        }
+
+        if (!_isDragging)
+        {
+            var horizontalDistance = clientX - _dragStartClientX;
+            var verticalDistance = clientY - _dragStartClientY;
+            if (Math.Sqrt(
+                    horizontalDistance * horizontalDistance +
+                    verticalDistance * verticalDistance) < DRAG_START_THRESHOLD)
+            {
+                return false;
+            }
+
+            _isDragging = true;
         }
 
         var visibleWidth = page.CoordinateWidth / Zoom;
@@ -273,11 +314,14 @@ internal sealed class OcrReviewState(Action notifyChanged)
         _dragClientY = clientY;
         ClampOrigin();
         notifyChanged();
+        return true;
     }
 
-    internal void EndDrag()
+    internal bool EndDrag()
     {
-        _isDragging = false;
+        var wasDragging = _isDragging;
+        ResetDragCore();
+        return wasDragging;
     }
 
     internal bool IsActive(string elementId) => ActiveElementId == elementId;
@@ -321,6 +365,36 @@ internal sealed class OcrReviewState(Action notifyChanged)
         _originY += (oldHeight - newHeight) / 2d;
     }
 
+    private void RevealElement(OcrReviewElement element)
+    {
+        if (CurrentPage is not { } page)
+        {
+            return;
+        }
+
+        var visibleWidth = page.CoordinateWidth / Zoom;
+        var visibleHeight = page.CoordinateHeight / Zoom;
+        var minimumX = element.Polygon.Points.Min(static point => point.X);
+        var maximumX = element.Polygon.Points.Max(static point => point.X);
+        var minimumY = element.Polygon.Points.Min(static point => point.Y);
+        var maximumY = element.Polygon.Points.Max(static point => point.Y);
+        var horizontalPadding = visibleWidth * 0.08d;
+        var verticalPadding = visibleHeight * 0.08d;
+        var isOutsideViewport =
+            minimumX - horizontalPadding < _originX ||
+            maximumX + horizontalPadding > _originX + visibleWidth ||
+            minimumY - verticalPadding < _originY ||
+            maximumY + verticalPadding > _originY + visibleHeight;
+        if (!isOutsideViewport)
+        {
+            return;
+        }
+
+        _originX = (minimumX + maximumX - visibleWidth) / 2d;
+        _originY = (minimumY + maximumY - visibleHeight) / 2d;
+        ClampOrigin();
+    }
+
     private void ClampOrigin()
     {
         if (CurrentPage is not { } page)
@@ -346,6 +420,12 @@ internal sealed class OcrReviewState(Action notifyChanged)
         Zoom = 1d;
         _originX = 0d;
         _originY = 0d;
+        ResetDragCore();
+    }
+
+    private void ResetDragCore()
+    {
+        _isDragPending = false;
         _isDragging = false;
     }
 

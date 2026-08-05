@@ -10,7 +10,7 @@
            tabindex="0"
            aria-pressed="@(State.Review.IsPinned(element.Id) ? "true" : "false")"
            aria-label="@L["Results:ElementLabel", GetKindLabel(element.Kind), element.Sequence]"
-           @onclick="@(() => State.Review.TogglePin(element.Id))"
+           @onclick="@(() => State.Review.ActivateFromResults(element.Id))"
            @onkeydown="@(args => HandleKeyDown(args, element.Id))"
            @onmouseenter="@(() => State.Review.Hover(element.Id))"
            @onmouseleave="@(() => State.Review.Hover(null))"
@@ -39,6 +39,18 @@
             ? L["Results:ConfidenceUnavailable"]
             : OcrUIFormatting.FormatPercentage(element.Confidence))
         </MudChip>
+        @if (HasNonStandardGeometry(element))
+        {
+          <span class="ocr-element__geometry" data-testid="ocr-nonstandard-geometry">
+            <MudChip T="string"
+                     Size="Size.Small"
+                     Variant="Variant.Outlined"
+                     Color="Color.Secondary"
+                     Icon="@Icons.Material.Filled.CropFree">
+              @L["Results:NonStandardGeometry", element.Polygon.Points.Count]
+            </MudChip>
+          </span>
+        }
         <MudTooltip Text="@GetPinLabel(element)">
           <MudIcon Icon="@(State.Review.IsPinned(element.Id)
                           ? Icons.Material.Filled.PushPin
@@ -108,17 +120,12 @@
           break;
       }
     </div>
-
-    <footer class="ocr-element__geometry">
-      <MudIcon Icon="@Icons.Material.Filled.CropFree" Size="Size.Small" Color="Color.Secondary" />
-      <MudText Typo="Typo.caption" Color="Color.Secondary">
-        @L["Results:Vertices", element.Polygon.Points.Count]
-      </MudText>
-    </footer>
   </article>
 }
 
 @code {
+  private const int StandardPolygonVertexCount = 4;
+
   [Parameter, EditorRequired]
   public OcrWorkbenchState State { get; set; } = null!;
 
@@ -139,11 +146,14 @@
   private string GetFallbackText(OcrReviewElement element) =>
     element.Text ?? element.Markdown ?? L["Results:NoPreview"];
 
+  private static bool HasNonStandardGeometry(OcrReviewElement element) =>
+    element.Polygon.Points.Count != StandardPolygonVertexCount;
+
   private void HandleKeyDown(KeyboardEventArgs args, string elementId)
   {
     if (args.Key is "Enter" or " " or "Spacebar")
     {
-      State.Review.TogglePin(elementId);
+      State.Review.ActivateFromResults(elementId);
     }
   }
 

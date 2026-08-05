@@ -168,7 +168,7 @@
     "NextResultPage": "下一页结果",
     "ResultPageCount": "第 {0} / {1} 页结果",
     "NoPreview": "没有可安全预览的内容。",
-    "Vertices": "{0} 个多边形顶点"
+    "NonStandardGeometry": "非四边形 · {0} 个顶点"
   },
   "Elements": {
     "Text": "文本",

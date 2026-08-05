@@ -95,6 +95,46 @@ public sealed class OcrReviewStateTests
     }
 
     [Fact]
+    public void PointerJitterRemainsAClickUntilDragIntentCrossesTheThreshold()
+    {
+        var review = new OcrReviewState(() => { });
+        review.SetResult(CreateResult());
+        review.SetZoom(2d);
+        var initialViewBox = review.ViewBox;
+
+        review.BeginDrag(100d, 100d, 500d, 500d);
+        review.ContinueDrag(103d, 103d).Should().BeFalse();
+
+        review.ViewBox.Should().Be(initialViewBox);
+        review.EndDrag().Should().BeFalse();
+
+        review.BeginDrag(100d, 100d, 500d, 500d);
+        review.ContinueDrag(106d, 100d).Should().BeTrue();
+
+        review.ViewBox.Should().NotBe(initialViewBox);
+        review.EndDrag().Should().BeTrue();
+    }
+
+    [Fact]
+    public void ResultActivationRevealsAnOffscreenPolygonWithoutChangingZoom()
+    {
+        var review = new OcrReviewState(() => { });
+        review.SetResult(CreateResult());
+        review.SetZoom(2d);
+        review.Pan(-1d, 0d);
+        review.ViewBox.Should().StartWith("0 ");
+
+        review.ActivateFromResults("table-1");
+
+        review.PinnedElementId.Should().Be("table-1");
+        review.Zoom.Should().Be(2d);
+        review.ViewBox.Should().StartWith("50 ");
+
+        review.ActivateFromResults("table-1");
+        review.PinnedElementId.Should().BeNull();
+    }
+
+    [Fact]
     public void OverlayCannotBeShownWithoutAnAlignedRaster()
     {
         var review = new OcrReviewState(() => { });
@@ -117,6 +157,12 @@ public sealed class OcrReviewStateTests
             new OcrReviewPoint(40, 10),
             new OcrReviewPoint(40, 30),
             new OcrReviewPoint(10, 30)
+        ]);
+        var tablePolygon = new OcrReviewPolygon([
+            new OcrReviewPoint(75, 70),
+            new OcrReviewPoint(95, 70),
+            new OcrReviewPoint(95, 90),
+            new OcrReviewPoint(75, 90)
         ]);
         var visual = withVisual
             ? new OcrReviewVisual("image/png", "data:image/png;base64,AQ==", 100, 100)
@@ -149,7 +195,7 @@ public sealed class OcrReviewStateTests
                             null,
                             "cell value",
                             null,
-                            polygon,
+                            tablePolygon,
                             Table: new OcrReviewTable(1, [
                                 new OcrReviewTableRow(0, [
                                     new OcrReviewTableCell(0, 0, "cell value")

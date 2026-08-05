@@ -1,5 +1,5 @@
 export function create(root) {
-    let detached = false;
+    let disposed = false;
     root.dataset.ocrInteractive = "true";
     const preventActivationDefault = event => {
         const isActivationKey = [" ", "Enter"].includes(event.key) &&
@@ -10,23 +10,33 @@ export function create(root) {
             event.preventDefault();
         }
     };
+    const dispose = () => {
+        if (disposed) {
+            return;
+        }
+
+        disposed = true;
+        observer.disconnect();
+        root.removeEventListener("keydown", preventActivationDefault);
+        delete root.dataset.ocrInteractive;
+    };
     const observer = new MutationObserver(() => {
         if (!root.isConnected) {
-            detached = true;
-            observer.disconnect();
-            root.removeEventListener("keydown", preventActivationDefault);
+            dispose();
         }
     });
     observer.observe(root.ownerDocument, { childList: true, subtree: true });
     root.addEventListener("keydown", preventActivationDefault);
 
     const ensureAttached = () => {
-        if (detached || !root.isConnected) {
+        if (disposed || !root.isConnected) {
             throw new Error("The OCR workbench is no longer attached to the document.");
         }
     };
 
     return {
+        dispose,
+
         async readClipboardImage() {
             ensureAttached();
             if (!navigator.clipboard?.read) {
@@ -97,6 +107,13 @@ export function create(root) {
         capturePointer(element, pointerId) {
             ensureAttached();
             element.setPointerCapture(pointerId);
+        },
+
+        releasePointer(element, pointerId) {
+            ensureAttached();
+            if (element.hasPointerCapture(pointerId)) {
+                element.releasePointerCapture(pointerId);
+            }
         }
     };
 }

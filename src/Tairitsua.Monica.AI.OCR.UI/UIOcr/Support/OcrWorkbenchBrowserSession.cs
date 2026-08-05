@@ -159,6 +159,12 @@ internal sealed class OcrWorkbenchBrowserSession(IJSRuntime jsRuntime) : IAsyncD
         CancellationToken cancellationToken = default) =>
         InvokeVoidAsync("capturePointer", cancellationToken, element, pointerId);
 
+    internal ValueTask ReleasePointerAsync(
+        ElementReference element,
+        long pointerId,
+        CancellationToken cancellationToken = default) =>
+        InvokeVoidAsync("releasePointer", cancellationToken, element, pointerId);
+
     public async ValueTask DisposeAsync()
     {
         if (Interlocked.Exchange(ref _disposed, 1) != 0)
@@ -171,6 +177,7 @@ internal sealed class OcrWorkbenchBrowserSession(IJSRuntime jsRuntime) : IAsyncD
         {
             var session = Interlocked.Exchange(ref _session, null);
             var module = Interlocked.Exchange(ref _module, null);
+            await DisposeBrowserSessionAsync(session);
             await DisposeReferenceAsync(session);
             await DisposeReferenceAsync(module);
         }
@@ -234,6 +241,23 @@ internal sealed class OcrWorkbenchBrowserSession(IJSRuntime jsRuntime) : IAsyncD
         catch (JSDisconnectedException)
         {
             // The circuit already owns the disconnected browser-side resources.
+        }
+    }
+
+    private static async ValueTask DisposeBrowserSessionAsync(IJSObjectReference? session)
+    {
+        if (session is null)
+        {
+            return;
+        }
+
+        try
+        {
+            await session.InvokeVoidAsync("dispose");
+        }
+        catch (Exception exception) when (exception is JSException or JSDisconnectedException or ObjectDisposedException)
+        {
+            // The disconnected circuit or disposed proxy already released browser resources.
         }
     }
 }

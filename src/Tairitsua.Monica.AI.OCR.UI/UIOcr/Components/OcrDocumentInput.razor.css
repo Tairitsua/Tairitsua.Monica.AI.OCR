@@ -5,6 +5,7 @@
 .ocr-input ::deep .ocr-input__surface {
   display: grid;
   min-width: 0;
+  align-content: start;
   gap: 1rem;
   padding: 1rem;
   border: 1px solid var(--mud-palette-lines-default);
