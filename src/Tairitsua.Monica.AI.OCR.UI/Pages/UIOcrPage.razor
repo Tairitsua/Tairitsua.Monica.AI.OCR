@@ -1,0 +1,244 @@
+@page "/ai-ocr"
+@implements IAsyncDisposable
+@inject OcrWorkbenchStateFactory StateFactory
+@inject IStringLocalizer<OcrUIResource> L
+@inject IJSRuntime JS
+@inject ISnackbar Snackbar
+
+<PageTitle>@L["Page:DocumentTitle"]</PageTitle>
+
+<div @ref="_root"
+     class="ocr-page"
+     data-ocr-workbench
+     data-testid="ocr-workbench"
+     @onkeydown="@HandleKeyDown">
+  <div class="ocr-page__hero-wrap">
+    <MudPaper Class="ocr-page__hero" Elevation="2">
+      <div class="ocr-page__hero-copy">
+        <MudText Typo="Typo.overline" Color="Color.Primary">@L["Page:Eyebrow"]</MudText>
+        <MudText Typo="Typo.h3">@L["Page:Title"]</MudText>
+        <MudText Typo="Typo.body1" Color="Color.Secondary">@L["Page:Subtitle"]</MudText>
+      </div>
+      <MudAvatar Color="Color.Primary" Variant="Variant.Filled" Size="Size.Large">
+        <MudIcon Icon="@Icons.Material.Filled.DocumentScanner" Size="Size.Large" />
+      </MudAvatar>
+    </MudPaper>
+  </div>
+
+  <div class="ocr-page__setup">
+    <OcrDocumentInput State="@State" PasteRequested="@PasteImageAsync" />
+    <OcrProcessorSettings State="@State" />
+    <OcrExecutionPanel State="@State" />
+  </div>
+
+  <section class="ocr-page__review" aria-label="@L["Review:WorkspaceLabel"]">
+    <OcrDocumentCanvas State="@State" ElementActivated="@RevealResultAsync" />
+    <OcrResultExplorer @ref="_resultExplorer" State="@State" ExportRequested="@ExportAsync" />
+  </section>
+</div>
+
+@code {
+  public const string PAGE_URL = "/ai-ocr";
+
+  private readonly CancellationTokenSource _lifetimeCancellation = new();
+  private OcrWorkbenchState? _state;
+  private OcrWorkbenchBrowserSession? _browser;
+  private OcrResultExplorer? _resultExplorer;
+  private string? _pendingScrollElementId;
+  private ElementReference _root;
+  private bool _disposed;
+
+  private OcrWorkbenchState State => _state ?? throw new InvalidOperationException(
+    "The OCR workbench state has not been initialized.");
+
+  protected override void OnInitialized()
+  {
+    _state = StateFactory.Create();
+    _state.Changed += HandleStateChanged;
+    _browser = new OcrWorkbenchBrowserSession(JS);
+  }
+
+  protected override async Task OnAfterRenderAsync(bool firstRender)
+  {
+    if (_browser is null)
+    {
+      return;
+    }
+
+    if (firstRender)
+    {
+      try
+      {
+        await _browser.InitializeAsync(_root);
+      }
+      catch (JSDisconnectedException)
+      {
+      }
+      catch (ObjectDisposedException) when (_disposed)
+      {
+      }
+      catch (Exception exception) when (exception is JSException or IOException)
+      {
+        if (!_disposed)
+        {
+          ShowFeedback(new OcrWorkbenchFeedback(
+            OcrWorkbenchFeedbackKind.Warning,
+            "Messages:BrowserFeaturesUnavailable"));
+        }
+      }
+    }
+
+    if (_disposed || !_browser.IsReady || _pendingScrollElementId is not { } elementId)
+    {
+      return;
+    }
+
+    _pendingScrollElementId = null;
+    try
+    {
+      await _browser.ScrollToElementAsync(elementId, _lifetimeCancellation.Token);
+    }
+    catch (OperationCanceledException) when (_lifetimeCancellation.IsCancellationRequested)
+    {
+    }
+    catch (ObjectDisposedException) when (_disposed)
+    {
+    }
+    catch (JSException)
+    {
+      // Selection remains pinned even when smooth scrolling is unavailable.
+    }
+  }
+
+  private void HandleStateChanged()
+  {
+    if (!_disposed)
+    {
+      StateHasChanged();
+    }
+  }
+
+  private void HandleKeyDown(KeyboardEventArgs args)
+  {
+    if (args.Key == "Escape")
+    {
+      State.Review.ClearSelection();
+    }
+  }
+
+  private async Task PasteImageAsync()
+  {
+    if (_browser is null || !_browser.IsReady)
+    {
+      ShowFeedback(new OcrWorkbenchFeedback(
+        OcrWorkbenchFeedbackKind.Warning,
+        "Messages:ClipboardUnavailable"));
+      return;
+    }
+
+    try
+    {
+      var clipboard = await _browser.ReadClipboardImageAsync(
+        State.MaximumInputBytes,
+        _lifetimeCancellation.Token);
+      if (!_disposed)
+      {
+        ShowFeedback(State.LoadClipboardImage(clipboard));
+      }
+    }
+    catch (Exception exception) when (exception is JSException or IOException)
+    {
+      if (!_disposed)
+      {
+        ShowFeedback(new OcrWorkbenchFeedback(
+          OcrWorkbenchFeedbackKind.Error,
+          "Messages:ClipboardFailed"));
+      }
+    }
+    catch (OperationCanceledException) when (_lifetimeCancellation.IsCancellationRequested)
+    {
+    }
+    catch (ObjectDisposedException) when (_disposed)
+    {
+    }
+  }
+
+  private async Task ExportAsync(string exportId)
+  {
+    if (_browser is null || !_browser.IsReady ||
+        State.Review.Result?.Exports.FirstOrDefault(export =>
+          string.Equals(export.Id, exportId, StringComparison.Ordinal)) is not { } export)
+    {
+      return;
+    }
+
+    try
+    {
+      await _browser.DownloadAsync(export, _lifetimeCancellation.Token);
+    }
+    catch (JSException)
+    {
+      if (!_disposed)
+      {
+        ShowFeedback(new OcrWorkbenchFeedback(
+          OcrWorkbenchFeedbackKind.Error,
+          "Messages:ExportFailed"));
+      }
+    }
+    catch (OperationCanceledException) when (_lifetimeCancellation.IsCancellationRequested)
+    {
+    }
+    catch (ObjectDisposedException) when (_disposed)
+    {
+    }
+  }
+
+  private Task RevealResultAsync(string elementId)
+  {
+    if (_disposed || _resultExplorer?.RevealElement(elementId) is not true)
+    {
+      return Task.CompletedTask;
+    }
+
+    _pendingScrollElementId = elementId;
+    return InvokeAsync(StateHasChanged);
+  }
+
+  private void ShowFeedback(OcrWorkbenchFeedback feedback)
+  {
+    if (_disposed)
+    {
+      return;
+    }
+
+    var message = OcrUIFormatting.ResolveFeedback(feedback, L);
+    if (message.Length > 0)
+    {
+      Snackbar.Add(message, OcrUIFormatting.GetFeedbackSeverity(feedback.Kind));
+    }
+  }
+
+  public async ValueTask DisposeAsync()
+  {
+    if (_disposed)
+    {
+      return;
+    }
+
+    _disposed = true;
+    _pendingScrollElementId = null;
+    _lifetimeCancellation.Cancel();
+    if (_state is not null)
+    {
+      _state.Changed -= HandleStateChanged;
+      await _state.DisposeAsync();
+    }
+
+    if (_browser is not null)
+    {
+      await _browser.DisposeAsync();
+    }
+
+    _lifetimeCancellation.Dispose();
+  }
+}

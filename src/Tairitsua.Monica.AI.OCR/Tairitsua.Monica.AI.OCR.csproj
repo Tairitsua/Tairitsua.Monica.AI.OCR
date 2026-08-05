@@ -1,0 +1,23 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <PackageId>Tairitsua.Monica.AI.OCR</PackageId>
+    <AssemblyName>Tairitsua.Monica.AI.OCR</AssemblyName>
+    <RootNamespace>Tairitsua.Monica.AI.OCR</RootNamespace>
+    <Product>Tairitsua Monica AI OCR</Product>
+    <PackageDescription>Provider-neutral text recognition and structured document parsing abstractions, progress, confidence, timing, and Facades for Monica.</PackageDescription>
+    <PackageTags>monica;monica-module;monica-ecosystem-v1;ai;ocr;document-parsing;computer-vision</PackageTags>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Monica.Core" Version="[$(MonicaVersion)]" />
+    <PackageReference Include="Microsoft.SourceLink.GitHub" Version="10.0.102" PrivateAssets="All" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Include="../../README.md" Pack="true" PackagePath="/" />
+    <None Include="../../README.zh_CN.md" Pack="true" PackagePath="/" />
+    <None Include="../../LICENSE" Pack="true" PackagePath="/" />
+    <None Include="../../THIRD-PARTY-NOTICES.md" Pack="true" PackagePath="/" />
+    <None Include="../../monica-compatibility-mark.png" Pack="true" PackagePath="/" />
+  </ItemGroup>
+</Project>

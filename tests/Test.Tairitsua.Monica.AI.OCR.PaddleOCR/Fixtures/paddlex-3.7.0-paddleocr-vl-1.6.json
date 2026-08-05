@@ -1,0 +1,47 @@
+{
+  "processorId": "paddle.paddleocr-vl-1.6",
+  "providerVersion": "3.7.0",
+  "pages": [
+    {
+      "pageNumber": 1,
+      "inputWidth": 90,
+      "inputHeight": 120,
+      "coordinateWidth": 90,
+      "coordinateHeight": 120,
+      "providerResult": {
+        "model_settings": {
+          "use_doc_preprocessor": true,
+          "use_layout_detection": true,
+          "use_chart_recognition": true,
+          "use_seal_recognition": true
+        },
+        "layout_det_res": {
+          "boxes": [
+            {"label": "text", "score": 0.99, "coordinate": [3, 4, 87, 18]}
+          ]
+        },
+        "parsing_res_list": [
+          {"block_id": 1, "block_label": "doc_title", "block_content": "Semantic document", "block_polygon_points": [[3, 4], [87, 3.5], [86.5, 18], [3.5, 18.5]]},
+          {"block_id": 2, "block_label": "table", "block_content": "<table><tr><td>VL</td></tr></table>", "block_bbox": [3, 24, 87, 52]},
+          {"block_id": 3, "block_label": "display_formula", "block_content": "\\int_0^1 x dx", "block_bbox": [3, 56, 60, 68]},
+          {"block_id": 4, "block_label": "figure", "block_content": "", "block_bbox": [3, 72, 87, 112]}
+        ]
+      },
+      "alignedPageImage": {
+        "mediaType": "image/png",
+        "data": "iVBORw0KGgoAAAANSUhEUgAAAFoAAAB4CAYAAAByzOU/AAAArElEQVR42u3QMQEAAAwCIPuX1hbbAxFIOREFokUjWrRoRItGtGjRiBaNaNGiES0a0aJFI1o0okWLRrRoRIsWjWjRiBYtGtGiES1aNKJFI1q0aESLRrRo0YgWjWjRohEtGtGiRSNaNKJFi0a0aESLFo1o0YgWLRrRohEtWjSiRSNatGhEi0a0aNGIFo1o0aIRLRrRokUjWjSiRYtGtGhEixaNaNGIFi0a0aIR/W9X9yEZOQxh8QAAAABJRU5ErkJggg==",
+        "width": 90,
+        "height": 120
+      },
+      "resources": {
+        "imgs/img_in_figure_box_3_72_87_112.jpg": {"mediaType": "image/jpeg", "data": "Ag==", "fileName": "imgs/img_in_figure_box_3_72_87_112.jpg"}
+      },
+      "markdown": {"text": "# Semantic document\n\n$\\int_0^1 x dx$"},
+      "docx": {
+        "mediaType": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+        "data": "Aw==",
+        "fileName": "page-1.docx"
+      }
+    }
+  ]
+}

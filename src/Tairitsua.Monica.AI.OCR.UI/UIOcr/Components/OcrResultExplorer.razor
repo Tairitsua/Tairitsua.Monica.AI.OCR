@@ -1,0 +1,265 @@
+@inject IStringLocalizer<OcrUIResource> L
+
+<section class="ocr-results" aria-labelledby="ocr-results-heading" data-testid="ocr-result-explorer">
+  <header class="ocr-results__heading">
+    <div>
+      <MudText Typo="Typo.h6" id="ocr-results-heading">@L["Results:Title"]</MudText>
+      <MudText Typo="Typo.caption" Color="Color.Secondary">@L["Results:Subtitle"]</MudText>
+    </div>
+    @if (State.Review.Result is not null)
+    {
+      <OcrExportMenu State="@State" ExportRequested="@ExportRequested" />
+    }
+  </header>
+
+  @if (State.Activity is OcrWorkbenchActivity.Running or OcrWorkbenchActivity.Cancelling)
+  {
+    <div class="ocr-results__empty">
+      <MudProgressCircular Color="Color.Primary" Indeterminate="true" Size="Size.Large" />
+      <MudText Typo="Typo.subtitle1">@L["Results:WorkingTitle"]</MudText>
+      <MudText Typo="Typo.body2" Color="Color.Secondary">@L["Results:WorkingSubtitle"]</MudText>
+    </div>
+  }
+  else if (State.Review.Result is not { } result)
+  {
+    <div class="ocr-results__empty">
+      <MudAvatar Color="Color.Primary" Variant="Variant.Outlined" Size="Size.Large">
+        <MudIcon Icon="@Icons.Material.Filled.TextSnippet" Size="Size.Large" />
+      </MudAvatar>
+      <MudText Typo="Typo.subtitle1">@L["Results:EmptyTitle"]</MudText>
+      <MudText Typo="Typo.body2" Color="Color.Secondary">@L["Results:EmptySubtitle"]</MudText>
+    </div>
+  }
+  else
+  {
+    <div class="ocr-results__processor"
+         data-testid="ocr-result-processor"
+         data-processor-id="@result.ProcessorId">
+      <MudChip T="string" Size="Size.Small" Color="Color.Primary" Variant="Variant.Outlined"
+               Icon="@Icons.Material.Filled.Memory">
+        @result.ProcessorDisplayName
+      </MudChip>
+      @if (result.ProcessorVersion is { Length: > 0 } version)
+      {
+        <MudText Typo="Typo.caption" Color="Color.Secondary">@version</MudText>
+      }
+    </div>
+
+    <div class="ocr-results__metrics" data-testid="ocr-result-metrics">
+      <OcrMetricCard Label="@L["Metrics:Pages"]"
+                     Value="@OcrUIFormatting.FormatInteger(result.Pages.Count)"
+                     Icon="@Icons.Material.Filled.Description" />
+      <OcrMetricCard Label="@L["Metrics:Elements"]"
+                     Value="@OcrUIFormatting.FormatInteger(result.ElementCount)"
+                     Icon="@Icons.Material.Filled.ViewQuilt" />
+      <OcrMetricCard Label="@GetDurationLabel(result.Mode)"
+                     Value="@OcrUIFormatting.FormatDuration(result.Duration, L)"
+                     Icon="@Icons.Material.Filled.Timer" />
+      @if (result.AverageConfidence is { } averageConfidence)
+      {
+        <OcrMetricCard Label="@L["Metrics:AverageConfidence"]"
+                       Value="@OcrUIFormatting.FormatPercentage(averageConfidence)"
+                       Icon="@Icons.Material.Filled.Analytics" />
+      }
+    </div>
+
+    <MudTabs Rounded="true"
+             TabPanelsClass="ocr-results__tab-panel"
+             Elevation="0"
+             ActivePanelIndex="@_view.ActivePanelIndex"
+             ActivePanelIndexChanged="@SetActivePanelIndex">
+      <MudTabPanel Text="@L["Results:TextTab"]" Icon="@Icons.Material.Filled.Notes">
+        @if (string.IsNullOrWhiteSpace(result.PlainText) && string.IsNullOrWhiteSpace(result.Markdown))
+        {
+          <MudAlert Severity="Severity.Info" Variant="Variant.Outlined">@L["Results:NoText"]</MudAlert>
+        }
+        else
+        {
+          <pre class="ocr-results__text-output"
+               data-testid="ocr-text-result"
+               tabindex="0">@(result.PlainText ?? result.Markdown)</pre>
+        }
+      </MudTabPanel>
+
+      <MudTabPanel Text="@L["Results:LayoutTab"]" Icon="@Icons.Material.Filled.ViewList">
+        <div class="ocr-results__filters" data-testid="ocr-result-filters">
+          <MudTextField T="string"
+                        Value="@State.Review.SearchText"
+                        ValueChanged="@SetSearchText"
+                        Label="@L["Results:Search"]"
+                        Placeholder="@L["Results:SearchPlaceholder"]"
+                        Variant="Variant.Outlined"
+                        Margin="Margin.Dense"
+                        Immediate="true"
+                        Clearable="true"
+                        Adornment="Adornment.Start"
+                        AdornmentIcon="@Icons.Material.Filled.Search" />
+
+          <MudMenu Label="@L["Results:ElementFilters"]"
+                   StartIcon="@Icons.Material.Filled.FilterList"
+                   Variant="Variant.Outlined"
+                   Color="Color.Secondary">
+            @foreach (var kind in Enum.GetValues<OcrReviewElementKind>())
+            {
+              var visible = State.Review.VisibleKinds.Contains(kind);
+              <MudMenuItem Icon="@(visible ? Icons.Material.Filled.CheckBox : Icons.Material.Filled.CheckBoxOutlineBlank)"
+                           OnClick="@(() => ToggleKind(kind, !visible))"
+                           role="menuitemcheckbox"
+                           aria-checked="@(visible ? "true" : "false")">
+                @GetKindLabel(kind)
+              </MudMenuItem>
+            }
+          </MudMenu>
+        </div>
+
+        @if (result.Elements.Any(static element => element.Confidence is not null))
+        {
+          <div class="ocr-results__confidence-filter" data-testid="ocr-display-confidence">
+            <div>
+              <MudText Typo="Typo.subtitle2">@L["Results:ConfidenceFilter"]</MudText>
+              <MudText Typo="Typo.caption" Color="Color.Secondary">@L["Results:ConfidenceFilterHelp"]</MudText>
+            </div>
+            <MudChip T="string" Size="Size.Small" Color="Color.Primary" Variant="Variant.Outlined">
+              @OcrUIFormatting.FormatWholePercentage(State.Review.MinimumDisplayedConfidence)
+            </MudChip>
+            <MudSlider T="double"
+                       Min="0"
+                       Max="1"
+                       Step="0.05"
+                       Immediate="true"
+                       Value="@State.Review.MinimumDisplayedConfidence"
+                       ValueChanged="@SetMinimumDisplayedConfidence"
+                       Color="Color.Primary"
+                       aria-label="@L["Results:ConfidenceFilter"]" />
+          </div>
+        }
+
+        @{ var visibleElements = State.Review.VisibleElements.ToArray(); }
+        @if (visibleElements.Length == 0)
+        {
+          <MudAlert Severity="Severity.Info" Variant="Variant.Outlined">@L["Results:NoMatchingElements"]</MudAlert>
+        }
+        else
+        {
+          var resultWindow = _view.GetWindow(visibleElements);
+          var windowCount = OcrResultExplorerState.GetWindowCount(visibleElements.Length);
+          <div class="ocr-results__elements"
+               data-testid="ocr-result-elements"
+               data-visible-element-count="@visibleElements.Length"
+               data-rendered-element-count="@resultWindow.Count">
+            @foreach (var element in resultWindow)
+            {
+              <OcrResultElement State="@State" ElementId="@element.Id" @key="@element.Id" />
+            }
+          </div>
+          @if (windowCount > 1)
+          {
+            <nav class="ocr-results__pagination"
+                 aria-label="@L["Results:ResultPagination"]"
+                 data-testid="ocr-result-pagination">
+              <MudTooltip Text="@L["Results:PreviousResultPage"]">
+                <MudIconButton Icon="@Icons.Material.Filled.ChevronLeft"
+                               Disabled="@(!_view.HasPreviousWindow)"
+                               OnClick="@PreviousResultWindow"
+                               aria-label="@L["Results:PreviousResultPage"]" />
+              </MudTooltip>
+              <MudText Typo="Typo.caption" Color="Color.Secondary">
+                @L["Results:ResultPageCount", _view.WindowNumber, windowCount]
+              </MudText>
+              <MudTooltip Text="@L["Results:NextResultPage"]">
+                <MudIconButton Icon="@Icons.Material.Filled.ChevronRight"
+                               Disabled="@(!_view.HasNextWindow(visibleElements.Length))"
+                               OnClick="@(() => NextResultWindow(visibleElements.Length))"
+                               aria-label="@L["Results:NextResultPage"]" />
+              </MudTooltip>
+            </nav>
+          }
+        }
+      </MudTabPanel>
+
+      <MudTabPanel Text="@L["Results:JsonTab"]" Icon="@Icons.Material.Filled.DataObject">
+        <pre class="ocr-results__json"
+             data-testid="ocr-json-result"
+             tabindex="0">@result.CanonicalJson</pre>
+      </MudTabPanel>
+    </MudTabs>
+  }
+</section>
+
+@code {
+  [Parameter, EditorRequired]
+  public OcrWorkbenchState State { get; set; } = null!;
+
+  [Parameter, EditorRequired]
+  public EventCallback<string> ExportRequested { get; set; }
+
+  private readonly OcrResultExplorerState _view = new();
+  private OcrReviewResult? _lastResult;
+  private int _lastSourcePageNumber;
+
+  protected override void OnParametersSet()
+  {
+    var result = State.Review.Result;
+    var sourcePageNumber = State.Review.CurrentPageNumber;
+    if (!ReferenceEquals(_lastResult, result) || _lastSourcePageNumber != sourcePageNumber)
+    {
+      _lastResult = result;
+      _lastSourcePageNumber = sourcePageNumber;
+      _view.ResetWindow();
+    }
+  }
+
+  internal bool RevealElement(string elementId)
+  {
+    var visibleElements = State.Review.VisibleElements.ToArray();
+    if (!_view.PrepareReveal(visibleElements, elementId))
+    {
+      return false;
+    }
+
+    StateHasChanged();
+    return true;
+  }
+
+  private void SetActivePanelIndex(int panelIndex) => _view.SetActivePanelIndex(panelIndex);
+
+  private void SetSearchText(string? value)
+  {
+    _view.ResetWindow();
+    State.Review.SetSearchText(value);
+  }
+
+  private void SetMinimumDisplayedConfidence(double value)
+  {
+    _view.ResetWindow();
+    State.Review.SetMinimumDisplayedConfidence(value);
+  }
+
+  private void ToggleKind(OcrReviewElementKind kind, bool visible)
+  {
+    _view.ResetWindow();
+    State.Review.ToggleKind(kind, visible);
+  }
+
+  private void PreviousResultWindow()
+  {
+    _view.PreviousWindow();
+    State.Review.ClearSelection();
+  }
+
+  private void NextResultWindow(int elementCount)
+  {
+    _view.NextWindow(elementCount);
+    State.Review.ClearSelection();
+  }
+
+  private string GetKindLabel(OcrReviewElementKind kind) =>
+    OcrUIFormatting.GetElementLabel(kind, L);
+
+  private string GetDurationLabel(OcrWorkbenchMode mode) => mode switch
+  {
+    OcrWorkbenchMode.Recognition => L["Metrics:TotalRecognitionTime"],
+    OcrWorkbenchMode.DocumentParsing => L["Metrics:TotalParsingTime"],
+    _ => L["Metrics:TotalOperationTime"]
+  };
+}

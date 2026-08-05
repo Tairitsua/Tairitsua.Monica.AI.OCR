@@ -1,0 +1,246 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  dotnet-and-contracts:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97 # v7.0.0
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-dotnet@a98b56852c35b8e3190ac28c8c2271da59106c68 # v6.0.0
+        with:
+          dotnet-version: "10.0.x"
+      - name: Install exact Playwright browser toolchain
+        run: |
+          python -m pip install --disable-pip-version-check --no-cache-dir "playwright==1.58.0"
+          python -m playwright install --with-deps chromium
+
+      - name: Validate repository and localization contracts
+        run: |
+          python scripts/validate_repository.py --root .
+          python scripts/validate_localization.py --root . --strict
+          python scripts/validate_paddle_cuda_lock.py --root .
+          python -m unittest discover --start-directory scripts/tests --verbose
+      - name: Restore exact NuGet graph
+        run: dotnet restore Tairitsua.Monica.AI.OCR.slnx --locked-mode
+      - name: Build with zero warnings
+        run: dotnet build Tairitsua.Monica.AI.OCR.slnx --configuration Release --no-restore
+      - name: Test
+        run: dotnet test Tairitsua.Monica.AI.OCR.slnx --configuration Release --no-build
+      - name: Pack all three public packages
+        run: dotnet pack Tairitsua.Monica.AI.OCR.slnx --configuration Release --no-build --output artifacts
+      - name: Inspect and consume only packed artifacts
+        run: |
+          python scripts/inspect_packages.py --root . --artifacts artifacts
+          python scripts/promote_paddlex_fixtures.py validate \
+            --root . --artifacts artifacts \
+            --fixture-directory tests/Test.Tairitsua.Monica.AI.OCR.PaddleOCR/Fixtures/Exact
+          python scripts/verify_package_consumers.py --root . --artifacts artifacts
+      - name: Test the packaged OCR workbench in two localized browsers
+        run: |
+          python scripts/browser_workbench.py \
+            --root . \
+            --package-artifacts artifacts \
+            --package-version 0.1.0-alpha.1 \
+            --artifacts .tmp/browser-workbench/ci
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: nuget-packages
+          path: artifacts/*.*nupkg
+          if-no-files-found: error
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        if: ${{ always() }}
+        with:
+          name: browser-workbench
+          path: .tmp/browser-workbench/ci
+          if-no-files-found: warn
+
+  cpu-image-smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 240
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97 # v7.0.0
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-dotnet@a98b56852c35b8e3190ac28c8c2271da59106c68 # v6.0.0
+        with:
+          dotnet-version: "10.0.x"
+      - uses: docker/setup-buildx-action@bb05f3f5519dd87d3ba754cc423b652a5edd6d2c # v4.2.0
+        with:
+          cleanup: true
+
+      - name: Validate six-target OCI contract
+        run: |
+          python scripts/validate_paddle_cuda_lock.py --root .
+          python scripts/validate_oci.py --root .
+      - name: Pack the live connector and its core dependency
+        run: |
+          dotnet restore src/Tairitsua.Monica.AI.OCR.PaddleOCR/Tairitsua.Monica.AI.OCR.PaddleOCR.csproj --locked-mode
+          dotnet build src/Tairitsua.Monica.AI.OCR.PaddleOCR/Tairitsua.Monica.AI.OCR.PaddleOCR.csproj \
+            --configuration Release --no-restore
+          dotnet pack src/Tairitsua.Monica.AI.OCR/Tairitsua.Monica.AI.OCR.csproj \
+            --configuration Release --no-build --output artifacts
+          dotnet pack src/Tairitsua.Monica.AI.OCR.PaddleOCR/Tairitsua.Monica.AI.OCR.PaddleOCR.csproj \
+            --configuration Release --no-build --output artifacts
+      - name: Prepare deterministic image metadata
+        shell: bash
+        run: |
+          image_version="$(python -c 'import json; print(json.load(open("monica.manifest.json"))["version"])')"
+          image_revision="$(git rev-parse "${GITHUB_SHA}^{commit}")"
+          image_created="$(git show --no-patch --format=%cI "$image_revision")"
+          repository="ghcr.io/tairitsua/monica-ai-ocr-paddleocr"
+          {
+            echo "IMAGE_VERSION=$image_version"
+            echo "IMAGE_REVISION=$image_revision"
+            echo "IMAGE_CREATED=$image_created"
+            echo "PPOCR_CPU_IMAGE=$repository:${image_version}-pp-ocrv6-cpu-amd64"
+            echo "STRUCTURE_CPU_IMAGE=$repository:${image_version}-pp-structure-v3-cpu-amd64"
+          } >> "$GITHUB_ENV"
+      - name: Build layered CPU services
+        run: |
+          RELEASE_VERSION="$IMAGE_VERSION" VCS_REF="$IMAGE_REVISION" BUILD_DATE="$IMAGE_CREATED" \
+            docker buildx bake --file docker-bake.hcl \
+              pp-ocrv6-cpu-amd64 \
+              pp-structure-v3-cpu-amd64 \
+              --load
+      - name: Inspect CPU metadata and platforms
+        run: |
+          python scripts/inspect_images.py \
+            --root . \
+            --version "$IMAGE_VERSION" \
+            --expected-revision "$IMAGE_REVISION" \
+            --expected-created "$IMAGE_CREATED" \
+            --target pp-ocrv6-cpu-amd64 \
+            --target pp-structure-v3-cpu-amd64
+          python scripts/inspect_image_contents.py \
+            --root . \
+            --target pp-ocrv6-cpu-amd64 \
+            --target pp-structure-v3-cpu-amd64
+      - name: Generate deterministic single- and multi-page inputs
+        run: |
+          python scripts/generate_ocr_smoke_image.py --output .tmp/ocr-smoke.bmp
+          python scripts/generate_ocr_smoke_image.py --output .tmp/ocr-smoke-2.tiff --pages 2
+          python scripts/generate_ocr_smoke_image.py --output .tmp/ocr-smoke-4.pdf --pages 4
+          python scripts/generate_ocr_smoke_image.py --output .tmp/ocr-smoke-10.pdf --pages 10
+      - name: Run real PP-OCRv6 and PP-StructureV3 CPU inference
+        shell: bash
+        run: |
+          set -euo pipefail
+          active_container=""
+          cleanup() {
+            if [ -n "$active_container" ]; then
+              docker logs "$active_container" || true
+              docker rm --force "$active_container" || true
+            fi
+          }
+          trap cleanup EXIT
+
+          start_service() {
+            local name="$1"
+            local image="$2"
+            active_container="$name"
+            docker run --detach --name "$name" \
+              --publish 127.0.0.1::8080 \
+              --read-only \
+              --cap-drop ALL \
+              --security-opt no-new-privileges=true \
+              --pids-limit 512 \
+              --shm-size 1g \
+              --tmpfs /tmp:rw,noexec,nosuid,nodev,size=536870912 \
+              --tmpfs /home/paddleocr/.cache:rw,noexec,nosuid,nodev,uid=10001,gid=10001,mode=0700,size=1073741824 \
+              --tmpfs /home/paddleocr/.paddlex/locks:rw,noexec,nosuid,nodev,uid=10001,gid=10001,mode=0700,size=16777216 \
+              --tmpfs /home/paddleocr/.paddlex/temp:rw,noexec,nosuid,nodev,uid=10001,gid=10001,mode=0700,size=536870912 \
+              --tmpfs /home/paddleocr/.paddlex/func_ret:rw,noexec,nosuid,nodev,uid=10001,gid=10001,mode=0700,size=67108864 \
+              "$image"
+          }
+          endpoint() {
+            local port
+            port="$(docker inspect --format '{{(index (index .NetworkSettings.Ports "8080/tcp") 0).HostPort}}' "$active_container")"
+            printf 'http://127.0.0.1:%s' "$port"
+          }
+          stop_service() {
+            docker rm --force "$active_container"
+            active_container=""
+          }
+
+          start_service "monica-ocr-cpu-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}" "$PPOCR_CPU_IMAGE"
+          python scripts/smoke_paddleocr.py \
+            --endpoint "$(endpoint)" \
+            --input .tmp/ocr-smoke.bmp \
+            --processor paddle.pp-ocrv6 \
+            --confidence-threshold 0.5 \
+            --wait-seconds 900 \
+            --request-timeout-seconds 900
+          python scripts/smoke_paddleocr.py \
+            --endpoint "$(endpoint)" \
+            --input .tmp/ocr-smoke-2.tiff \
+            --processor paddle.pp-ocrv6 \
+            --confidence-threshold 0.5 \
+            --wait-seconds 900 \
+            --request-timeout-seconds 1200 \
+            --require-live-progress
+          python scripts/verify_live_provider.py \
+            --root . --artifacts artifacts \
+            --capture-directory .tmp/live-provider-captures/ci-cpu \
+            --processor paddle.pp-ocrv6 --endpoint "$(endpoint)" \
+            --input .tmp/ocr-smoke-2.tiff --expected-pages 2 \
+            --timeout-seconds 1200
+          stop_service
+
+          start_service "monica-structure-cpu-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}" "$STRUCTURE_CPU_IMAGE"
+          python scripts/smoke_paddleocr.py \
+            --endpoint "$(endpoint)" \
+            --input .tmp/ocr-smoke-4.pdf \
+            --processor paddle.pp-structure-v3 \
+            --confidence-threshold 0.5 \
+            --wait-seconds 900 \
+            --request-timeout-seconds 1200 \
+            --require-live-progress
+          python scripts/verify_live_provider.py \
+            --root . --artifacts artifacts \
+            --capture-directory .tmp/live-provider-captures/ci-cpu \
+            --processor paddle.pp-structure-v3 --endpoint "$(endpoint)" \
+            --input .tmp/ocr-smoke-4.pdf --expected-pages 4 \
+            --timeout-seconds 1800
+          python scripts/smoke_paddleocr.py \
+            --endpoint "$(endpoint)" \
+            --input .tmp/ocr-smoke-10.pdf \
+            --processor paddle.pp-structure-v3 \
+            --confidence-threshold 0.5 \
+            --request-timeout-seconds 1200 \
+            --cancel-after-pages 1
+          stop_service
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        if: ${{ always() }}
+        with:
+          name: live-provider-cpu
+          path: .tmp/live-provider-captures/ci-cpu
+          if-no-files-found: warn
+      - name: Clean owned CPU images
+        if: ${{ always() }}
+        shell: bash
+        run: |
+          docker rm --force \
+            "monica-ocr-cpu-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}" \
+            "monica-structure-cpu-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}" \
+            2>/dev/null || true
+          docker image rm --force \
+            "${PPOCR_CPU_IMAGE:-missing}" \
+            "${STRUCTURE_CPU_IMAGE:-missing}" \
+            2>/dev/null || true

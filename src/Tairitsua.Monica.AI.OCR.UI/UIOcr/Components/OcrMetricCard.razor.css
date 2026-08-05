@@ -1,0 +1,15 @@
+.ocr-metric {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 0.65rem;
+  padding: 0.75rem;
+  border: 1px solid var(--mud-palette-lines-default);
+  border-radius: var(--mud-default-borderradius);
+  background: color-mix(in srgb, var(--mud-palette-primary) 4%, var(--mud-palette-surface));
+  overflow-wrap: anywhere;
+}
+
+.ocr-metric > div {
+  min-width: 0;
+}

@@ -1,0 +1,28 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <PackageId>Tairitsua.Monica.AI.OCR.PaddleOCR</PackageId>
+    <AssemblyName>Tairitsua.Monica.AI.OCR.PaddleOCR</AssemblyName>
+    <RootNamespace>Tairitsua.Monica.AI.OCR.PaddleOCR</RootNamespace>
+    <Product>Tairitsua Monica AI OCR PaddleOCR Provider</Product>
+    <PackageDescription>PaddleOCR 3.7 connectors for PP-OCRv6, PP-StructureV3, and PaddleOCR-VL-1.6 companion services.</PackageDescription>
+    <PackageTags>monica;monica-module;monica-ecosystem-v1;ai;ocr;document-parsing;paddleocr;gpu;cuda</PackageTags>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="../Tairitsua.Monica.AI.OCR/Tairitsua.Monica.AI.OCR.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Monica.Core" Version="[$(MonicaVersion)]" />
+    <PackageReference Include="Microsoft.Extensions.Http" Version="10.0.2" />
+    <PackageReference Include="Microsoft.SourceLink.GitHub" Version="10.0.102" PrivateAssets="All" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Include="../../README.md" Pack="true" PackagePath="/" />
+    <None Include="../../README.zh_CN.md" Pack="true" PackagePath="/" />
+    <None Include="../../LICENSE" Pack="true" PackagePath="/" />
+    <None Include="../../THIRD-PARTY-NOTICES.md" Pack="true" PackagePath="/" />
+    <None Include="../../monica-compatibility-mark.png" Pack="true" PackagePath="/" />
+  </ItemGroup>
+</Project>

@@ -1,0 +1,15 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Tairitsua.Monica.AI.OCR/Tairitsua.Monica.AI.OCR.csproj" />
+    <Project Path="src/Tairitsua.Monica.AI.OCR.PaddleOCR/Tairitsua.Monica.AI.OCR.PaddleOCR.csproj" />
+    <Project Path="src/Tairitsua.Monica.AI.OCR.UI/Tairitsua.Monica.AI.OCR.UI.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Test.Tairitsua.Monica.AI.OCR/Test.Tairitsua.Monica.AI.OCR.csproj" />
+    <Project Path="tests/Test.Tairitsua.Monica.AI.OCR.PaddleOCR/Test.Tairitsua.Monica.AI.OCR.PaddleOCR.csproj" />
+    <Project Path="tests/Test.Tairitsua.Monica.AI.OCR.UI/Test.Tairitsua.Monica.AI.OCR.UI.csproj" />
+  </Folder>
+  <Folder Name="/samples/">
+    <Project Path="samples/Tairitsua.Monica.AI.OCR.Bridge/Tairitsua.Monica.AI.OCR.Bridge.csproj" />
+  </Folder>
+</Solution>

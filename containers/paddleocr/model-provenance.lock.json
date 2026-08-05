@@ -1,0 +1,216 @@
+{
+  "schemaVersion": 1,
+  "source": {
+    "project": "PaddlePaddle/PaddleX",
+    "version": "3.7.0",
+    "gitTag": "v3.7.0",
+    "gitCommit": "e0068ce0bfe75b2992e5b38d06a0393c70f887f7",
+    "sourceUrl": "https://github.com/PaddlePaddle/PaddleX/tree/e0068ce0bfe75b2992e5b38d06a0393c70f887f7",
+    "artifactHost": "BOS"
+  },
+  "modelSets": {
+    "pp-ocrv6": [
+      "PP-LCNet_x1_0_doc_ori",
+      "PP-LCNet_x1_0_textline_ori",
+      "PP-OCRv6_medium_det",
+      "PP-OCRv6_medium_rec",
+      "UVDoc"
+    ],
+    "pp-structure-v3": [
+      "PP-Chart2Table_safetensors",
+      "PP-DocBlockLayout",
+      "PP-DocLayout_plus-L",
+      "PP-FormulaNet_plus-L",
+      "PP-LCNet_x1_0_doc_ori",
+      "PP-LCNet_x1_0_table_cls",
+      "PP-LCNet_x1_0_textline_ori",
+      "PP-OCRv4_server_seal_det",
+      "PP-OCRv5_server_det",
+      "PP-OCRv5_server_rec",
+      "RT-DETR-L_wired_table_cell_det",
+      "RT-DETR-L_wireless_table_cell_det",
+      "SLANeXt_wired",
+      "SLANet_plus",
+      "UVDoc"
+    ],
+    "paddleocr-vl-1.6": [
+      "PP-DocLayoutV3",
+      "PP-LCNet_x1_0_doc_ori",
+      "PaddleOCR-VL-1.6",
+      "UVDoc"
+    ]
+  },
+  "artifacts": {
+    "PP-Chart2Table_safetensors": {
+      "cacheName": "PP-Chart2Table_safetensors",
+      "archiveUrl": "https://paddle-model-ecology.bj.bcebos.com/paddlex/official_inference_model/paddle3.0.0/PP-Chart2Table_safetensors_infer.tar",
+      "archiveSize": 2261309440,
+      "sha256": "d16242ddb57d8170ffe9cc2ca2c87fda633f6c392b9b820b30074b811191c19e",
+      "modelCardRevision": "13f9fa591480881e8eba90080dee5f82020007b2",
+      "modelCardUrl": "https://huggingface.co/PaddlePaddle/PP-Chart2Table_safetensors/tree/13f9fa591480881e8eba90080dee5f82020007b2",
+      "license": "Apache-2.0"
+    },
+    "PP-DocBlockLayout": {
+      "cacheName": "PP-DocBlockLayout",
+      "archiveUrl": "https://paddle-model-ecology.bj.bcebos.com/paddlex/official_inference_model/paddle3.0.0/PP-DocBlockLayout_infer.tar",
+      "archiveSize": 129935360,
+      "sha256": "b31a30c65d289e4a550e46d69edf2d8bbb13263c5331289ab21f9af487205e1f",
+      "modelCardRevision": "f270657da59d956ab69ffc2c4722fe1f557bf17b",
+      "modelCardUrl": "https://huggingface.co/PaddlePaddle/PP-DocBlockLayout/tree/f270657da59d956ab69ffc2c4722fe1f557bf17b",
+      "license": "Apache-2.0"
+    },
+    "PP-DocLayoutV3": {
+      "cacheName": "PP-DocLayoutV3",
+      "archiveUrl": "https://paddle-model-ecology.bj.bcebos.com/paddlex/official_inference_model/paddle3.0.0/PP-DocLayoutV3_infer.tar",
+      "archiveSize": 132014080,
+      "sha256": "98b9bac88c80f6bc0fda7e0bfc2cae180020371c0b2edbb1eb498a70ace751b1",
+      "modelCardRevision": "7b48a7566925fa464281f930c58eee04fe2c862a",
+      "modelCardUrl": "https://huggingface.co/PaddlePaddle/PP-DocLayoutV3/tree/7b48a7566925fa464281f930c58eee04fe2c862a",
+      "license": "Apache-2.0"
+    },
+    "PP-DocLayout_plus-L": {
+      "cacheName": "PP-DocLayout_plus-L",
+      "archiveUrl": "https://paddle-model-ecology.bj.bcebos.com/paddlex/official_inference_model/paddle3.0.0/PP-DocLayout_plus-L_infer.tar",
+      "archiveSize": 130396160,
+      "sha256": "80fff9c2fb598ca27380a48e733ac47ba022aaf06706ea9c39273ae63d7940dc",
+      "modelCardRevision": "aa52b8528c84f9b1a34ac3a88fe0e576edb9d11d",
+      "modelCardUrl": "https://huggingface.co/PaddlePaddle/PP-DocLayout_plus-L/tree/aa52b8528c84f9b1a34ac3a88fe0e576edb9d11d",
+      "license": "Apache-2.0"
+    },
+    "PP-FormulaNet_plus-L": {
+      "cacheName": "PP-FormulaNet_plus-L",
+      "archiveUrl": "https://paddle-model-ecology.bj.bcebos.com/paddlex/official_inference_model/paddle3.0.0/PP-FormulaNet_plus-L_infer.tar",
+      "archiveSize": 731504640,
+      "sha256": "2328cb22d93c800ddf490f9110ecbaffa70bf1e48f448d858a42c28a89c748f7",
+      "modelCardRevision": "0809597a77f735bfb35354edb632f2e6dff606f3",
+      "modelCardUrl": "https://huggingface.co/PaddlePaddle/PP-FormulaNet_plus-L/tree/0809597a77f735bfb35354edb632f2e6dff606f3",
+      "license": "Apache-2.0"
+    },
+    "PP-LCNet_x1_0_doc_ori": {
+      "cacheName": "PP-LCNet_x1_0_doc_ori",
+      "archiveUrl": "https://paddle-model-ecology.bj.bcebos.com/paddlex/official_inference_model/paddle3.0.0/PP-LCNet_x1_0_doc_ori_infer.tar",
+      "archiveSize": 6881280,
+      "sha256": "282337df5c41f7cdf8dacd5acf71fddfdc10218399f4b318463c17f4eae96c97",
+      "modelCardRevision": "d3b95a6dff5fe8a94f2748e12b61cb26818a0df8",
+      "modelCardUrl": "https://huggingface.co/PaddlePaddle/PP-LCNet_x1_0_doc_ori/tree/d3b95a6dff5fe8a94f2748e12b61cb26818a0df8",
+      "license": "Apache-2.0"
+    },
+    "PP-LCNet_x1_0_table_cls": {
+      "cacheName": "PP-LCNet_x1_0_table_cls",
+      "archiveUrl": "https://paddle-model-ecology.bj.bcebos.com/paddlex/official_inference_model/paddle3.0.0/PP-LCNet_x1_0_table_cls_infer.tar",
+      "archiveSize": 6860800,
+      "sha256": "d00942b82838dd00b8a04f4db4f5cc0c146d27f4a56eb2fd3986de86e3e844bf",
+      "modelCardRevision": "2fa6323e7dab88fa883081db1460995f46af2922",
+      "modelCardUrl": "https://huggingface.co/PaddlePaddle/PP-LCNet_x1_0_table_cls/tree/2fa6323e7dab88fa883081db1460995f46af2922",
+      "license": "Apache-2.0"
+    },
+    "PP-LCNet_x1_0_textline_ori": {
+      "cacheName": "PP-LCNet_x1_0_textline_ori",
+      "archiveUrl": "https://paddle-model-ecology.bj.bcebos.com/paddlex/official_inference_model/paddle3.0.0/PP-LCNet_x1_0_textline_ori_infer.tar",
+      "archiveSize": 6871040,
+      "sha256": "6171f69605215a85624d650e9079fa45f7c3eaf944296181bcc5395bf3ddc7f6",
+      "modelCardRevision": "cd237a44b0e359d4fe38310a416203cf7403faa5",
+      "modelCardUrl": "https://huggingface.co/PaddlePaddle/PP-LCNet_x1_0_textline_ori/tree/cd237a44b0e359d4fe38310a416203cf7403faa5",
+      "license": "Apache-2.0"
+    },
+    "PP-OCRv4_server_seal_det": {
+      "cacheName": "PP-OCRv4_server_seal_det",
+      "archiveUrl": "https://paddle-model-ecology.bj.bcebos.com/paddlex/official_inference_model/paddle3.0.0/PP-OCRv4_server_seal_det_infer.tar",
+      "archiveSize": 114268160,
+      "sha256": "f5c0629087962bcb412b7d29d46ad4a522a44f3fe0c02841892e87e2cf3ed742",
+      "modelCardRevision": "a66e4245e02aeccedf63d6bc6ef2dab4726e3956",
+      "modelCardUrl": "https://huggingface.co/PaddlePaddle/PP-OCRv4_server_seal_det/tree/a66e4245e02aeccedf63d6bc6ef2dab4726e3956",
+      "license": "Apache-2.0"
+    },
+    "PP-OCRv5_server_det": {
+      "cacheName": "PP-OCRv5_server_det",
+      "archiveUrl": "https://paddle-model-ecology.bj.bcebos.com/paddlex/official_inference_model/paddle3.0.0/PP-OCRv5_server_det_infer.tar",
+      "archiveSize": 88340480,
+      "sha256": "22a33e0ba6a21425ea4192da03bf4395c9a0c67902bd924b7328fc859073045d",
+      "modelCardRevision": "ca867c897ecbca8873081573a802ad70d499cb94",
+      "modelCardUrl": "https://huggingface.co/PaddlePaddle/PP-OCRv5_server_det/tree/ca867c897ecbca8873081573a802ad70d499cb94",
+      "license": "Apache-2.0"
+    },
+    "PP-OCRv5_server_rec": {
+      "cacheName": "PP-OCRv5_server_rec",
+      "archiveUrl": "https://paddle-model-ecology.bj.bcebos.com/paddlex/official_inference_model/paddle3.0.0/PP-OCRv5_server_rec_infer.tar",
+      "archiveSize": 84869120,
+      "sha256": "d99be2ffd348943ab52876179168be4fb5b14f5f0812f2ae4c76d89ec2ea750a",
+      "modelCardRevision": "b26c3587fda8da3c8ec0ce357214b4d661ff1558",
+      "modelCardUrl": "https://huggingface.co/PaddlePaddle/PP-OCRv5_server_rec/tree/b26c3587fda8da3c8ec0ce357214b4d661ff1558",
+      "license": "Apache-2.0"
+    },
+    "PP-OCRv6_medium_det": {
+      "cacheName": "PP-OCRv6_medium_det",
+      "archiveUrl": "https://paddle-model-ecology.bj.bcebos.com/paddlex/official_inference_model/paddle3.0.0/PP-OCRv6_medium_det_infer.tar",
+      "archiveSize": 62279680,
+      "sha256": "144d0621e059566e5086e228829171591c144c2deb07b2dad4962214fbabfcf7",
+      "modelCardRevision": "8e0f56fb2ef86b461d99cfc7ac5c137738985f61",
+      "modelCardUrl": "https://huggingface.co/PaddlePaddle/PP-OCRv6_medium_det/tree/8e0f56fb2ef86b461d99cfc7ac5c137738985f61",
+      "license": "Apache-2.0"
+    },
+    "PP-OCRv6_medium_rec": {
+      "cacheName": "PP-OCRv6_medium_rec",
+      "archiveUrl": "https://paddle-model-ecology.bj.bcebos.com/paddlex/official_inference_model/paddle3.0.0/PP-OCRv6_medium_rec_infer.tar",
+      "archiveSize": 76851200,
+      "sha256": "4eecc1c6a4623765042e6fc15446da0da110b7d875b6b72b2d351d2b2dbd4da6",
+      "modelCardRevision": "e5a92bcbc5cc1b494628e458d267778f0704fd7c",
+      "modelCardUrl": "https://huggingface.co/PaddlePaddle/PP-OCRv6_medium_rec/tree/e5a92bcbc5cc1b494628e458d267778f0704fd7c",
+      "license": "Apache-2.0"
+    },
+    "PaddleOCR-VL-1.6": {
+      "cacheName": "PaddleOCR-VL-1.6",
+      "archiveUrl": "https://paddle-model-ecology.bj.bcebos.com/paddlex/official_inference_model/paddle3.0.0/PaddleOCR-VL-1.6_infer.tar",
+      "archiveSize": 1930496000,
+      "sha256": "be3fdf23eb9c6e3e31f467b6405f8c686c21f997f27c25d242ff833eb8124f38",
+      "modelCardRevision": "33b457a289aa5bce912976ef3874bc781d2285e2",
+      "modelCardUrl": "https://huggingface.co/PaddlePaddle/PaddleOCR-VL-1.6/tree/33b457a289aa5bce912976ef3874bc781d2285e2",
+      "license": "Apache-2.0"
+    },
+    "RT-DETR-L_wired_table_cell_det": {
+      "cacheName": "RT-DETR-L_wired_table_cell_det",
+      "archiveUrl": "https://paddle-model-ecology.bj.bcebos.com/paddlex/official_inference_model/paddle3.0.0/RT-DETR-L_wired_table_cell_det_infer.tar",
+      "archiveSize": 129935360,
+      "sha256": "da4a5ec40f1d86fd00aa6dc739e8e9d18a575b9960c0798be3ec93c47025074d",
+      "modelCardRevision": "e2bd53c06b3a815d86acbf5c6779dada58819cfe",
+      "modelCardUrl": "https://huggingface.co/PaddlePaddle/RT-DETR-L_wired_table_cell_det/tree/e2bd53c06b3a815d86acbf5c6779dada58819cfe",
+      "license": "Apache-2.0"
+    },
+    "RT-DETR-L_wireless_table_cell_det": {
+      "cacheName": "RT-DETR-L_wireless_table_cell_det",
+      "archiveUrl": "https://paddle-model-ecology.bj.bcebos.com/paddlex/official_inference_model/paddle3.0.0/RT-DETR-L_wireless_table_cell_det_infer.tar",
+      "archiveSize": 129935360,
+      "sha256": "6f0a78b0444fb0e50f7762a78c15ca38df6402b814558ef00dbcb1f5fc2a5a3d",
+      "modelCardRevision": "25ca86356a601c877476bb0dcc5fd09153d9d64d",
+      "modelCardUrl": "https://huggingface.co/PaddlePaddle/RT-DETR-L_wireless_table_cell_det/tree/25ca86356a601c877476bb0dcc5fd09153d9d64d",
+      "license": "Apache-2.0"
+    },
+    "SLANeXt_wired": {
+      "cacheName": "SLANeXt_wired",
+      "archiveUrl": "https://paddle-model-ecology.bj.bcebos.com/paddlex/official_inference_model/paddle3.0.0/SLANeXt_wired_infer.tar",
+      "archiveSize": 365742080,
+      "sha256": "9803e7fb73f895846184ce18208503ca041b57f7d2cac6145bb302c76476f609",
+      "modelCardRevision": "763069fcda6a065f2171753205a32bf899a88d15",
+      "modelCardUrl": "https://huggingface.co/PaddlePaddle/SLANeXt_wired/tree/763069fcda6a065f2171753205a32bf899a88d15",
+      "license": "Apache-2.0"
+    },
+    "SLANet_plus": {
+      "cacheName": "SLANet_plus",
+      "archiveUrl": "https://paddle-model-ecology.bj.bcebos.com/paddlex/official_inference_model/paddle3.0.0/SLANet_plus_infer.tar",
+      "archiveSize": 7997440,
+      "sha256": "68526c5c6573a8a17cdc14805e026f11c2545e42d89a1317bb58d3e1e4b58318",
+      "modelCardRevision": "bae6e5f8c3c4e7da0c0b7639fdf3228fe76184e2",
+      "modelCardUrl": "https://huggingface.co/PaddlePaddle/SLANet_plus/tree/bae6e5f8c3c4e7da0c0b7639fdf3228fe76184e2",
+      "license": "Apache-2.0"
+    },
+    "UVDoc": {
+      "cacheName": "UVDoc",
+      "archiveUrl": "https://paddle-model-ecology.bj.bcebos.com/paddlex/official_inference_model/paddle3.0.0/UVDoc_infer.tar",
+      "archiveSize": 32256000,
+      "sha256": "15d79c6bcbf738b7e132eedff6ed57c7e834c73cbc140a1fff8fd8ab9c2a35b9",
+      "modelCardRevision": "16c3f0ea9c2f0c6a57e24160f7eeaa7574613fa3",
+      "modelCardUrl": "https://huggingface.co/PaddlePaddle/UVDoc/tree/16c3f0ea9c2f0c6a57e24160f7eeaa7574613fa3",
+      "license": "Apache-2.0"
+    }
+  }
+}

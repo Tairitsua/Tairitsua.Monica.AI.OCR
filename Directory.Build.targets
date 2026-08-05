@@ -1,0 +1,21 @@
+<Project>
+  <!--
+    NuGet's pack target obtains project-reference versions through the internal
+    _ProjectReferencesWithVersions item. These three alpha packages ship as one
+    breaking-change unit, so references to the provider-neutral core must be an
+    exact range rather than NuGet's default minimum-version range.
+  -->
+  <Target Name="PinCoordinatedOcrPackageDependencies"
+          AfterTargets="_GetProjectReferenceVersions"
+          Condition="'$(IsPackable)' != 'false'">
+    <ItemGroup>
+      <_CoordinatedOcrProjectReferences Include="@(_ProjectReferencesWithVersions)">
+        <ProjectVersion>[%(_ProjectReferencesWithVersions.ProjectVersion)]</ProjectVersion>
+      </_CoordinatedOcrProjectReferences>
+    </ItemGroup>
+    <ItemGroup>
+      <_ProjectReferencesWithVersions Remove="@(_ProjectReferencesWithVersions)" />
+      <_ProjectReferencesWithVersions Include="@(_CoordinatedOcrProjectReferences)" />
+    </ItemGroup>
+  </Target>
+</Project>

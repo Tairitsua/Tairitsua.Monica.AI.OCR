@@ -1,0 +1,369 @@
+@implements IAsyncDisposable
+@inject IStringLocalizer<OcrUIResource> L
+@inject IJSRuntime JS
+
+<section @ref="_root"
+         class="ocr-canvas"
+         aria-labelledby="ocr-canvas-heading"
+         data-testid="ocr-source-review">
+  <header class="ocr-canvas__heading">
+    <div>
+      <MudText Typo="Typo.h6" id="ocr-canvas-heading">@L["Review:SourceTitle"]</MudText>
+      <MudText Typo="Typo.caption" Color="Color.Secondary">@L["Review:SourceSubtitle"]</MudText>
+    </div>
+    @if (State.Review.PageCount > 0)
+    {
+      <span data-testid="ocr-page-indicator">
+        <MudChip T="string" Size="Size.Small" Variant="Variant.Outlined" Color="Color.Primary">
+          @L["Review:PageCount", State.Review.CurrentPageNumber, State.Review.PageCount]
+        </MudChip>
+      </span>
+    }
+  </header>
+
+  @if (State.Review.CurrentPage is { } page)
+  {
+    <div class="ocr-canvas__toolbar" aria-label="@L["Review:CanvasTools"]">
+      <div class="ocr-canvas__tool-group">
+        <MudTooltip Text="@L["Review:PreviousPage"]">
+          <MudIconButton Icon="@Icons.Material.Filled.ChevronLeft"
+                         data-testid="ocr-previous-page"
+                         Disabled="@(!State.Review.HasPreviousPage)"
+                         OnClick="@State.Review.PreviousPage"
+                         aria-label="@L["Review:PreviousPage"]" />
+        </MudTooltip>
+        <MudTooltip Text="@L["Review:NextPage"]">
+          <MudIconButton Icon="@Icons.Material.Filled.ChevronRight"
+                         data-testid="ocr-next-page"
+                         Disabled="@(!State.Review.HasNextPage)"
+                         OnClick="@State.Review.NextPage"
+                         aria-label="@L["Review:NextPage"]" />
+        </MudTooltip>
+      </div>
+
+      <div class="ocr-canvas__tool-group">
+        <MudTooltip Text="@L["Review:ZoomOut"]">
+          <MudIconButton Icon="@Icons.Material.Filled.ZoomOut"
+                         data-testid="ocr-zoom-out"
+                         Disabled="@(!State.Review.CanZoom || State.Review.ZoomPercentage <= 25)"
+                         OnClick="@State.Review.ZoomOut"
+                         aria-label="@L["Review:ZoomOut"]" />
+        </MudTooltip>
+        <MudChip T="string" Size="Size.Small" Variant="Variant.Outlined">
+          <span data-testid="ocr-zoom-value">@State.Review.ZoomPercentage%</span>
+        </MudChip>
+        <MudTooltip Text="@L["Review:ZoomIn"]">
+          <MudIconButton Icon="@Icons.Material.Filled.ZoomIn"
+                         data-testid="ocr-zoom-in"
+                         Disabled="@(!State.Review.CanZoom || State.Review.ZoomPercentage >= 400)"
+                         OnClick="@State.Review.ZoomIn"
+                         aria-label="@L["Review:ZoomIn"]" />
+        </MudTooltip>
+        <MudTooltip Text="@L["Review:Fit"]">
+          <MudIconButton Icon="@Icons.Material.Filled.FitScreen"
+                         data-testid="ocr-fit-page"
+                         Disabled="@(!State.Review.CanZoom)"
+                         OnClick="@State.Review.ResetViewport"
+                         aria-label="@L["Review:Fit"]" />
+        </MudTooltip>
+        <MudTooltip Text="@L["Review:ResetView"]">
+          <MudIconButton Icon="@Icons.Material.Filled.RestartAlt"
+                         data-testid="ocr-reset-view"
+                         Disabled="@(!State.Review.CanZoom)"
+                         OnClick="@ResetView"
+                         aria-label="@L["Review:ResetView"]" />
+        </MudTooltip>
+      </div>
+
+      <MudSwitch T="bool"
+                 Value="@State.Review.OverlayEnabled"
+                 ValueChanged="@State.Review.SetOverlayEnabled"
+                 Disabled="@(!State.Review.HasAlignedVisual)"
+                 Color="Color.Primary"
+                 Label="@L["Review:Overlays"]" />
+    </div>
+
+    @if (page.Visual is { } visual)
+    {
+      <div class="ocr-canvas__viewport">
+        <svg @ref="_canvas"
+             class="@GetCanvasClass()"
+             data-ocr-canvas
+             data-ocr-page="@(page.PageNumber)"
+             viewBox="@State.Review.ViewBox"
+             preserveAspectRatio="xMidYMid meet"
+             role="group"
+             tabindex="0"
+             aria-label="@L["Review:AlignedPageVisual", page.PageNumber]"
+             @onclick="@State.Review.ClearSelection"
+             @onkeydown="@HandleKeyDown"
+             @onwheel="@HandleWheel"
+             @onwheel:preventDefault="@State.Review.CanZoom"
+             @onpointerdown="@BeginPanAsync"
+             @onpointerdown:preventDefault="@State.Review.CanPan"
+             @onpointermove="@ContinuePan"
+             @onpointerup="@EndPan"
+             @onpointercancel="@EndPan">
+          <title>@L["Review:AlignedPageVisual", page.PageNumber]</title>
+          <image href="@visual.DataUrl"
+                 x="0"
+                 y="0"
+                 width="@(page.CoordinateWidth)"
+                 height="@(page.CoordinateHeight)"
+                 preserveAspectRatio="none" />
+          @if (State.Review.CanShowOverlay)
+          {
+            @foreach (var element in State.Review.VisibleElements)
+            {
+              <polygon points="@OcrUIFormatting.FormatPolygon(element.Polygon)"
+                       class="@GetPolygonClass(element)"
+                       data-ocr-polygon="@element.Id"
+                       tabindex="0"
+                       role="button"
+                       aria-pressed="@(State.Review.IsPinned(element.Id) ? "true" : "false")"
+                       aria-label="@L["Review:ElementPolygon", GetElementKindLabel(element.Kind), element.Sequence]"
+                       @onclick="@(() => ActivateElementAsync(element.Id))"
+                       @onclick:stopPropagation="true"
+                       @onmouseenter="@(() => State.Review.Hover(element.Id))"
+                       @onmouseleave="@(() => State.Review.Hover(null))"
+                       @onfocus="@(() => State.Review.Hover(element.Id))"
+                       @onblur="@(() => State.Review.Hover(null))"
+                       @onkeydown="@(args => HandlePolygonKeyDownAsync(args, element.Id))" />
+            }
+          }
+        </svg>
+      </div>
+      <MudText Typo="Typo.caption" Color="Color.Secondary">@L["Review:PanHint"]</MudText>
+    }
+    else if (State.SourcePreviewDataUrl is { } preview)
+    {
+      <div class="ocr-canvas__input-preview" data-testid="ocr-original-input-fallback">
+        <MudImage Src="@preview"
+                  Alt="@L["Input:ImagePreviewAlt"]"
+                  ObjectFit="ObjectFit.Contain"
+                  Class="ocr-canvas__preview-image" />
+      </div>
+      <MudAlert Severity="Severity.Info" Variant="Variant.Outlined" Dense="true">
+        @L["Review:OriginalPreviewNotice"]
+      </MudAlert>
+    }
+    else
+    {
+      <div class="ocr-canvas__unavailable">
+        <MudAvatar Color="Color.Warning" Variant="Variant.Outlined" Size="Size.Large">
+          <MudIcon Icon="@Icons.Material.Filled.LayersClear" Size="Size.Large" />
+        </MudAvatar>
+        <MudText Typo="Typo.subtitle1">@L["Review:NoAlignedVisualTitle"]</MudText>
+        <MudText Typo="Typo.body2" Color="Color.Secondary">@L["Review:NoAlignedVisualSubtitle"]</MudText>
+      </div>
+    }
+  }
+  else if (State.Document?.InputPreviewDataUrl is { } preview)
+  {
+    <div class="ocr-canvas__input-preview">
+      <MudImage Src="@preview"
+                Alt="@L["Input:ImagePreviewAlt"]"
+                ObjectFit="ObjectFit.Contain"
+                Class="ocr-canvas__preview-image" />
+    </div>
+  }
+  else if (State.Document is not null)
+  {
+    <div class="ocr-canvas__unavailable">
+      <MudAvatar Color="Color.Primary" Variant="Variant.Outlined" Size="Size.Large">
+        <MudIcon Icon="@Icons.Material.Filled.Description" Size="Size.Large" />
+      </MudAvatar>
+      <MudText Typo="Typo.subtitle1">@L["Review:DocumentReadyTitle"]</MudText>
+      <MudText Typo="Typo.body2" Color="Color.Secondary">@L["Review:DocumentReadySubtitle"]</MudText>
+    </div>
+  }
+  else
+  {
+    <div class="ocr-canvas__unavailable">
+      <MudAvatar Color="Color.Primary" Variant="Variant.Outlined" Size="Size.Large">
+        <MudIcon Icon="@Icons.Material.Filled.ImageSearch" Size="Size.Large" />
+      </MudAvatar>
+      <MudText Typo="Typo.subtitle1">@L["Review:EmptySourceTitle"]</MudText>
+      <MudText Typo="Typo.body2" Color="Color.Secondary">@L["Review:EmptySourceSubtitle"]</MudText>
+    </div>
+  }
+</section>
+
+@code {
+  [Parameter, EditorRequired]
+  public OcrWorkbenchState State { get; set; } = null!;
+
+  [Parameter, EditorRequired]
+  public EventCallback<string> ElementActivated { get; set; }
+
+  private readonly CancellationTokenSource _lifetimeCancellation = new();
+  private OcrWorkbenchBrowserSession? _browser;
+  private ElementReference _root;
+  private ElementReference _canvas;
+  private bool _disposed;
+
+  protected override void OnInitialized()
+  {
+    _browser = new OcrWorkbenchBrowserSession(JS);
+  }
+
+  protected override async Task OnAfterRenderAsync(bool firstRender)
+  {
+    if (!firstRender || _browser is null)
+    {
+      return;
+    }
+
+    try
+    {
+      await _browser.InitializeAsync(_root);
+    }
+    catch (OperationCanceledException) when (_lifetimeCancellation.IsCancellationRequested)
+    {
+    }
+    catch (JSDisconnectedException)
+    {
+    }
+    catch (JSException)
+    {
+      // Zoom and keyboard navigation remain available without optional browser helpers.
+    }
+  }
+
+  private async Task BeginPanAsync(PointerEventArgs args)
+  {
+    if (_browser is null || !_browser.IsReady || !State.Review.CanPan)
+    {
+      return;
+    }
+
+    try
+    {
+      var measurement = await _browser.MeasureAsync(_canvas, _lifetimeCancellation.Token);
+      if (_disposed)
+      {
+        return;
+      }
+
+      State.Review.BeginDrag(args.ClientX, args.ClientY, measurement.Width, measurement.Height);
+      await _browser.CapturePointerAsync(_canvas, args.PointerId, _lifetimeCancellation.Token);
+    }
+    catch (OperationCanceledException) when (_lifetimeCancellation.IsCancellationRequested)
+    {
+    }
+    catch (JSException)
+    {
+      State.Review.EndDrag();
+    }
+  }
+
+  private void ContinuePan(PointerEventArgs args) =>
+    State.Review.ContinueDrag(args.ClientX, args.ClientY);
+
+  private void EndPan(PointerEventArgs _) => State.Review.EndDrag();
+
+  private void HandleWheel(WheelEventArgs args)
+  {
+    if (!State.Review.CanZoom)
+    {
+      return;
+    }
+
+    if (args.DeltaY < 0)
+    {
+      State.Review.ZoomIn();
+    }
+    else if (args.DeltaY > 0)
+    {
+      State.Review.ZoomOut();
+    }
+  }
+
+  private void HandleKeyDown(KeyboardEventArgs args)
+  {
+    switch (args.Key)
+    {
+      case "Escape":
+        State.Review.ClearSelection();
+        break;
+      case "ArrowLeft":
+        State.Review.Pan(-0.1d, 0d);
+        break;
+      case "ArrowRight":
+        State.Review.Pan(0.1d, 0d);
+        break;
+      case "ArrowUp":
+        State.Review.Pan(0d, -0.1d);
+        break;
+      case "ArrowDown":
+        State.Review.Pan(0d, 0.1d);
+        break;
+      case "+":
+      case "=":
+        State.Review.ZoomIn();
+        break;
+      case "-":
+        State.Review.ZoomOut();
+        break;
+      case "0":
+        ResetView();
+        break;
+    }
+  }
+
+  private async Task HandlePolygonKeyDownAsync(KeyboardEventArgs args, string elementId)
+  {
+    if (args.Key is "Enter" or " ")
+    {
+      await ActivateElementAsync(elementId);
+    }
+    else if (args.Key == "Escape")
+    {
+      State.Review.ClearSelection();
+    }
+  }
+
+  private async Task ActivateElementAsync(string elementId)
+  {
+    State.Review.TogglePin(elementId);
+    await ElementActivated.InvokeAsync(elementId);
+  }
+
+  private void ResetView()
+  {
+    State.Review.ResetViewport();
+    State.Review.ClearSelection();
+  }
+
+  private string GetPolygonClass(OcrReviewElement element)
+  {
+    var stateClass = State.Review.IsPinned(element.Id)
+      ? "is-pinned"
+      : State.Review.IsActive(element.Id) ? "is-active" : string.Empty;
+    return $"ocr-canvas__polygon ocr-canvas__polygon--{element.Kind.ToString().ToLowerInvariant()} {stateClass}";
+  }
+
+  private string GetCanvasClass() => State.Review.CanPan
+    ? "ocr-canvas__svg is-pannable"
+    : "ocr-canvas__svg";
+
+  private string GetElementKindLabel(OcrReviewElementKind kind) =>
+    OcrUIFormatting.GetElementLabel(kind, L);
+
+  public async ValueTask DisposeAsync()
+  {
+    if (_disposed)
+    {
+      return;
+    }
+
+    _disposed = true;
+    _lifetimeCancellation.Cancel();
+    if (_browser is not null)
+    {
+      await _browser.DisposeAsync();
+    }
+
+    _lifetimeCancellation.Dispose();
+  }
+}

@@ -1,0 +1,63 @@
+.ocr-settings {
+  min-width: 0;
+}
+
+.ocr-settings ::deep .ocr-settings__surface {
+  display: grid;
+  min-width: 0;
+  gap: 1rem;
+  padding: 1rem;
+  border: 1px solid var(--mud-palette-lines-default);
+  border-radius: var(--mud-default-borderradius);
+}
+
+.ocr-settings__heading,
+.ocr-settings__field,
+.ocr-settings__subsection,
+.ocr-settings__subsection > div:first-child {
+  display: grid;
+  min-width: 0;
+  gap: 0.3rem;
+}
+
+.ocr-settings__subsection {
+  gap: 0.75rem;
+}
+
+.ocr-settings__selectors,
+.ocr-settings__switch-grid {
+  display: grid;
+  min-width: 0;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.75rem;
+}
+
+.ocr-settings__identity,
+.ocr-settings__field-heading,
+.ocr-settings__capabilities {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 0.65rem;
+}
+
+.ocr-settings__identity,
+.ocr-settings__field-heading {
+  justify-content: space-between;
+}
+
+.ocr-settings__identity > div:first-child {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.ocr-settings__capabilities {
+  flex-wrap: wrap;
+}
+
+@media (max-width: 620px) {
+  .ocr-settings__selectors,
+  .ocr-settings__switch-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

@@ -1,0 +1,58 @@
+{
+  "processorId": "paddle.pp-ocrv6",
+  "providerVersion": "3.7.0",
+  "pages": [
+    {
+      "pageNumber": 1,
+      "inputWidth": 320,
+      "inputHeight": 160,
+      "coordinateWidth": 320,
+      "coordinateHeight": 160,
+      "providerResult": {
+        "model_settings": {
+          "use_doc_preprocessor": true,
+          "use_textline_orientation": true
+        },
+        "dt_polys": [[[10, 10], [210, 10], [210, 50], [10, 50]]],
+        "textline_orientation_angles": [0],
+        "text_rec_score_thresh": 0.5,
+        "rec_texts": ["Monica OCR"],
+        "rec_scores": [0.9875],
+        "rec_polys": [[[10, 10], [210, 10], [210, 50], [10, 50]]],
+        "rec_boxes": [[10, 10, 210, 50]]
+      },
+      "alignedPageImage": {
+        "mediaType": "image/png",
+        "data": "iVBORw0KGgoAAAANSUhEUgAAAUAAAACgCAYAAAB9o7WcAAABqklEQVR42u3UMQEAAAzCMPybBhk7lkjo0RTgqUgAGCCAAQIYIIABAhgggAECGCCAAQIYIIABAhgggAECGCCAAQIYIIABAhgggAECGCCAAQIYIIABAhgggAECGCCAAQIGKAFggAAGCGCAAAYIYIAABghggAAGCGCAAAYIYIAABghggAAGCGCAAAYIYIAABghggAAGCGCAAAYIYIAABghggAAGCGCAAAYIGCCAAQIYIIABAhgggAECGCCAAQIYIIABAhgggAECGCCAAQIYIIABAhgggAECGCCAAQIYIIABAhgggAECGCCAAQIYIIABAhggYIAABghggAAGCGCAAAYIYIAABghggAAGCGCAAAYIYIAABghggAAGCGCAAAYIYIAABghggAAGCGCAAAYIYIAABghggAAGCGCAAAYIGCCAAQIYIIABAhgggAECGCCAAQIYIIABAhgggAECGCCAAQIYIIABAhgggAECGCCAAQIYIIABAhgggAECGCCAAQIYIIABAhggYIAABghggAAGCGCAAAYIYIAABghggAAGCGCAAAYIYIAABghggAAXBsGQDrQBmqavAAAAAElFTkSuQmCC",
+        "width": 320,
+        "height": 160
+      }
+    },
+    {
+      "pageNumber": 2,
+      "inputWidth": 320,
+      "inputHeight": 160,
+      "coordinateWidth": 320,
+      "coordinateHeight": 160,
+      "providerResult": {
+        "model_settings": {
+          "use_doc_preprocessor": true,
+          "use_textline_orientation": true
+        },
+        "dt_polys": [[[10, 70], [240, 70], [240, 110], [10, 110]]],
+        "textline_orientation_angles": [0],
+        "text_rec_score_thresh": 0.5,
+        "rec_texts": ["PaddleOCR 3.7"],
+        "rec_scores": [0.9125],
+        "rec_polys": [[[10, 70], [240, 70], [240, 110], [10, 110]]],
+        "rec_boxes": [[10, 70, 240, 110]]
+      },
+      "alignedPageImage": {
+        "mediaType": "image/png",
+        "data": "iVBORw0KGgoAAAANSUhEUgAAAUAAAACgCAYAAAB9o7WcAAABqklEQVR42u3UMQEAAAzCMPybBhk7lkjo0RTgqUgAGCCAAQIYIIABAhgggAECGCCAAQIYIIABAhgggAECGCCAAQIYIIABAhgggAECGCCAAQIYIIABAhgggAECGCCAAQIGKAFggAAGCGCAAAYIYIAABghggAAGCGCAAAYIYIAABghggAAGCGCAAAYIYIAABghggAAGCGCAAAYIYIAABghggAAGCGCAAAYIGCCAAQIYIIABAhgggAECGCCAAQIYIIABAhgggAECGCCAAQIYIIABAhgggAECGCCAAQIYIIABAhgggAECGCCAAQIYIIABAhggYIAABghggAAGCGCAAAYIYIAABghggAAGCGCAAAYIYIAABghggAAGCGCAAAYIYIAABghggAAGCGCAAAYIYIAABghggAAGCGCAAAYIGCCAAQIYIIABAhgggAECGCCAAQIYIIABAhgggAECGCCAAQIYIIABAhgggAECGCCAAQIYIIABAhgggAECGCCAAQIYIIABAhggYIAABghggAAGCGCAAAYIYIAABghggAAGCGCAAAYIYIAABghggAAXBsGQDrQBmqavAAAAAElFTkSuQmCC",
+        "width": 320,
+        "height": 160
+      }
+    }
+  ]
+}

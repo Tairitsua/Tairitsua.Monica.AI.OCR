@@ -1,0 +1,32 @@
+<Project Sdk="Microsoft.NET.Sdk.Razor">
+  <PropertyGroup>
+    <PackageId>Tairitsua.Monica.AI.OCR.UI</PackageId>
+    <AssemblyName>Tairitsua.Monica.AI.OCR.UI</AssemblyName>
+    <RootNamespace>Tairitsua.Monica.AI.OCR.UI</RootNamespace>
+    <Product>Tairitsua Monica AI OCR Workbench</Product>
+    <PackageDescription>Localized, responsive OCR and document-parsing workbench with synchronized visual review.</PackageDescription>
+    <PackageTags>monica;monica-module;monica-ecosystem-v1;monica-ui;ai;ocr;document-parsing;blazor;mudblazor</PackageTags>
+    <GenerateStaticWebAssetsManifest>true</GenerateStaticWebAssetsManifest>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="../Tairitsua.Monica.AI.OCR/Tairitsua.Monica.AI.OCR.csproj" />
+    <PackageReference Include="Monica.Core" Version="[$(MonicaVersion)]" />
+    <PackageReference Include="Monica.UI" Version="[$(MonicaVersion)]" />
+    <PackageReference Include="Microsoft.SourceLink.GitHub" Version="10.0.102" PrivateAssets="All" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Content Remove="Localization/**/*.json" />
+    <EmbeddedResource Include="Localization/**/*.json" />
+    <None Include="../../README.md" Pack="true" PackagePath="/" />
+    <None Include="../../README.zh_CN.md" Pack="true" PackagePath="/" />
+    <None Include="../../LICENSE" Pack="true" PackagePath="/" />
+    <None Include="../../THIRD-PARTY-NOTICES.md" Pack="true" PackagePath="/" />
+    <None Include="../../monica-compatibility-mark.png" Pack="true" PackagePath="/" />
+  </ItemGroup>
+</Project>

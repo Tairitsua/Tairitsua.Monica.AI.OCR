@@ -1,0 +1,194 @@
+@inject IStringLocalizer<OcrUIResource> L
+
+@if (Element is { } element)
+{
+  <article class="@GetElementClass(element)"
+           data-ocr-element="@element.Id"
+           data-ocr-kind="@element.Kind.ToString().ToLowerInvariant()"
+           data-ocr-confidence="@(element.Confidence is null ? "unavailable" : "reported")"
+           role="button"
+           tabindex="0"
+           aria-pressed="@(State.Review.IsPinned(element.Id) ? "true" : "false")"
+           aria-label="@L["Results:ElementLabel", GetKindLabel(element.Kind), element.Sequence]"
+           @onclick="@(() => State.Review.TogglePin(element.Id))"
+           @onkeydown="@(args => HandleKeyDown(args, element.Id))"
+           @onmouseenter="@(() => State.Review.Hover(element.Id))"
+           @onmouseleave="@(() => State.Review.Hover(null))"
+           @onfocusin="@(() => State.Review.Hover(element.Id))"
+           @onfocusout="@(() => State.Review.Hover(null))">
+    <header class="ocr-element__heading">
+      <div class="ocr-element__identity">
+        <MudAvatar Color="@OcrUIFormatting.GetElementColor(element.Kind)"
+                   Variant="Variant.Outlined"
+                   Size="Size.Small">
+          <MudIcon Icon="@OcrUIFormatting.GetElementIcon(element.Kind)" Size="Size.Small" />
+        </MudAvatar>
+        <div>
+          <MudText Typo="Typo.subtitle2">@GetKindLabel(element.Kind)</MudText>
+          <MudText Typo="Typo.caption" Color="Color.Secondary">
+            @L["Results:Sequence", element.Sequence]
+          </MudText>
+        </div>
+      </div>
+      <div class="ocr-element__meta">
+        <MudChip T="string"
+                 Size="Size.Small"
+                 Variant="Variant.Outlined"
+                 Color="@GetConfidenceColor(element.Confidence)">
+          @(element.Confidence is null
+            ? L["Results:ConfidenceUnavailable"]
+            : OcrUIFormatting.FormatPercentage(element.Confidence))
+        </MudChip>
+        <MudTooltip Text="@GetPinLabel(element)">
+          <MudIcon Icon="@(State.Review.IsPinned(element.Id)
+                          ? Icons.Material.Filled.PushPin
+                          : Icons.Material.Outlined.PushPin)"
+                   Color="@(State.Review.IsPinned(element.Id) ? Color.Warning : Color.Default)"
+                   Size="Size.Small"
+                   aria-hidden="true" />
+        </MudTooltip>
+      </div>
+    </header>
+
+    <div class="ocr-element__content">
+      @switch (element.Kind)
+      {
+        case OcrReviewElementKind.Table:
+          @if (element.Table is { } table)
+          {
+            @RenderTable(table, element.Sequence)
+          }
+          else
+          {
+            <MudText Typo="Typo.body2">@GetFallbackText(element)</MudText>
+          }
+          break;
+
+        case OcrReviewElementKind.Formula:
+          <div class="ocr-element__formula" role="math">
+            <code>@GetFallbackText(element)</code>
+          </div>
+          break;
+
+        case OcrReviewElementKind.Chart:
+        case OcrReviewElementKind.Seal:
+        case OcrReviewElementKind.Image:
+          @if (element.Resource is { } resource)
+          {
+            <div class="ocr-element__image">
+              <img src="@resource.DataUrl"
+                   alt="@L["Results:ExtractedImageAlt", GetKindLabel(element.Kind), element.Sequence]" />
+            </div>
+          }
+          @if (!string.IsNullOrWhiteSpace(element.Text))
+          {
+            <MudText Typo="Typo.body2">@element.Text</MudText>
+          }
+          @if (element.Table is { } chartData)
+          {
+            @RenderTable(chartData, element.Sequence)
+          }
+          break;
+
+        case OcrReviewElementKind.KeyValue:
+          @if (element.KeyValues is { Count: > 0 } pairs)
+          {
+            <dl class="ocr-element__key-values">
+              @foreach (var pair in pairs)
+              {
+                <dt>@pair.Key</dt>
+                <dd>@pair.Value</dd>
+              }
+            </dl>
+          }
+          break;
+
+        default:
+          <MudText Typo="Typo.body2" Class="ocr-element__text">@GetFallbackText(element)</MudText>
+          break;
+      }
+    </div>
+
+    <footer class="ocr-element__geometry">
+      <MudIcon Icon="@Icons.Material.Filled.CropFree" Size="Size.Small" Color="Color.Secondary" />
+      <MudText Typo="Typo.caption" Color="Color.Secondary">
+        @L["Results:Vertices", element.Polygon.Points.Count]
+      </MudText>
+    </footer>
+  </article>
+}
+
+@code {
+  [Parameter, EditorRequired]
+  public OcrWorkbenchState State { get; set; } = null!;
+
+  [Parameter, EditorRequired]
+  public string ElementId { get; set; } = string.Empty;
+
+  private OcrReviewElement? Element => State.Review.CurrentPage?.Elements
+    .FirstOrDefault(element => element.Id == ElementId);
+
+  private string GetKindLabel(OcrReviewElementKind kind) =>
+    OcrUIFormatting.GetElementLabel(kind, L);
+
+  private string GetPinLabel(OcrReviewElement element) => L[
+    State.Review.IsPinned(element.Id) ? "Results:UnpinElement" : "Results:PinElement",
+    GetKindLabel(element.Kind),
+    element.Sequence];
+
+  private string GetFallbackText(OcrReviewElement element) =>
+    element.Text ?? element.Markdown ?? L["Results:NoPreview"];
+
+  private void HandleKeyDown(KeyboardEventArgs args, string elementId)
+  {
+    if (args.Key is "Enter" or " " or "Spacebar")
+    {
+      State.Review.TogglePin(elementId);
+    }
+  }
+
+  private RenderFragment RenderTable(OcrReviewTable table, int sequence) => @<div class="ocr-element__table-scroll">
+    <table aria-label="@L["Results:TablePreview", sequence]">
+      <colgroup>
+        @for (var column = 0; column < table.ColumnCount; column++)
+        {
+          <col />
+        }
+      </colgroup>
+      <tbody>
+        @foreach (var row in table.Rows)
+        {
+          <tr>
+            @foreach (var cell in row.Cells)
+            {
+              if (cell.IsPlaceholder)
+              {
+                <td aria-hidden="true"></td>
+              }
+              else
+              {
+                <td rowspan="@cell.RowSpan" colspan="@cell.ColumnSpan">@cell.Text</td>
+              }
+            }
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>;
+
+  private string GetElementClass(OcrReviewElement element)
+  {
+    var stateClass = State.Review.IsPinned(element.Id)
+      ? "is-pinned"
+      : State.Review.IsActive(element.Id) ? "is-active" : string.Empty;
+    return $"ocr-element ocr-element--{element.Kind.ToString().ToLowerInvariant()} {stateClass}";
+  }
+
+  private static Color GetConfidenceColor(double? confidence) => confidence switch
+  {
+    >= 0.85d => Color.Success,
+    >= 0.6d => Color.Warning,
+    not null => Color.Error,
+    _ => Color.Default
+  };
+}

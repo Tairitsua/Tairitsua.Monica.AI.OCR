@@ -1,0 +1,14 @@
+# Direct inputs for the PaddleOCR-VL-1.6 vLLM sidecar. This environment is
+# intentionally separate from the CUDA 12.6 Paddle pipeline. Regenerate the
+# lock for CPython 3.10 on Linux/amd64 only, using the command recorded in the
+# generated lock header.
+paddlex==3.7.0
+vllm==0.10.2
+torch==2.8.0
+torchaudio==2.8.0
+torchvision==0.23.0
+transformers==4.57.6
+xformers==0.0.32.post1
+einops==0.8.2
+uvloop==0.21.0
+flash-attn @ https://github.com/mjun0812/flash-attention-prebuild-wheels/releases/download/v0.3.14/flash_attn-2.8.2%2Bcu128torch2.8-cp310-cp310-linux_x86_64.whl

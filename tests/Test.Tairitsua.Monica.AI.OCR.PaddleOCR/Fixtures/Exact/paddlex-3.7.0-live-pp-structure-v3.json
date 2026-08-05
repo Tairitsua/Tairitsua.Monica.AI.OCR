@@ -1,0 +1,1704 @@
+{
+  "binaryPayloads": [
+    {
+      "decodedBytes": 126761,
+      "fileName": null,
+      "jsonPointer": "/pages/0/alignedPageImage/data",
+      "mediaType": "image/png",
+      "sha256": "9297bae4e9b05c4205909e0edb3f51ed0e6acfbabf63d725dcafd8e60088a27d"
+    },
+    {
+      "decodedBytes": 36734,
+      "fileName": "page-1.docx",
+      "jsonPointer": "/pages/0/docx/data",
+      "mediaType": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+      "sha256": "e6305105bf9704f9307e4d0235b7eba854e1d2462761d7cd3b6a1c39549b753a"
+    },
+    {
+      "decodedBytes": 126712,
+      "fileName": null,
+      "jsonPointer": "/pages/1/alignedPageImage/data",
+      "mediaType": "image/png",
+      "sha256": "b77374c635e7fe5b4759921c5142c496fc4588fefe59c4ad40abfcc5ca5c16f5"
+    },
+    {
+      "decodedBytes": 36734,
+      "fileName": "page-2.docx",
+      "jsonPointer": "/pages/1/docx/data",
+      "mediaType": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+      "sha256": "ac2d1b0533a15f744aee21e9d050b9f7368646d83a728bc8ea9577795bbf1907"
+    },
+    {
+      "decodedBytes": 127177,
+      "fileName": null,
+      "jsonPointer": "/pages/2/alignedPageImage/data",
+      "mediaType": "image/png",
+      "sha256": "e00e7ee00976c8aced31e767ea645a966bfd34c022bc26bf41ddf213643d9d75"
+    },
+    {
+      "decodedBytes": 36734,
+      "fileName": "page-3.docx",
+      "jsonPointer": "/pages/2/docx/data",
+      "mediaType": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+      "sha256": "84dd96824403298fbdc91088404fc1737ca9f90771f9218280d4c6d599e0f0df"
+    },
+    {
+      "decodedBytes": 125287,
+      "fileName": null,
+      "jsonPointer": "/pages/3/alignedPageImage/data",
+      "mediaType": "image/png",
+      "sha256": "260539dfe594afd4888f13ce5f85c714a66d87e5dddc6cec32bc0a373c457666"
+    },
+    {
+      "decodedBytes": 36734,
+      "fileName": "page-4.docx",
+      "jsonPointer": "/pages/3/docx/data",
+      "mediaType": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+      "sha256": "1e18cfed0b18b16099c34f0a8f693f3a323eb399f06f9dd7dac3401d8982f707"
+    }
+  ],
+  "fixtureKind": "paddlex-live-gateway-result",
+  "gatewayResult": {
+    "pages": [
+      {
+        "alignedPageImage": {
+          "data": "AA==",
+          "fileName": null,
+          "height": 1584,
+          "mediaType": "image/png",
+          "width": 1224
+        },
+        "coordinateHeight": 1584,
+        "coordinateWidth": 1224,
+        "docx": {
+          "data": "AA==",
+          "fileName": "page-1.docx",
+          "height": null,
+          "mediaType": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+          "width": null
+        },
+        "inputHeight": 1584,
+        "inputWidth": 1224,
+        "markdown": {
+          "text": "MONICA OCR PADDLE OCR PAGE 1CONFIDENCE 98"
+        },
+        "pageNumber": 1,
+        "providerResult": {
+          "doc_preprocessor_res": {
+            "angle": 0,
+            "input_path": null,
+            "model_settings": {
+              "use_doc_orientation_classify": true,
+              "use_doc_unwarping": true
+            },
+            "page_index": null
+          },
+          "height": 1584,
+          "input_path": "<redacted-input-path>",
+          "layout_det_res": {
+            "boxes": [
+              {
+                "cls_id": 2,
+                "coordinate": [
+                  87.44158935546875,
+                  145.06105041503906,
+                  956.4850463867188,
+                  516.6549072265625
+                ],
+                "label": "text",
+                "score": 0.5915247201919556
+              }
+            ],
+            "input_path": null,
+            "page_index": null
+          },
+          "model_settings": {
+            "format_block_content": true,
+            "markdown_ignore_labels": [
+              "number",
+              "footnote",
+              "header",
+              "header_image",
+              "footer",
+              "footer_image",
+              "aside_text"
+            ],
+            "use_chart_recognition": true,
+            "use_doc_preprocessor": true,
+            "use_formula_recognition": true,
+            "use_region_detection": true,
+            "use_seal_recognition": true,
+            "use_table_recognition": true
+          },
+          "overall_ocr_res": {
+            "dt_polys": [
+              [
+                [
+                  92,
+                  150
+                ],
+                [
+                  620,
+                  143
+                ],
+                [
+                  621,
+                  219
+                ],
+                [
+                  93,
+                  225
+                ]
+              ],
+              [
+                [
+                  89,
+                  289
+                ],
+                [
+                  911,
+                  292
+                ],
+                [
+                  911,
+                  373
+                ],
+                [
+                  88,
+                  370
+                ]
+              ],
+              [
+                [
+                  914,
+                  300
+                ],
+                [
+                  957,
+                  300
+                ],
+                [
+                  957,
+                  364
+                ],
+                [
+                  914,
+                  364
+                ]
+              ],
+              [
+                [
+                  86,
+                  439
+                ],
+                [
+                  629,
+                  449
+                ],
+                [
+                  627,
+                  523
+                ],
+                [
+                  84,
+                  513
+                ]
+              ],
+              [
+                [
+                  638,
+                  449
+                ],
+                [
+                  750,
+                  449
+                ],
+                [
+                  750,
+                  526
+                ],
+                [
+                  638,
+                  526
+                ]
+              ]
+            ],
+            "input_path": null,
+            "model_settings": {
+              "use_doc_preprocessor": false,
+              "use_textline_orientation": true
+            },
+            "page_index": null,
+            "rec_boxes": [
+              [
+                92,
+                143,
+                621,
+                225
+              ],
+              [
+                88,
+                289,
+                911,
+                373
+              ],
+              [
+                914,
+                300,
+                957,
+                364
+              ],
+              [
+                84,
+                439,
+                629,
+                523
+              ],
+              [
+                638,
+                449,
+                750,
+                526
+              ]
+            ],
+            "rec_polys": [
+              [
+                [
+                  92,
+                  150
+                ],
+                [
+                  620,
+                  143
+                ],
+                [
+                  621,
+                  219
+                ],
+                [
+                  93,
+                  225
+                ]
+              ],
+              [
+                [
+                  89,
+                  289
+                ],
+                [
+                  911,
+                  292
+                ],
+                [
+                  911,
+                  373
+                ],
+                [
+                  88,
+                  370
+                ]
+              ],
+              [
+                [
+                  914,
+                  300
+                ],
+                [
+                  957,
+                  300
+                ],
+                [
+                  957,
+                  364
+                ],
+                [
+                  914,
+                  364
+                ]
+              ],
+              [
+                [
+                  86,
+                  439
+                ],
+                [
+                  629,
+                  449
+                ],
+                [
+                  627,
+                  523
+                ],
+                [
+                  84,
+                  513
+                ]
+              ],
+              [
+                [
+                  638,
+                  449
+                ],
+                [
+                  750,
+                  449
+                ],
+                [
+                  750,
+                  526
+                ],
+                [
+                  638,
+                  526
+                ]
+              ]
+            ],
+            "rec_scores": [
+              0.9656938314437866,
+              0.9416410326957703,
+              0.9999774694442749,
+              0.9994425773620605,
+              0.9992165565490723
+            ],
+            "rec_texts": [
+              "MONICA OCR",
+              "PADDLE OCR PAGE",
+              "1",
+              "CONFIDENCE",
+              "98"
+            ],
+            "return_word_box": false,
+            "text_det_params": {
+              "box_thresh": 0.6,
+              "limit_side_len": 736,
+              "limit_type": "min",
+              "max_side_limit": 4000,
+              "thresh": 0.3,
+              "unclip_ratio": 1.5
+            },
+            "text_rec_score_thresh": 0.0,
+            "text_type": "general",
+            "textline_orientation_angles": [
+              0,
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          "page_count": 4,
+          "page_index": 0,
+          "parsing_res_list": [
+            {
+              "block_bbox": [
+                87,
+                145,
+                956,
+                516
+              ],
+              "block_content": "MONICA OCR PADDLE OCR PAGE 1CONFIDENCE 98",
+              "block_id": 0,
+              "block_label": "text",
+              "block_order": 1
+            }
+          ],
+          "width": 1224
+        },
+        "resources": {}
+      },
+      {
+        "alignedPageImage": {
+          "data": "AA==",
+          "fileName": null,
+          "height": 1584,
+          "mediaType": "image/png",
+          "width": 1224
+        },
+        "coordinateHeight": 1584,
+        "coordinateWidth": 1224,
+        "docx": {
+          "data": "AA==",
+          "fileName": "page-2.docx",
+          "height": null,
+          "mediaType": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+          "width": null
+        },
+        "inputHeight": 1584,
+        "inputWidth": 1224,
+        "markdown": {
+          "text": "MONICA OCR PADDLE OCR PAGE 2CONFIDENCE 98"
+        },
+        "pageNumber": 2,
+        "providerResult": {
+          "doc_preprocessor_res": {
+            "angle": 0,
+            "input_path": null,
+            "model_settings": {
+              "use_doc_orientation_classify": true,
+              "use_doc_unwarping": true
+            },
+            "page_index": null
+          },
+          "height": 1584,
+          "input_path": "<redacted-input-path>",
+          "layout_det_res": {
+            "boxes": [
+              {
+                "cls_id": 2,
+                "coordinate": [
+                  87.45123291015625,
+                  147.51507568359375,
+                  966.0624389648438,
+                  519.5156860351562
+                ],
+                "label": "text",
+                "score": 0.6023460030555725
+              }
+            ],
+            "input_path": null,
+            "page_index": null
+          },
+          "model_settings": {
+            "format_block_content": true,
+            "markdown_ignore_labels": [
+              "number",
+              "footnote",
+              "header",
+              "header_image",
+              "footer",
+              "footer_image",
+              "aside_text"
+            ],
+            "use_chart_recognition": true,
+            "use_doc_preprocessor": true,
+            "use_formula_recognition": true,
+            "use_region_detection": true,
+            "use_seal_recognition": true,
+            "use_table_recognition": true
+          },
+          "overall_ocr_res": {
+            "dt_polys": [
+              [
+                [
+                  93,
+                  153
+                ],
+                [
+                  622,
+                  145
+                ],
+                [
+                  623,
+                  220
+                ],
+                [
+                  94,
+                  228
+                ]
+              ],
+              [
+                [
+                  84,
+                  285
+                ],
+                [
+                  985,
+                  285
+                ],
+                [
+                  985,
+                  386
+                ],
+                [
+                  84,
+                  386
+                ]
+              ],
+              [
+                [
+                  87,
+                  443
+                ],
+                [
+                  630,
+                  452
+                ],
+                [
+                  629,
+                  523
+                ],
+                [
+                  86,
+                  514
+                ]
+              ],
+              [
+                [
+                  619,
+                  449
+                ],
+                [
+                  754,
+                  449
+                ],
+                [
+                  754,
+                  530
+                ],
+                [
+                  619,
+                  530
+                ]
+              ]
+            ],
+            "input_path": null,
+            "model_settings": {
+              "use_doc_preprocessor": false,
+              "use_textline_orientation": true
+            },
+            "page_index": null,
+            "rec_boxes": [
+              [
+                93,
+                145,
+                623,
+                228
+              ],
+              [
+                84,
+                285,
+                985,
+                386
+              ],
+              [
+                86,
+                443,
+                630,
+                523
+              ],
+              [
+                619,
+                449,
+                754,
+                530
+              ]
+            ],
+            "rec_polys": [
+              [
+                [
+                  93,
+                  153
+                ],
+                [
+                  622,
+                  145
+                ],
+                [
+                  623,
+                  220
+                ],
+                [
+                  94,
+                  228
+                ]
+              ],
+              [
+                [
+                  84,
+                  285
+                ],
+                [
+                  985,
+                  285
+                ],
+                [
+                  985,
+                  386
+                ],
+                [
+                  84,
+                  386
+                ]
+              ],
+              [
+                [
+                  87,
+                  443
+                ],
+                [
+                  630,
+                  452
+                ],
+                [
+                  629,
+                  523
+                ],
+                [
+                  86,
+                  514
+                ]
+              ],
+              [
+                [
+                  619,
+                  449
+                ],
+                [
+                  754,
+                  449
+                ],
+                [
+                  754,
+                  530
+                ],
+                [
+                  619,
+                  530
+                ]
+              ]
+            ],
+            "rec_scores": [
+              0.9338482022285461,
+              0.8153036832809448,
+              0.9986898303031921,
+              0.9936285018920898
+            ],
+            "rec_texts": [
+              "MONICA OCR",
+              "PADDLE OCR PAGE 2",
+              "CONFIDENCE",
+              "98"
+            ],
+            "return_word_box": false,
+            "text_det_params": {
+              "box_thresh": 0.6,
+              "limit_side_len": 736,
+              "limit_type": "min",
+              "max_side_limit": 4000,
+              "thresh": 0.3,
+              "unclip_ratio": 1.5
+            },
+            "text_rec_score_thresh": 0.0,
+            "text_type": "general",
+            "textline_orientation_angles": [
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          "page_count": 4,
+          "page_index": 1,
+          "parsing_res_list": [
+            {
+              "block_bbox": [
+                87,
+                147,
+                966,
+                519
+              ],
+              "block_content": "MONICA OCR PADDLE OCR PAGE 2CONFIDENCE 98",
+              "block_id": 0,
+              "block_label": "text",
+              "block_order": 1
+            }
+          ],
+          "width": 1224
+        },
+        "resources": {}
+      },
+      {
+        "alignedPageImage": {
+          "data": "AA==",
+          "fileName": null,
+          "height": 1584,
+          "mediaType": "image/png",
+          "width": 1224
+        },
+        "coordinateHeight": 1584,
+        "coordinateWidth": 1224,
+        "docx": {
+          "data": "AA==",
+          "fileName": "page-3.docx",
+          "height": null,
+          "mediaType": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+          "width": null
+        },
+        "inputHeight": 1584,
+        "inputWidth": 1224,
+        "markdown": {
+          "text": "MONICA OCR PADDLE OCR PAGE 3CONFIDENCE 98"
+        },
+        "pageNumber": 3,
+        "providerResult": {
+          "doc_preprocessor_res": {
+            "angle": 0,
+            "input_path": null,
+            "model_settings": {
+              "use_doc_orientation_classify": true,
+              "use_doc_unwarping": true
+            },
+            "page_index": null
+          },
+          "height": 1584,
+          "input_path": "<redacted-input-path>",
+          "layout_det_res": {
+            "boxes": [
+              {
+                "cls_id": 2,
+                "coordinate": [
+                  86.37826538085938,
+                  147.18978881835938,
+                  966.43896484375,
+                  519.995361328125
+                ],
+                "label": "text",
+                "score": 0.6236677765846252
+              }
+            ],
+            "input_path": null,
+            "page_index": null
+          },
+          "model_settings": {
+            "format_block_content": true,
+            "markdown_ignore_labels": [
+              "number",
+              "footnote",
+              "header",
+              "header_image",
+              "footer",
+              "footer_image",
+              "aside_text"
+            ],
+            "use_chart_recognition": true,
+            "use_doc_preprocessor": true,
+            "use_formula_recognition": true,
+            "use_region_detection": true,
+            "use_seal_recognition": true,
+            "use_table_recognition": true
+          },
+          "overall_ocr_res": {
+            "dt_polys": [
+              [
+                [
+                  91,
+                  151
+                ],
+                [
+                  622,
+                  144
+                ],
+                [
+                  623,
+                  221
+                ],
+                [
+                  92,
+                  228
+                ]
+              ],
+              [
+                [
+                  84,
+                  288
+                ],
+                [
+                  984,
+                  288
+                ],
+                [
+                  984,
+                  386
+                ],
+                [
+                  84,
+                  386
+                ]
+              ],
+              [
+                [
+                  86,
+                  443
+                ],
+                [
+                  630,
+                  453
+                ],
+                [
+                  628,
+                  524
+                ],
+                [
+                  85,
+                  514
+                ]
+              ],
+              [
+                [
+                  598,
+                  449
+                ],
+                [
+                  752,
+                  449
+                ],
+                [
+                  752,
+                  532
+                ],
+                [
+                  598,
+                  532
+                ]
+              ]
+            ],
+            "input_path": null,
+            "model_settings": {
+              "use_doc_preprocessor": false,
+              "use_textline_orientation": true
+            },
+            "page_index": null,
+            "rec_boxes": [
+              [
+                91,
+                144,
+                623,
+                228
+              ],
+              [
+                84,
+                288,
+                984,
+                386
+              ],
+              [
+                85,
+                443,
+                630,
+                524
+              ],
+              [
+                598,
+                449,
+                752,
+                532
+              ]
+            ],
+            "rec_polys": [
+              [
+                [
+                  91,
+                  151
+                ],
+                [
+                  622,
+                  144
+                ],
+                [
+                  623,
+                  221
+                ],
+                [
+                  92,
+                  228
+                ]
+              ],
+              [
+                [
+                  84,
+                  288
+                ],
+                [
+                  984,
+                  288
+                ],
+                [
+                  984,
+                  386
+                ],
+                [
+                  84,
+                  386
+                ]
+              ],
+              [
+                [
+                  86,
+                  443
+                ],
+                [
+                  630,
+                  453
+                ],
+                [
+                  628,
+                  524
+                ],
+                [
+                  85,
+                  514
+                ]
+              ],
+              [
+                [
+                  598,
+                  449
+                ],
+                [
+                  752,
+                  449
+                ],
+                [
+                  752,
+                  532
+                ],
+                [
+                  598,
+                  532
+                ]
+              ]
+            ],
+            "rec_scores": [
+              0.9648942947387695,
+              0.9024940133094788,
+              0.9989657402038574,
+              0.9951417446136475
+            ],
+            "rec_texts": [
+              "MONICA OCR",
+              "PADDLE OCR PAGE 3",
+              "CONFIDENCE",
+              "98"
+            ],
+            "return_word_box": false,
+            "text_det_params": {
+              "box_thresh": 0.6,
+              "limit_side_len": 736,
+              "limit_type": "min",
+              "max_side_limit": 4000,
+              "thresh": 0.3,
+              "unclip_ratio": 1.5
+            },
+            "text_rec_score_thresh": 0.0,
+            "text_type": "general",
+            "textline_orientation_angles": [
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          "page_count": 4,
+          "page_index": 2,
+          "parsing_res_list": [
+            {
+              "block_bbox": [
+                86,
+                147,
+                966,
+                519
+              ],
+              "block_content": "MONICA OCR PADDLE OCR PAGE 3CONFIDENCE 98",
+              "block_id": 0,
+              "block_label": "text",
+              "block_order": 1
+            }
+          ],
+          "width": 1224
+        },
+        "resources": {}
+      },
+      {
+        "alignedPageImage": {
+          "data": "AA==",
+          "fileName": null,
+          "height": 1584,
+          "mediaType": "image/png",
+          "width": 1224
+        },
+        "coordinateHeight": 1584,
+        "coordinateWidth": 1224,
+        "docx": {
+          "data": "AA==",
+          "fileName": "page-4.docx",
+          "height": null,
+          "mediaType": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+          "width": null
+        },
+        "inputHeight": 1584,
+        "inputWidth": 1224,
+        "markdown": {
+          "text": "MONICA OCR PADDLE OCR PAGE 4CONFIDENCE 98"
+        },
+        "pageNumber": 4,
+        "providerResult": {
+          "doc_preprocessor_res": {
+            "angle": 0,
+            "input_path": null,
+            "model_settings": {
+              "use_doc_orientation_classify": true,
+              "use_doc_unwarping": true
+            },
+            "page_index": null
+          },
+          "height": 1584,
+          "input_path": "<redacted-input-path>",
+          "layout_det_res": {
+            "boxes": [
+              {
+                "cls_id": 2,
+                "coordinate": [
+                  86.35809326171875,
+                  145.9727325439453,
+                  963.0846557617188,
+                  517.0741577148438
+                ],
+                "label": "text",
+                "score": 0.6242245435714722
+              }
+            ],
+            "input_path": null,
+            "page_index": null
+          },
+          "model_settings": {
+            "format_block_content": true,
+            "markdown_ignore_labels": [
+              "number",
+              "footnote",
+              "header",
+              "header_image",
+              "footer",
+              "footer_image",
+              "aside_text"
+            ],
+            "use_chart_recognition": true,
+            "use_doc_preprocessor": true,
+            "use_formula_recognition": true,
+            "use_region_detection": true,
+            "use_seal_recognition": true,
+            "use_table_recognition": true
+          },
+          "overall_ocr_res": {
+            "dt_polys": [
+              [
+                [
+                  91,
+                  151
+                ],
+                [
+                  616,
+                  144
+                ],
+                [
+                  617,
+                  219
+                ],
+                [
+                  92,
+                  225
+                ]
+              ],
+              [
+                [
+                  86,
+                  289
+                ],
+                [
+                  976,
+                  289
+                ],
+                [
+                  976,
+                  376
+                ],
+                [
+                  86,
+                  376
+                ]
+              ],
+              [
+                [
+                  85,
+                  440
+                ],
+                [
+                  623,
+                  450
+                ],
+                [
+                  622,
+                  521
+                ],
+                [
+                  84,
+                  511
+                ]
+              ],
+              [
+                [
+                  636,
+                  447
+                ],
+                [
+                  747,
+                  450
+                ],
+                [
+                  745,
+                  526
+                ],
+                [
+                  634,
+                  523
+                ]
+              ]
+            ],
+            "input_path": null,
+            "model_settings": {
+              "use_doc_preprocessor": false,
+              "use_textline_orientation": true
+            },
+            "page_index": null,
+            "rec_boxes": [
+              [
+                91,
+                144,
+                617,
+                225
+              ],
+              [
+                86,
+                289,
+                976,
+                376
+              ],
+              [
+                84,
+                440,
+                623,
+                521
+              ],
+              [
+                634,
+                447,
+                747,
+                526
+              ]
+            ],
+            "rec_polys": [
+              [
+                [
+                  91,
+                  151
+                ],
+                [
+                  616,
+                  144
+                ],
+                [
+                  617,
+                  219
+                ],
+                [
+                  92,
+                  225
+                ]
+              ],
+              [
+                [
+                  86,
+                  289
+                ],
+                [
+                  976,
+                  289
+                ],
+                [
+                  976,
+                  376
+                ],
+                [
+                  86,
+                  376
+                ]
+              ],
+              [
+                [
+                  85,
+                  440
+                ],
+                [
+                  623,
+                  450
+                ],
+                [
+                  622,
+                  521
+                ],
+                [
+                  84,
+                  511
+                ]
+              ],
+              [
+                [
+                  636,
+                  447
+                ],
+                [
+                  747,
+                  450
+                ],
+                [
+                  745,
+                  526
+                ],
+                [
+                  634,
+                  523
+                ]
+              ]
+            ],
+            "rec_scores": [
+              0.9508875012397766,
+              0.8879585266113281,
+              0.999159038066864,
+              0.99916672706604
+            ],
+            "rec_texts": [
+              "MONICA OCR",
+              "PADDLE OCR PAGE 4",
+              "CONFIDENCE",
+              "98"
+            ],
+            "return_word_box": false,
+            "text_det_params": {
+              "box_thresh": 0.6,
+              "limit_side_len": 736,
+              "limit_type": "min",
+              "max_side_limit": 4000,
+              "thresh": 0.3,
+              "unclip_ratio": 1.5
+            },
+            "text_rec_score_thresh": 0.0,
+            "text_type": "general",
+            "textline_orientation_angles": [
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          "page_count": 4,
+          "page_index": 3,
+          "parsing_res_list": [
+            {
+              "block_bbox": [
+                86,
+                145,
+                963,
+                517
+              ],
+              "block_content": "MONICA OCR PADDLE OCR PAGE 4CONFIDENCE 98",
+              "block_id": 0,
+              "block_label": "text",
+              "block_order": 1
+            }
+          ],
+          "width": 1224
+        },
+        "resources": {}
+      }
+    ],
+    "processorId": "paddle.pp-structure-v3",
+    "providerVersion": "3.7.0"
+  },
+  "mapperProof": {
+    "alignedPageCount": 4,
+    "blockKinds": {
+      "Text": 4
+    },
+    "canonicalJsonBytes": 10750,
+    "canonicalJsonSha256": "9d2ad8834126be9c0dd6de007adaad916d214901333b8ae2d43ee964b296da63",
+    "durationMilliseconds": 80917.9721,
+    "elementCount": 4,
+    "expectedPages": 4,
+    "markdownCharacters": 170,
+    "operation": "documentParsing",
+    "pageCount": 4,
+    "polygonVertexCount": 16,
+    "processorId": "paddle.pp-structure-v3",
+    "progress": [
+      {
+        "accuracy": "Measured",
+        "completedUnits": 0,
+        "elapsedMilliseconds": 0.638,
+        "estimatedRemainingMilliseconds": null,
+        "stage": "Uploading",
+        "totalUnits": 1639,
+        "unit": "Bytes"
+      },
+      {
+        "accuracy": "Measured",
+        "completedUnits": 1639,
+        "elapsedMilliseconds": 12.1484,
+        "estimatedRemainingMilliseconds": null,
+        "stage": "Uploading",
+        "totalUnits": 1639,
+        "unit": "Bytes"
+      },
+      {
+        "accuracy": "Indeterminate",
+        "completedUnits": null,
+        "elapsedMilliseconds": 55.3425,
+        "estimatedRemainingMilliseconds": null,
+        "stage": "Queued",
+        "totalUnits": null,
+        "unit": null
+      },
+      {
+        "accuracy": "Measured",
+        "completedUnits": 0,
+        "elapsedMilliseconds": 64.4704,
+        "estimatedRemainingMilliseconds": null,
+        "stage": "Analyzing",
+        "totalUnits": 4,
+        "unit": "Pages"
+      },
+      {
+        "accuracy": "Measured",
+        "completedUnits": 0,
+        "elapsedMilliseconds": 409.1987,
+        "estimatedRemainingMilliseconds": null,
+        "stage": "Analyzing",
+        "totalUnits": 4,
+        "unit": "Pages"
+      },
+      {
+        "accuracy": "Measured",
+        "completedUnits": 0,
+        "elapsedMilliseconds": 1053.5104,
+        "estimatedRemainingMilliseconds": null,
+        "stage": "Analyzing",
+        "totalUnits": 4,
+        "unit": "Pages"
+      },
+      {
+        "accuracy": "Measured",
+        "completedUnits": 0,
+        "elapsedMilliseconds": 1607.6982,
+        "estimatedRemainingMilliseconds": null,
+        "stage": "Analyzing",
+        "totalUnits": 4,
+        "unit": "Pages"
+      },
+      {
+        "accuracy": "Measured",
+        "completedUnits": 0,
+        "elapsedMilliseconds": 2161.4947,
+        "estimatedRemainingMilliseconds": null,
+        "stage": "Analyzing",
+        "totalUnits": 4,
+        "unit": "Pages"
+      },
+      {
+        "accuracy": "Measured",
+        "completedUnits": 0,
+        "elapsedMilliseconds": 2683.0553,
+        "estimatedRemainingMilliseconds": null,
+        "stage": "Analyzing",
+        "totalUnits": 4,
+        "unit": "Pages"
+      },
+      {
+        "accuracy": "Measured",
+        "completedUnits": 0,
+        "elapsedMilliseconds": 9249.5504,
+        "estimatedRemainingMilliseconds": null,
+        "stage": "Analyzing",
+        "totalUnits": 4,
+        "unit": "Pages"
+      },
+      {
+        "accuracy": "Measured",
+        "completedUnits": 0,
+        "elapsedMilliseconds": 10024.6503,
+        "estimatedRemainingMilliseconds": null,
+        "stage": "Analyzing",
+        "totalUnits": 4,
+        "unit": "Pages"
+      },
+      {
+        "accuracy": "Measured",
+        "completedUnits": 0,
+        "elapsedMilliseconds": 10801.4055,
+        "estimatedRemainingMilliseconds": null,
+        "stage": "Analyzing",
+        "totalUnits": 4,
+        "unit": "Pages"
+      },
+      {
+        "accuracy": "Measured",
+        "completedUnits": 0,
+        "elapsedMilliseconds": 11546.8622,
+        "estimatedRemainingMilliseconds": null,
+        "stage": "Analyzing",
+        "totalUnits": 4,
+        "unit": "Pages"
+      },
+      {
+        "accuracy": "Measured",
+        "completedUnits": 0,
+        "elapsedMilliseconds": 26096.4297,
+        "estimatedRemainingMilliseconds": null,
+        "stage": "Analyzing",
+        "totalUnits": 4,
+        "unit": "Pages"
+      },
+      {
+        "accuracy": "Measured",
+        "completedUnits": 0,
+        "elapsedMilliseconds": 26350.6274,
+        "estimatedRemainingMilliseconds": null,
+        "stage": "Analyzing",
+        "totalUnits": 4,
+        "unit": "Pages"
+      },
+      {
+        "accuracy": "Measured",
+        "completedUnits": 0,
+        "elapsedMilliseconds": 41931.9214,
+        "estimatedRemainingMilliseconds": null,
+        "stage": "Analyzing",
+        "totalUnits": 4,
+        "unit": "Pages"
+      },
+      {
+        "accuracy": "Measured",
+        "completedUnits": 0,
+        "elapsedMilliseconds": 58228.6133,
+        "estimatedRemainingMilliseconds": null,
+        "stage": "Analyzing",
+        "totalUnits": 4,
+        "unit": "Pages"
+      },
+      {
+        "accuracy": "Measured",
+        "completedUnits": 0,
+        "elapsedMilliseconds": 73965.5071,
+        "estimatedRemainingMilliseconds": null,
+        "stage": "Analyzing",
+        "totalUnits": 4,
+        "unit": "Pages"
+      },
+      {
+        "accuracy": "Measured",
+        "completedUnits": 0,
+        "elapsedMilliseconds": 74259.259,
+        "estimatedRemainingMilliseconds": null,
+        "stage": "Analyzing",
+        "totalUnits": 4,
+        "unit": "Pages"
+      },
+      {
+        "accuracy": "Measured",
+        "completedUnits": 0,
+        "elapsedMilliseconds": 75073.0803,
+        "estimatedRemainingMilliseconds": null,
+        "stage": "Analyzing",
+        "totalUnits": 4,
+        "unit": "Pages"
+      },
+      {
+        "accuracy": "Measured",
+        "completedUnits": 0,
+        "elapsedMilliseconds": 75478.016,
+        "estimatedRemainingMilliseconds": null,
+        "stage": "Analyzing",
+        "totalUnits": 4,
+        "unit": "Pages"
+      },
+      {
+        "accuracy": "Measured",
+        "completedUnits": 0,
+        "elapsedMilliseconds": 75890.086,
+        "estimatedRemainingMilliseconds": null,
+        "stage": "Analyzing",
+        "totalUnits": 4,
+        "unit": "Pages"
+      },
+      {
+        "accuracy": "Measured",
+        "completedUnits": 0,
+        "elapsedMilliseconds": 76286.2062,
+        "estimatedRemainingMilliseconds": null,
+        "stage": "Analyzing",
+        "totalUnits": 4,
+        "unit": "Pages"
+      },
+      {
+        "accuracy": "Measured",
+        "completedUnits": 0,
+        "elapsedMilliseconds": 76537.5418,
+        "estimatedRemainingMilliseconds": null,
+        "stage": "Analyzing",
+        "totalUnits": 4,
+        "unit": "Pages"
+      },
+      {
+        "accuracy": "Measured",
+        "completedUnits": 0,
+        "elapsedMilliseconds": 76802.1722,
+        "estimatedRemainingMilliseconds": null,
+        "stage": "Analyzing",
+        "totalUnits": 4,
+        "unit": "Pages"
+      },
+      {
+        "accuracy": "Measured",
+        "completedUnits": 0,
+        "elapsedMilliseconds": 77065.4374,
+        "estimatedRemainingMilliseconds": null,
+        "stage": "Analyzing",
+        "totalUnits": 4,
+        "unit": "Pages"
+      },
+      {
+        "accuracy": "Measured",
+        "completedUnits": 0,
+        "elapsedMilliseconds": 77362.3247,
+        "estimatedRemainingMilliseconds": null,
+        "stage": "Analyzing",
+        "totalUnits": 4,
+        "unit": "Pages"
+      },
+      {
+        "accuracy": "Measured",
+        "completedUnits": 0,
+        "elapsedMilliseconds": 77643.9781,
+        "estimatedRemainingMilliseconds": null,
+        "stage": "Analyzing",
+        "totalUnits": 4,
+        "unit": "Pages"
+      },
+      {
+        "accuracy": "Measured",
+        "completedUnits": 0,
+        "elapsedMilliseconds": 77905.7879,
+        "estimatedRemainingMilliseconds": null,
+        "stage": "Analyzing",
+        "totalUnits": 4,
+        "unit": "Pages"
+      },
+      {
+        "accuracy": "Measured",
+        "completedUnits": 0,
+        "elapsedMilliseconds": 78171.5349,
+        "estimatedRemainingMilliseconds": null,
+        "stage": "Analyzing",
+        "totalUnits": 4,
+        "unit": "Pages"
+      },
+      {
+        "accuracy": "Measured",
+        "completedUnits": 0,
+        "elapsedMilliseconds": 78740.5027,
+        "estimatedRemainingMilliseconds": null,
+        "stage": "Analyzing",
+        "totalUnits": 4,
+        "unit": "Pages"
+      },
+      {
+        "accuracy": "Measured",
+        "completedUnits": 0,
+        "elapsedMilliseconds": 78998.234,
+        "estimatedRemainingMilliseconds": null,
+        "stage": "Analyzing",
+        "totalUnits": 4,
+        "unit": "Pages"
+      },
+      {
+        "accuracy": "Measured",
+        "completedUnits": 0,
+        "elapsedMilliseconds": 80050.2024,
+        "estimatedRemainingMilliseconds": null,
+        "stage": "Analyzing",
+        "totalUnits": 4,
+        "unit": "Pages"
+      },
+      {
+        "accuracy": "Measured",
+        "completedUnits": 1,
+        "elapsedMilliseconds": 80303.2445,
+        "estimatedRemainingMilliseconds": 240752.6916,
+        "stage": "Analyzing",
+        "totalUnits": 4,
+        "unit": "Pages"
+      },
+      {
+        "accuracy": "Measured",
+        "completedUnits": 3,
+        "elapsedMilliseconds": 80558.3453,
+        "estimatedRemainingMilliseconds": 26835.3325,
+        "stage": "Analyzing",
+        "totalUnits": 4,
+        "unit": "Pages"
+      },
+      {
+        "accuracy": "Indeterminate",
+        "completedUnits": null,
+        "elapsedMilliseconds": 80820.782,
+        "estimatedRemainingMilliseconds": null,
+        "stage": "Finalizing",
+        "totalUnits": null,
+        "unit": null
+      }
+    ],
+    "providerVersion": "3.7.0",
+    "reportedConfidenceCount": 4,
+    "resourceBytes": 652873,
+    "resourceCount": 8,
+    "schemaVersion": 1
+  },
+  "processorId": "paddle.pp-structure-v3",
+  "provenance": {
+    "capturedAtUtc": "2026-08-04T19:21:11.955482+00:00",
+    "gatewayCapture": {
+      "placeholderBase64": "AA==",
+      "rawResultBytes": 880270,
+      "rawResultSha256": "a7425f4b5cb80c2e0c0115d9c7ae03d1f0d63a8b27511cefc97650cb6f3ca258",
+      "redactedInputPathCount": 4,
+      "sanitizedResultBytes": 27028,
+      "sanitizedResultSha256": "52f7f959aba3ce781ba5853b12a146046b6fa1b898ecef4176f58982199abc72",
+      "schemaVersion": 1
+    },
+    "input": {
+      "bytes": 1639,
+      "fileName": "ocr-smoke-4.pdf",
+      "sha256": "2f55289a94b96b60b8918e416969e866f05a89071c156162d903d210c99d30a2"
+    },
+    "mapperProofCanonicalSha256": "78a8ccc783592604674e102b25afd109375f9289319dfffcd7264f80a6f48944",
+    "mapperProofCaptureSha256": "78a8ccc783592604674e102b25afd109375f9289319dfffcd7264f80a6f48944",
+    "modelProvenanceLockSha256": "358f4e81456a5fd9407f809aecc9d430c0fc091979067c2aab53ae4293218c54",
+    "packageArtifacts": {
+      "Tairitsua.Monica.AI.OCR": {
+        "bytes": 104293,
+        "fileName": "Tairitsua.Monica.AI.OCR.0.1.0-alpha.1.nupkg",
+        "sha256": "39bcd8068773b085ef3f1af2ec90c889af4d20e6348a1ca27a5405f88aea2645"
+      },
+      "Tairitsua.Monica.AI.OCR.PaddleOCR": {
+        "bytes": 83337,
+        "fileName": "Tairitsua.Monica.AI.OCR.PaddleOCR.0.1.0-alpha.1.nupkg",
+        "sha256": "5825a34706899b441b2292b646ef246f8c36ea3f4b326aefe0488d20424d4ac9"
+      }
+    },
+    "packageVersion": "0.1.0-alpha.1"
+  },
+  "provider": {
+    "paddleOcrCommit": "b03f46425e8ff4442b268ce449e3eef758146cd4",
+    "paddleOcrVersion": "3.7.0",
+    "paddleXCommit": "e0068ce0bfe75b2992e5b38d06a0393c70f887f7",
+    "paddleXVersion": "3.7.0"
+  },
+  "schemaVersion": 1
+}

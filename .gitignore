@@ -1,0 +1,14 @@
+**/bin/
+**/obj/
+.idea/
+.vs/
+.vscode/
+.pending/
+.tmp/
+.playwright-cli/
+__pycache__/
+*.pyc
+artifacts/
+TestResults/
+*.user
+*.suo

@@ -1,0 +1,35 @@
+<Project>
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <AnalysisLevel>latest-recommended</AnalysisLevel>
+    <EnforceCodeStyleInBuild>true</EnforceCodeStyleInBuild>
+    <Deterministic>true</Deterministic>
+    <ContinuousIntegrationBuild Condition="'$(CI)' == 'true'">true</ContinuousIntegrationBuild>
+    <RestorePackagesWithLockFile>true</RestorePackagesWithLockFile>
+    <RestoreLockedMode Condition="'$(CI)' == 'true'">true</RestoreLockedMode>
+
+    <Version>0.1.0-alpha.1</Version>
+    <MonicaVersion>1.0.0-rc.6</MonicaVersion>
+    <Authors>Tairitsua</Authors>
+    <NuGetOwner>Tairitsua</NuGetOwner>
+    <Company>Tairitsua</Company>
+    <Copyright>Copyright © Tairitsua 2026</Copyright>
+    <PackageLicenseExpression>MIT</PackageLicenseExpression>
+    <RepositoryUrl>https://github.com/Tairitsua/Tairitsua.Monica.AI.OCR</RepositoryUrl>
+    <RepositoryType>git</RepositoryType>
+    <PackageProjectUrl>https://github.com/Tairitsua/Tairitsua.Monica.AI.OCR</PackageProjectUrl>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+    <PackageIcon>monica-compatibility-mark.png</PackageIcon>
+    <PackageReleaseNotes>Initial provider-neutral OCR and document-parsing abstractions, three PaddleOCR processors, progress-aware companion services, and synchronized localized review workbench for Monica.</PackageReleaseNotes>
+    <IncludeSymbols>true</IncludeSymbols>
+    <SymbolPackageFormat>snupkg</SymbolPackageFormat>
+    <PublishRepositoryUrl>true</PublishRepositoryUrl>
+    <EmbedUntrackedSources>true</EmbedUntrackedSources>
+    <EnableSourceControlManagerQueries Condition="'$(CI)' != 'true'">false</EnableSourceControlManagerQueries>
+    <EnableSourceLink Condition="'$(CI)' != 'true'">false</EnableSourceLink>
+  </PropertyGroup>
+</Project>

@@ -1,0 +1,53 @@
+{
+  "processorId": "paddle.pp-structure-v3",
+  "providerVersion": "3.7.0",
+  "pages": [
+    {
+      "pageNumber": 1,
+      "inputWidth": 100,
+      "inputHeight": 140,
+      "coordinateWidth": 100,
+      "coordinateHeight": 140,
+      "providerResult": {
+        "model_settings": {
+          "use_doc_preprocessor": true,
+          "use_layout_detection": true,
+          "use_table_recognition": true,
+          "use_formula_recognition": true,
+          "use_chart_recognition": true,
+          "use_seal_recognition": true
+        },
+        "layout_det_res": {
+          "boxes": [
+            {"label": "table", "score": 0.88, "coordinate": [4, 18, 96, 48]}
+          ]
+        },
+        "parsing_res_list": [
+          {"block_id": 1, "block_label": "doc_title", "block_content": "Quarterly report", "block_bbox": [4, 3, 96, 12], "score": 0.96},
+          {"block_id": 2, "block_label": "table", "block_content": "<table><tr><th>A</th><th>B</th></tr><tr><td>1</td><td>2</td></tr></table>", "block_bbox": [4, 18, 96, 48]},
+          {"block_id": 3, "block_label": "formula", "block_content": "x^2+y^2", "block_bbox": [4, 52, 42, 60]},
+          {"block_id": 4, "block_label": "chart", "block_content": "imgs/img_in_chart_box_4_64_48_98.jpg", "block_bbox": [4, 64, 48, 98]},
+          {"block_id": 5, "block_label": "seal", "block_content": "Approved", "block_bbox": [52, 64, 72, 84]},
+          {"block_id": 6, "block_label": "image", "block_content": "", "block_bbox": [52, 88, 96, 126]}
+        ]
+      },
+      "alignedPageImage": {
+        "mediaType": "image/png",
+        "data": "iVBORw0KGgoAAAANSUhEUgAAAGQAAACMCAYAAACK9Qy7AAAA1klEQVR42u3RMQEAAAzCMPybhnMWdqQSmlSvigVABASIgAARECACAkRABASIgAARECACAkRABASIgAARECACAkRABASIgAARECACAkRABASIgAARECACAkRABASIgAARECACAkRABASIgAARECACAkRABASIgAARECACAkRABASIgAARECACAkRABASIgAARECACAkRAgAiIgAARECACAkRAgAiIgAARECACAkRAgAiIgAARECACAkRAgAiIgAARECACAkRAgAiIgAARECACAkRAgAiIrgH/XfH4/fntGgAAAABJRU5ErkJggg==",
+        "width": 100,
+        "height": 140
+      },
+      "resources": {
+        "imgs/img_in_chart_box_4_64_48_98.jpg": {"mediaType": "image/jpeg", "data": "Ag==", "fileName": "imgs/img_in_chart_box_4_64_48_98.jpg"},
+        "imgs/img_in_seal_box_52_64_72_84.jpg": {"mediaType": "image/jpeg", "data": "Aw==", "fileName": "imgs/img_in_seal_box_52_64_72_84.jpg"},
+        "imgs/img_in_image_box_52_88_96_126.jpg": {"mediaType": "image/jpeg", "data": "BA==", "fileName": "imgs/img_in_image_box_52_88_96_126.jpg"}
+      },
+      "markdown": {"text": "# Quarterly report\n\n| A | B |\n|---|---|\n| 1 | 2 |\n\n![Chart](imgs/img_in_chart_box_4_64_48_98.jpg)"},
+      "docx": {
+        "mediaType": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+        "data": "BQ==",
+        "fileName": "page-1.docx"
+      }
+    }
+  ]
+}

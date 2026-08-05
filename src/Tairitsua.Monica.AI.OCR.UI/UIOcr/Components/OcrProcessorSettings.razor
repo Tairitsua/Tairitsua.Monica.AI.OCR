@@ -1,0 +1,338 @@
+@inject IStringLocalizer<OcrUIResource> L
+
+<section class="ocr-settings"
+         aria-labelledby="ocr-settings-heading"
+         data-testid="ocr-processor-settings"
+         data-processor-id="@State.SelectedProcessorId"
+         data-operation="@State.Mode.ToString()">
+  <MudPaper Class="ocr-settings__surface" Elevation="1">
+    <header class="ocr-settings__heading">
+      <MudText Typo="Typo.h6" id="ocr-settings-heading">@L["Settings:Title"]</MudText>
+      <MudText Typo="Typo.body2" Color="Color.Secondary">@L["Settings:Subtitle"]</MudText>
+    </header>
+
+    @if (State.Processors.Count == 0)
+    {
+      <MudAlert Severity="Severity.Warning" Variant="Variant.Outlined">
+        @L["Settings:NoProcessors"]
+      </MudAlert>
+    }
+    else
+    {
+      <div class="ocr-settings__selectors">
+        <div data-testid="ocr-processor-select">
+          <MudSelect T="string"
+                     Value="@State.SelectedProcessorId"
+                     ValueChanged="@State.SelectProcessor"
+                     Label="@L["Settings:Processor"]"
+                     Variant="Variant.Outlined"
+                     Margin="Margin.Dense"
+                     Disabled="@State.IsBusy"
+                     Adornment="Adornment.Start"
+                     AdornmentIcon="@Icons.Material.Filled.Memory">
+            @foreach (var processor in State.Processors)
+            {
+              <MudSelectItem T="string" Value="@processor.Id">
+                @processor.DisplayName
+              </MudSelectItem>
+            }
+          </MudSelect>
+        </div>
+
+        <div data-testid="ocr-operation-select">
+          <MudSelect T="OcrWorkbenchMode"
+                     Value="@State.Mode"
+                     ValueChanged="@State.SetMode"
+                     Label="@L["Settings:Operation"]"
+                     Variant="Variant.Outlined"
+                     Margin="Margin.Dense"
+                     Disabled="@State.IsBusy"
+                     Adornment="Adornment.Start"
+                     AdornmentIcon="@Icons.Material.Filled.AutoAwesome">
+            @if (State.SelectedProcessor?.SupportsRecognition is true)
+            {
+              <MudSelectItem T="OcrWorkbenchMode" Value="@OcrWorkbenchMode.Recognition">
+                @L["Settings:Recognition"]
+              </MudSelectItem>
+            }
+            @if (State.SelectedProcessor?.SupportsDocumentParsing is true)
+            {
+              <MudSelectItem T="OcrWorkbenchMode" Value="@OcrWorkbenchMode.DocumentParsing">
+                @L["Settings:DocumentParsing"]
+              </MudSelectItem>
+            }
+          </MudSelect>
+        </div>
+      </div>
+
+      @if (State.SelectedProcessor is { } processor && State.SelectedOperation is { } operation)
+      {
+        <div class="ocr-settings__identity">
+          <div>
+            <MudText Typo="Typo.subtitle2"><strong>@processor.DisplayName</strong></MudText>
+            <MudText Typo="Typo.caption" Color="Color.Secondary">@processor.Id</MudText>
+          </div>
+          @if (processor.Version is { Length: > 0 } version)
+          {
+            <MudChip T="string" Size="Size.Small" Variant="Variant.Outlined" Color="Color.Primary">
+              @L["Settings:Version", version]
+            </MudChip>
+          }
+        </div>
+
+        <div class="ocr-settings__capabilities" aria-label="@L["Settings:Capabilities"]">
+          @if (processor.SupportsRecognition)
+          {
+            <MudChip T="string" Size="Size.Small" Color="Color.Primary" Variant="Variant.Outlined"
+                     Icon="@Icons.Material.Filled.TextSnippet">
+              @L["Settings:Recognition"]
+            </MudChip>
+          }
+          @if (processor.SupportsDocumentParsing)
+          {
+            <MudChip T="string" Size="Size.Small" Color="Color.Info" Variant="Variant.Outlined"
+                     Icon="@Icons.Material.Filled.AccountTree">
+              @L["Settings:DocumentParsing"]
+            </MudChip>
+          }
+          <MudChip T="string" Size="Size.Small" Color="@GetProgressColor(processor.AnalysisProgressAccuracy)"
+                   Variant="Variant.Outlined" Icon="@Icons.Material.Filled.Timeline">
+            @GetProgressLabel(processor.AnalysisProgressAccuracy)
+          </MudChip>
+          <MudChip T="string" Size="Size.Small" Color="Color.Secondary" Variant="Variant.Outlined"
+                   Icon="@Icons.Material.Filled.Translate">
+            @(operation.SupportedOutputLanguages.Count > 0
+              ? L["Settings:LanguageCoverageCount", operation.SupportedOutputLanguages.Count]
+              : L["Settings:LanguageCoverageUnspecified"])
+          </MudChip>
+        </div>
+
+        <MudDivider />
+
+        @if (operation.SupportsLanguageSelection)
+        {
+          <div class="ocr-settings__field" data-testid="ocr-language-select">
+            <MudSelect T="string"
+                       Value="@State.Language"
+                       ValueChanged="@State.SetLanguage"
+                       ToStringFunc="@FormatLanguage"
+                       Label="@L["Settings:Language"]"
+                       Variant="Variant.Outlined"
+                       Margin="Margin.Dense"
+                       Disabled="@(!State.CanConfigureLanguage)"
+                       Adornment="Adornment.Start"
+                       AdornmentIcon="@Icons.Material.Filled.Translate">
+              @if (operation.SupportsAutomaticLanguageDetection)
+              {
+                <MudSelectItem T="string" Value="@(null)">@L["Settings:LanguageAutomatic"]</MudSelectItem>
+              }
+              @foreach (var language in operation.SupportedLanguages)
+              {
+                <MudSelectItem T="string" Value="@language">@OcrUIFormatting.FormatLanguage(language)</MudSelectItem>
+              }
+            </MudSelect>
+            <MudText Typo="Typo.caption" Color="Color.Secondary">
+              @L["Settings:LanguageHintHelp"]
+            </MudText>
+          </div>
+        }
+        else
+        {
+          <div class="ocr-settings__field" data-testid="ocr-language-coverage">
+            <MudText Typo="Typo.body2" Color="Color.Secondary">
+              @(operation.SupportsAutomaticLanguageDetection
+                ? L["Settings:LanguageAutomaticHelp"]
+                : L["Settings:LanguageFixedHelp"])
+            </MudText>
+          </div>
+        }
+
+        <div class="ocr-settings__field" data-testid="ocr-request-confidence">
+          <div class="ocr-settings__field-heading">
+            <MudText Typo="Typo.subtitle2">@L["Settings:MinimumConfidence"]</MudText>
+            <MudChip T="string" Size="Size.Small" Color="Color.Primary" Variant="Variant.Outlined">
+              @OcrUIFormatting.FormatWholePercentage(State.MinimumConfidenceRatio)
+            </MudChip>
+          </div>
+          <MudSlider T="double"
+                     Min="0"
+                     Max="1"
+                     Step="0.05"
+                     Immediate="true"
+                     Value="@State.MinimumConfidenceRatio"
+                     ValueChanged="@State.SetMinimumConfidence"
+                     Disabled="@(State.IsBusy || !operation.SupportsMinimumConfidenceFilter)"
+                     Color="Color.Primary"
+                     aria-label="@L["Settings:MinimumConfidence"]" />
+          <MudText Typo="Typo.caption" Color="Color.Secondary">
+            @(operation.SupportsMinimumConfidenceFilter
+              ? L["Settings:MinimumConfidenceHelp", OcrUIFormatting.FormatWholePercentage(State.MinimumConfidenceRatio)]
+              : operation.ReturnsConfidence
+                ? L["Settings:ConfidenceReportedWithoutFilter"]
+              : L["Settings:ConfidenceUnavailable"])
+          </MudText>
+        </div>
+
+        <div class="ocr-settings__switch-grid">
+          <OcrSettingSwitch Label="@L["Settings:DocumentOrientation"]"
+                            Help="@L["Settings:DocumentOrientationHelp"]"
+                            Value="@State.UseDocumentOrientation"
+                            ValueChanged="@State.SetDocumentOrientation"
+                            Disabled="@(State.IsBusy || !operation.SupportsDocumentOrientation)" />
+          <OcrSettingSwitch Label="@L["Settings:DocumentUnwarping"]"
+                            Help="@L["Settings:DocumentUnwarpingHelp"]"
+                            Value="@State.UseDocumentUnwarping"
+                            ValueChanged="@State.SetDocumentUnwarping"
+                            Disabled="@(State.IsBusy || !operation.SupportsDocumentUnwarping)" />
+          <OcrSettingSwitch Label="@L["Settings:TextLineOrientation"]"
+                            Help="@L["Settings:TextLineOrientationHelp"]"
+                            Value="@State.UseTextLineOrientation"
+                            ValueChanged="@State.SetTextLineOrientation"
+                            Disabled="@(State.IsBusy || !operation.SupportsTextLineOrientation)" />
+        </div>
+
+        @if (State.Mode is OcrWorkbenchMode.DocumentParsing &&
+             operation.SupportedFeatures is not DocumentParsingFeatures.None)
+        {
+          <MudDivider />
+          <section class="ocr-settings__subsection" aria-labelledby="ocr-parsing-features-heading">
+            <div>
+              <MudText Typo="Typo.subtitle2" id="ocr-parsing-features-heading">
+                @L["Settings:ParsingFeatures"]
+              </MudText>
+              <MudText Typo="Typo.caption" Color="Color.Secondary">
+                @L["Settings:ParsingFeaturesHelp"]
+              </MudText>
+            </div>
+            <div class="ocr-settings__switch-grid">
+              @foreach (var feature in ParsingFeatureChoices)
+              {
+                if (!operation.SupportedFeatures.HasFlag(feature))
+                {
+                  continue;
+                }
+
+                var selected = State.SelectedParsingFeatures.HasFlag(feature);
+                <OcrSettingSwitch Label="@GetParsingFeatureLabel(feature)"
+                                  Help="@GetParsingFeatureHelp(feature)"
+                                  Value="@selected"
+                                  ValueChanged="@(enabled => State.SetParsingFeature(feature, enabled))"
+                                  Disabled="@(State.IsBusy || selected &&
+                                    (State.SelectedParsingFeatures & ~feature) == DocumentParsingFeatures.None)" />
+              }
+            </div>
+          </section>
+        }
+
+        @if (State.Mode is OcrWorkbenchMode.DocumentParsing &&
+             operation.SupportedExports is not DocumentExportFormats.None)
+        {
+          <MudDivider />
+          <section class="ocr-settings__subsection" aria-labelledby="ocr-parsing-exports-heading">
+            <div>
+              <MudText Typo="Typo.subtitle2" id="ocr-parsing-exports-heading">
+                @L["Settings:ParsingExports"]
+              </MudText>
+              <MudText Typo="Typo.caption" Color="Color.Secondary">
+                @L["Settings:ParsingExportsHelp"]
+              </MudText>
+            </div>
+            <div class="ocr-settings__switch-grid">
+              @foreach (var export in ParsingExportChoices)
+              {
+                if (!operation.SupportedExports.HasFlag(export))
+                {
+                  continue;
+                }
+
+                <OcrSettingSwitch Label="@GetParsingExportLabel(export)"
+                                  Help="@GetParsingExportHelp(export)"
+                                  Value="@State.SelectedParsingExports.HasFlag(export)"
+                                  ValueChanged="@(enabled => State.SetParsingExport(export, enabled))"
+                                  Disabled="@State.IsBusy" />
+              }
+            </div>
+          </section>
+        }
+      }
+    }
+  </MudPaper>
+</section>
+
+@code {
+  [Parameter, EditorRequired]
+  public OcrWorkbenchState State { get; set; } = null!;
+
+  private static readonly DocumentParsingFeatures[] ParsingFeatureChoices =
+  [
+    DocumentParsingFeatures.Text,
+    DocumentParsingFeatures.Tables,
+    DocumentParsingFeatures.Formulas,
+    DocumentParsingFeatures.Charts,
+    DocumentParsingFeatures.Seals,
+    DocumentParsingFeatures.Images,
+    DocumentParsingFeatures.KeyValuePairs
+  ];
+
+  private static readonly DocumentExportFormats[] ParsingExportChoices =
+  [
+    DocumentExportFormats.Markdown,
+    DocumentExportFormats.Docx
+  ];
+
+  private string FormatLanguage(string? language) => string.IsNullOrWhiteSpace(language)
+    ? L["Settings:LanguageAutomatic"]
+    : OcrUIFormatting.FormatLanguage(language);
+
+  private string GetProgressLabel(OcrWorkbenchProgressAccuracy accuracy) => accuracy switch
+  {
+    OcrWorkbenchProgressAccuracy.Measured => L["Settings:MeasuredProgress"],
+    OcrWorkbenchProgressAccuracy.Estimated => L["Settings:EstimatedProgress"],
+    _ => L["Settings:IndeterminateProgress"]
+  };
+
+  private static Color GetProgressColor(OcrWorkbenchProgressAccuracy accuracy) => accuracy switch
+  {
+    OcrWorkbenchProgressAccuracy.Measured => Color.Success,
+    OcrWorkbenchProgressAccuracy.Estimated => Color.Warning,
+    _ => Color.Default
+  };
+
+  private string GetParsingFeatureLabel(DocumentParsingFeatures feature) => feature switch
+  {
+    DocumentParsingFeatures.Text => L["Settings:FeatureText"],
+    DocumentParsingFeatures.Tables => L["Settings:FeatureTables"],
+    DocumentParsingFeatures.Formulas => L["Settings:FeatureFormulas"],
+    DocumentParsingFeatures.Charts => L["Settings:FeatureCharts"],
+    DocumentParsingFeatures.Seals => L["Settings:FeatureSeals"],
+    DocumentParsingFeatures.Images => L["Settings:FeatureImages"],
+    DocumentParsingFeatures.KeyValuePairs => L["Settings:FeatureKeyValues"],
+    _ => L["Elements:Unknown"]
+  };
+
+  private string GetParsingFeatureHelp(DocumentParsingFeatures feature) => feature switch
+  {
+    DocumentParsingFeatures.Text => L["Settings:FeatureTextHelp"],
+    DocumentParsingFeatures.Tables => L["Settings:FeatureTablesHelp"],
+    DocumentParsingFeatures.Formulas => L["Settings:FeatureFormulasHelp"],
+    DocumentParsingFeatures.Charts => L["Settings:FeatureChartsHelp"],
+    DocumentParsingFeatures.Seals => L["Settings:FeatureSealsHelp"],
+    DocumentParsingFeatures.Images => L["Settings:FeatureImagesHelp"],
+    DocumentParsingFeatures.KeyValuePairs => L["Settings:FeatureKeyValuesHelp"],
+    _ => L["Settings:ParsingFeaturesHelp"]
+  };
+
+  private string GetParsingExportLabel(DocumentExportFormats export) => export switch
+  {
+    DocumentExportFormats.Markdown => L["Settings:ExportMarkdown"],
+    DocumentExportFormats.Docx => L["Settings:ExportDocx"],
+    _ => L["Settings:ParsingExports"]
+  };
+
+  private string GetParsingExportHelp(DocumentExportFormats export) => export switch
+  {
+    DocumentExportFormats.Markdown => L["Settings:ExportMarkdownHelp"],
+    DocumentExportFormats.Docx => L["Settings:ExportDocxHelp"],
+    _ => L["Settings:ParsingExportsHelp"]
+  };
+}

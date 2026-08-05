@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+  <PropertyGroup>
+    <AssemblyName>Tairitsua.Monica.AI.OCR.Bridge</AssemblyName>
+    <RootNamespace>Tairitsua.Monica.AI.OCR.Bridge</RootNamespace>
+    <IsPackable>false</IsPackable>
+    <WarnOnPackingNonPackableProject>false</WarnOnPackingNonPackableProject>
+    <GenerateDocumentationFile>false</GenerateDocumentationFile>
+    <RequiresAspNetWebAssets>true</RequiresAspNetWebAssets>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="../../src/Tairitsua.Monica.AI.OCR.PaddleOCR/Tairitsua.Monica.AI.OCR.PaddleOCR.csproj" />
+    <ProjectReference Include="../../src/Tairitsua.Monica.AI.OCR.UI/Tairitsua.Monica.AI.OCR.UI.csproj" />
+  </ItemGroup>
+</Project>

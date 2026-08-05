@@ -1,0 +1,928 @@
+{
+  "binaryPayloads": [
+    {
+      "decodedBytes": 49714,
+      "fileName": null,
+      "jsonPointer": "/pages/0/alignedPageImage/data",
+      "mediaType": "image/png",
+      "sha256": "5225804c43afecc2b2868b3bf028dcd7823b992f30467140bae65d9513c3225c"
+    },
+    {
+      "decodedBytes": 48091,
+      "fileName": null,
+      "jsonPointer": "/pages/1/alignedPageImage/data",
+      "mediaType": "image/png",
+      "sha256": "0bde1b97591b82869644acd992fc3d1301dcb09dd05dc07cf55fc89180824b21"
+    }
+  ],
+  "fixtureKind": "paddlex-live-gateway-result",
+  "gatewayResult": {
+    "pages": [
+      {
+        "alignedPageImage": {
+          "data": "AA==",
+          "fileName": null,
+          "height": 360,
+          "mediaType": "image/png",
+          "width": 1200
+        },
+        "coordinateHeight": 360,
+        "coordinateWidth": 1200,
+        "docx": null,
+        "inputHeight": 360,
+        "inputWidth": 1200,
+        "markdown": null,
+        "pageNumber": 1,
+        "providerResult": {
+          "doc_preprocessor_res": {
+            "angle": 0,
+            "input_path": null,
+            "model_settings": {
+              "use_doc_orientation_classify": true,
+              "use_doc_unwarping": true
+            },
+            "page_index": null
+          },
+          "dt_polys": [
+            [
+              [
+                242,
+                0
+              ],
+              [
+                1103,
+                0
+              ],
+              [
+                1103,
+                102
+              ],
+              [
+                242,
+                99
+              ]
+            ],
+            [
+              [
+                109,
+                111
+              ],
+              [
+                1200,
+                114
+              ],
+              [
+                1200,
+                232
+              ],
+              [
+                108,
+                230
+              ]
+            ],
+            [
+              [
+                111,
+                231
+              ],
+              [
+                1200,
+                241
+              ],
+              [
+                1200,
+                360
+              ],
+              [
+                110,
+                356
+              ]
+            ]
+          ],
+          "input_path": "<redacted-input-path>",
+          "model_settings": {
+            "use_doc_preprocessor": true,
+            "use_textline_orientation": true
+          },
+          "page_index": 0,
+          "rec_boxes": [
+            [
+              242,
+              0,
+              1103,
+              102
+            ],
+            [
+              108,
+              111,
+              1200,
+              232
+            ],
+            [
+              110,
+              231,
+              1200,
+              360
+            ]
+          ],
+          "rec_polys": [
+            [
+              [
+                242,
+                0
+              ],
+              [
+                1103,
+                0
+              ],
+              [
+                1103,
+                102
+              ],
+              [
+                242,
+                99
+              ]
+            ],
+            [
+              [
+                109,
+                111
+              ],
+              [
+                1200,
+                114
+              ],
+              [
+                1200,
+                232
+              ],
+              [
+                108,
+                230
+              ]
+            ],
+            [
+              [
+                111,
+                231
+              ],
+              [
+                1200,
+                241
+              ],
+              [
+                1200,
+                360
+              ],
+              [
+                110,
+                356
+              ]
+            ]
+          ],
+          "rec_scores": [
+            0.9862622022628784,
+            0.9475059509277344,
+            0.9952247142791748
+          ],
+          "rec_texts": [
+            "MONICA OCR",
+            "PADDLE PAGE ",
+            "CONFIDENCE 98"
+          ],
+          "return_word_box": false,
+          "text_det_params": {
+            "box_thresh": 0.6,
+            "limit_side_len": 64,
+            "limit_type": "min",
+            "max_side_limit": 4000,
+            "thresh": 0.3,
+            "unclip_ratio": 1.5
+          },
+          "text_rec_score_thresh": 0.0,
+          "text_type": "general",
+          "textline_orientation_angles": [
+            0,
+            0,
+            0
+          ]
+        },
+        "resources": {}
+      },
+      {
+        "alignedPageImage": {
+          "data": "AA==",
+          "fileName": null,
+          "height": 360,
+          "mediaType": "image/png",
+          "width": 1200
+        },
+        "coordinateHeight": 360,
+        "coordinateWidth": 1200,
+        "docx": null,
+        "inputHeight": 360,
+        "inputWidth": 1200,
+        "markdown": null,
+        "pageNumber": 2,
+        "providerResult": {
+          "doc_preprocessor_res": {
+            "angle": 0,
+            "input_path": null,
+            "model_settings": {
+              "use_doc_orientation_classify": true,
+              "use_doc_unwarping": true
+            },
+            "page_index": null
+          },
+          "dt_polys": [
+            [
+              [
+                227,
+                0
+              ],
+              [
+                1054,
+                0
+              ],
+              [
+                1054,
+                103
+              ],
+              [
+                227,
+                101
+              ]
+            ],
+            [
+              [
+                105,
+                111
+              ],
+              [
+                1184,
+                114
+              ],
+              [
+                1184,
+                231
+              ],
+              [
+                105,
+                229
+              ]
+            ],
+            [
+              [
+                112,
+                234
+              ],
+              [
+                1189,
+                242
+              ],
+              [
+                1189,
+                360
+              ],
+              [
+                111,
+                356
+              ]
+            ]
+          ],
+          "input_path": "<redacted-input-path>",
+          "model_settings": {
+            "use_doc_preprocessor": true,
+            "use_textline_orientation": true
+          },
+          "page_index": 1,
+          "rec_boxes": [
+            [
+              227,
+              0,
+              1054,
+              103
+            ],
+            [
+              105,
+              111,
+              1184,
+              231
+            ],
+            [
+              111,
+              234,
+              1189,
+              360
+            ]
+          ],
+          "rec_polys": [
+            [
+              [
+                227,
+                0
+              ],
+              [
+                1054,
+                0
+              ],
+              [
+                1054,
+                103
+              ],
+              [
+                227,
+                101
+              ]
+            ],
+            [
+              [
+                105,
+                111
+              ],
+              [
+                1184,
+                114
+              ],
+              [
+                1184,
+                231
+              ],
+              [
+                105,
+                229
+              ]
+            ],
+            [
+              [
+                112,
+                234
+              ],
+              [
+                1189,
+                242
+              ],
+              [
+                1189,
+                360
+              ],
+              [
+                111,
+                356
+              ]
+            ]
+          ],
+          "rec_scores": [
+            0.9936853647232056,
+            0.9983962178230286,
+            0.9988288879394531
+          ],
+          "rec_texts": [
+            "MONICA OCR",
+            "PADDLE PAGE 2",
+            "CONFIDENCE 98"
+          ],
+          "return_word_box": false,
+          "text_det_params": {
+            "box_thresh": 0.6,
+            "limit_side_len": 64,
+            "limit_type": "min",
+            "max_side_limit": 4000,
+            "thresh": 0.3,
+            "unclip_ratio": 1.5
+          },
+          "text_rec_score_thresh": 0.0,
+          "text_type": "general",
+          "textline_orientation_angles": [
+            0,
+            0,
+            0
+          ]
+        },
+        "resources": {}
+      }
+    ],
+    "processorId": "paddle.pp-ocrv6",
+    "providerVersion": "3.7.0"
+  },
+  "mapperProof": {
+    "alignedPageCount": 2,
+    "canonicalJsonBytes": 12135,
+    "canonicalJsonSha256": "69651dce39b244f3b78bcf8a7a00cecd3db3d282e6322f9ba8139d10e5ff1f01",
+    "durationMilliseconds": 5186.0424,
+    "elementCount": 6,
+    "expectedPages": 2,
+    "operation": "recognition",
+    "pageCount": 2,
+    "polygonVertexCount": 24,
+    "processorId": "paddle.pp-ocrv6",
+    "progress": [
+      {
+        "accuracy": "Measured",
+        "completedUnits": 0,
+        "elapsedMilliseconds": 0.7182,
+        "estimatedRemainingMilliseconds": null,
+        "stage": "Uploading",
+        "totalUnits": 2592380,
+        "unit": "Bytes"
+      },
+      {
+        "accuracy": "Measured",
+        "completedUnits": 65536,
+        "elapsedMilliseconds": 48.5286,
+        "estimatedRemainingMilliseconds": null,
+        "stage": "Uploading",
+        "totalUnits": 2592380,
+        "unit": "Bytes"
+      },
+      {
+        "accuracy": "Measured",
+        "completedUnits": 131072,
+        "elapsedMilliseconds": 48.5563,
+        "estimatedRemainingMilliseconds": null,
+        "stage": "Uploading",
+        "totalUnits": 2592380,
+        "unit": "Bytes"
+      },
+      {
+        "accuracy": "Measured",
+        "completedUnits": 196608,
+        "elapsedMilliseconds": 55.3407,
+        "estimatedRemainingMilliseconds": null,
+        "stage": "Uploading",
+        "totalUnits": 2592380,
+        "unit": "Bytes"
+      },
+      {
+        "accuracy": "Measured",
+        "completedUnits": 262144,
+        "elapsedMilliseconds": 56.125,
+        "estimatedRemainingMilliseconds": null,
+        "stage": "Uploading",
+        "totalUnits": 2592380,
+        "unit": "Bytes"
+      },
+      {
+        "accuracy": "Measured",
+        "completedUnits": 327680,
+        "elapsedMilliseconds": 56.3701,
+        "estimatedRemainingMilliseconds": null,
+        "stage": "Uploading",
+        "totalUnits": 2592380,
+        "unit": "Bytes"
+      },
+      {
+        "accuracy": "Measured",
+        "completedUnits": 393216,
+        "elapsedMilliseconds": 56.6081,
+        "estimatedRemainingMilliseconds": null,
+        "stage": "Uploading",
+        "totalUnits": 2592380,
+        "unit": "Bytes"
+      },
+      {
+        "accuracy": "Measured",
+        "completedUnits": 458752,
+        "elapsedMilliseconds": 56.8524,
+        "estimatedRemainingMilliseconds": null,
+        "stage": "Uploading",
+        "totalUnits": 2592380,
+        "unit": "Bytes"
+      },
+      {
+        "accuracy": "Measured",
+        "completedUnits": 524288,
+        "elapsedMilliseconds": 57.0948,
+        "estimatedRemainingMilliseconds": null,
+        "stage": "Uploading",
+        "totalUnits": 2592380,
+        "unit": "Bytes"
+      },
+      {
+        "accuracy": "Measured",
+        "completedUnits": 589824,
+        "elapsedMilliseconds": 57.3396,
+        "estimatedRemainingMilliseconds": null,
+        "stage": "Uploading",
+        "totalUnits": 2592380,
+        "unit": "Bytes"
+      },
+      {
+        "accuracy": "Measured",
+        "completedUnits": 655360,
+        "elapsedMilliseconds": 57.582,
+        "estimatedRemainingMilliseconds": null,
+        "stage": "Uploading",
+        "totalUnits": 2592380,
+        "unit": "Bytes"
+      },
+      {
+        "accuracy": "Measured",
+        "completedUnits": 720896,
+        "elapsedMilliseconds": 57.8314,
+        "estimatedRemainingMilliseconds": null,
+        "stage": "Uploading",
+        "totalUnits": 2592380,
+        "unit": "Bytes"
+      },
+      {
+        "accuracy": "Measured",
+        "completedUnits": 786432,
+        "elapsedMilliseconds": 58.073,
+        "estimatedRemainingMilliseconds": null,
+        "stage": "Uploading",
+        "totalUnits": 2592380,
+        "unit": "Bytes"
+      },
+      {
+        "accuracy": "Measured",
+        "completedUnits": 851968,
+        "elapsedMilliseconds": 58.3903,
+        "estimatedRemainingMilliseconds": null,
+        "stage": "Uploading",
+        "totalUnits": 2592380,
+        "unit": "Bytes"
+      },
+      {
+        "accuracy": "Measured",
+        "completedUnits": 917504,
+        "elapsedMilliseconds": 58.6455,
+        "estimatedRemainingMilliseconds": null,
+        "stage": "Uploading",
+        "totalUnits": 2592380,
+        "unit": "Bytes"
+      },
+      {
+        "accuracy": "Measured",
+        "completedUnits": 983040,
+        "elapsedMilliseconds": 58.8826,
+        "estimatedRemainingMilliseconds": null,
+        "stage": "Uploading",
+        "totalUnits": 2592380,
+        "unit": "Bytes"
+      },
+      {
+        "accuracy": "Measured",
+        "completedUnits": 1048576,
+        "elapsedMilliseconds": 59.1617,
+        "estimatedRemainingMilliseconds": null,
+        "stage": "Uploading",
+        "totalUnits": 2592380,
+        "unit": "Bytes"
+      },
+      {
+        "accuracy": "Measured",
+        "completedUnits": 1114112,
+        "elapsedMilliseconds": 59.4673,
+        "estimatedRemainingMilliseconds": null,
+        "stage": "Uploading",
+        "totalUnits": 2592380,
+        "unit": "Bytes"
+      },
+      {
+        "accuracy": "Measured",
+        "completedUnits": 1179648,
+        "elapsedMilliseconds": 59.7234,
+        "estimatedRemainingMilliseconds": null,
+        "stage": "Uploading",
+        "totalUnits": 2592380,
+        "unit": "Bytes"
+      },
+      {
+        "accuracy": "Measured",
+        "completedUnits": 1245184,
+        "elapsedMilliseconds": 59.9744,
+        "estimatedRemainingMilliseconds": null,
+        "stage": "Uploading",
+        "totalUnits": 2592380,
+        "unit": "Bytes"
+      },
+      {
+        "accuracy": "Measured",
+        "completedUnits": 1310720,
+        "elapsedMilliseconds": 60.2343,
+        "estimatedRemainingMilliseconds": null,
+        "stage": "Uploading",
+        "totalUnits": 2592380,
+        "unit": "Bytes"
+      },
+      {
+        "accuracy": "Measured",
+        "completedUnits": 1376256,
+        "elapsedMilliseconds": 60.4843,
+        "estimatedRemainingMilliseconds": null,
+        "stage": "Uploading",
+        "totalUnits": 2592380,
+        "unit": "Bytes"
+      },
+      {
+        "accuracy": "Measured",
+        "completedUnits": 1441792,
+        "elapsedMilliseconds": 60.7317,
+        "estimatedRemainingMilliseconds": null,
+        "stage": "Uploading",
+        "totalUnits": 2592380,
+        "unit": "Bytes"
+      },
+      {
+        "accuracy": "Measured",
+        "completedUnits": 1507328,
+        "elapsedMilliseconds": 60.9895,
+        "estimatedRemainingMilliseconds": null,
+        "stage": "Uploading",
+        "totalUnits": 2592380,
+        "unit": "Bytes"
+      },
+      {
+        "accuracy": "Measured",
+        "completedUnits": 1572864,
+        "elapsedMilliseconds": 61.315,
+        "estimatedRemainingMilliseconds": null,
+        "stage": "Uploading",
+        "totalUnits": 2592380,
+        "unit": "Bytes"
+      },
+      {
+        "accuracy": "Measured",
+        "completedUnits": 1638400,
+        "elapsedMilliseconds": 61.5704,
+        "estimatedRemainingMilliseconds": null,
+        "stage": "Uploading",
+        "totalUnits": 2592380,
+        "unit": "Bytes"
+      },
+      {
+        "accuracy": "Measured",
+        "completedUnits": 1703936,
+        "elapsedMilliseconds": 61.8468,
+        "estimatedRemainingMilliseconds": null,
+        "stage": "Uploading",
+        "totalUnits": 2592380,
+        "unit": "Bytes"
+      },
+      {
+        "accuracy": "Measured",
+        "completedUnits": 1769472,
+        "elapsedMilliseconds": 62.0859,
+        "estimatedRemainingMilliseconds": null,
+        "stage": "Uploading",
+        "totalUnits": 2592380,
+        "unit": "Bytes"
+      },
+      {
+        "accuracy": "Measured",
+        "completedUnits": 1835008,
+        "elapsedMilliseconds": 62.3233,
+        "estimatedRemainingMilliseconds": null,
+        "stage": "Uploading",
+        "totalUnits": 2592380,
+        "unit": "Bytes"
+      },
+      {
+        "accuracy": "Measured",
+        "completedUnits": 1900544,
+        "elapsedMilliseconds": 62.566,
+        "estimatedRemainingMilliseconds": null,
+        "stage": "Uploading",
+        "totalUnits": 2592380,
+        "unit": "Bytes"
+      },
+      {
+        "accuracy": "Measured",
+        "completedUnits": 1966080,
+        "elapsedMilliseconds": 62.8139,
+        "estimatedRemainingMilliseconds": null,
+        "stage": "Uploading",
+        "totalUnits": 2592380,
+        "unit": "Bytes"
+      },
+      {
+        "accuracy": "Measured",
+        "completedUnits": 2031616,
+        "elapsedMilliseconds": 63.2329,
+        "estimatedRemainingMilliseconds": null,
+        "stage": "Uploading",
+        "totalUnits": 2592380,
+        "unit": "Bytes"
+      },
+      {
+        "accuracy": "Measured",
+        "completedUnits": 2097152,
+        "elapsedMilliseconds": 63.4933,
+        "estimatedRemainingMilliseconds": null,
+        "stage": "Uploading",
+        "totalUnits": 2592380,
+        "unit": "Bytes"
+      },
+      {
+        "accuracy": "Measured",
+        "completedUnits": 2162688,
+        "elapsedMilliseconds": 63.7867,
+        "estimatedRemainingMilliseconds": null,
+        "stage": "Uploading",
+        "totalUnits": 2592380,
+        "unit": "Bytes"
+      },
+      {
+        "accuracy": "Measured",
+        "completedUnits": 2228224,
+        "elapsedMilliseconds": 64.0389,
+        "estimatedRemainingMilliseconds": null,
+        "stage": "Uploading",
+        "totalUnits": 2592380,
+        "unit": "Bytes"
+      },
+      {
+        "accuracy": "Measured",
+        "completedUnits": 2293760,
+        "elapsedMilliseconds": 64.2844,
+        "estimatedRemainingMilliseconds": null,
+        "stage": "Uploading",
+        "totalUnits": 2592380,
+        "unit": "Bytes"
+      },
+      {
+        "accuracy": "Measured",
+        "completedUnits": 2359296,
+        "elapsedMilliseconds": 64.5266,
+        "estimatedRemainingMilliseconds": null,
+        "stage": "Uploading",
+        "totalUnits": 2592380,
+        "unit": "Bytes"
+      },
+      {
+        "accuracy": "Measured",
+        "completedUnits": 2424832,
+        "elapsedMilliseconds": 64.7717,
+        "estimatedRemainingMilliseconds": null,
+        "stage": "Uploading",
+        "totalUnits": 2592380,
+        "unit": "Bytes"
+      },
+      {
+        "accuracy": "Measured",
+        "completedUnits": 2490368,
+        "elapsedMilliseconds": 65.0285,
+        "estimatedRemainingMilliseconds": null,
+        "stage": "Uploading",
+        "totalUnits": 2592380,
+        "unit": "Bytes"
+      },
+      {
+        "accuracy": "Measured",
+        "completedUnits": 2555904,
+        "elapsedMilliseconds": 65.2715,
+        "estimatedRemainingMilliseconds": null,
+        "stage": "Uploading",
+        "totalUnits": 2592380,
+        "unit": "Bytes"
+      },
+      {
+        "accuracy": "Measured",
+        "completedUnits": 2592380,
+        "elapsedMilliseconds": 65.4072,
+        "estimatedRemainingMilliseconds": null,
+        "stage": "Uploading",
+        "totalUnits": 2592380,
+        "unit": "Bytes"
+      },
+      {
+        "accuracy": "Indeterminate",
+        "completedUnits": null,
+        "elapsedMilliseconds": 108.1566,
+        "estimatedRemainingMilliseconds": null,
+        "stage": "Queued",
+        "totalUnits": null,
+        "unit": null
+      },
+      {
+        "accuracy": "Measured",
+        "completedUnits": 0,
+        "elapsedMilliseconds": 143.7571,
+        "estimatedRemainingMilliseconds": null,
+        "stage": "Analyzing",
+        "totalUnits": 2,
+        "unit": "Pages"
+      },
+      {
+        "accuracy": "Measured",
+        "completedUnits": 0,
+        "elapsedMilliseconds": 451.9448,
+        "estimatedRemainingMilliseconds": null,
+        "stage": "Analyzing",
+        "totalUnits": 2,
+        "unit": "Pages"
+      },
+      {
+        "accuracy": "Measured",
+        "completedUnits": 0,
+        "elapsedMilliseconds": 992.9696,
+        "estimatedRemainingMilliseconds": null,
+        "stage": "Analyzing",
+        "totalUnits": 2,
+        "unit": "Pages"
+      },
+      {
+        "accuracy": "Measured",
+        "completedUnits": 0,
+        "elapsedMilliseconds": 2336.3009,
+        "estimatedRemainingMilliseconds": null,
+        "stage": "Analyzing",
+        "totalUnits": 2,
+        "unit": "Pages"
+      },
+      {
+        "accuracy": "Measured",
+        "completedUnits": 0,
+        "elapsedMilliseconds": 2839.5128,
+        "estimatedRemainingMilliseconds": null,
+        "stage": "Analyzing",
+        "totalUnits": 2,
+        "unit": "Pages"
+      },
+      {
+        "accuracy": "Measured",
+        "completedUnits": 1,
+        "elapsedMilliseconds": 3342.7375,
+        "estimatedRemainingMilliseconds": 3238.9617,
+        "stage": "Analyzing",
+        "totalUnits": 2,
+        "unit": "Pages"
+      },
+      {
+        "accuracy": "Measured",
+        "completedUnits": 1,
+        "elapsedMilliseconds": 4504.8581,
+        "estimatedRemainingMilliseconds": 4401.0825,
+        "stage": "Analyzing",
+        "totalUnits": 2,
+        "unit": "Pages"
+      },
+      {
+        "accuracy": "Measured",
+        "completedUnits": 1,
+        "elapsedMilliseconds": 4908.5329,
+        "estimatedRemainingMilliseconds": 4804.757,
+        "stage": "Analyzing",
+        "totalUnits": 2,
+        "unit": "Pages"
+      },
+      {
+        "accuracy": "Indeterminate",
+        "completedUnits": null,
+        "elapsedMilliseconds": 5173.8292,
+        "estimatedRemainingMilliseconds": null,
+        "stage": "Finalizing",
+        "totalUnits": null,
+        "unit": null
+      }
+    ],
+    "providerVersion": "3.7.0",
+    "reportedConfidenceCount": 6,
+    "resourceBytes": 97805,
+    "resourceCount": 2,
+    "schemaVersion": 1
+  },
+  "processorId": "paddle.pp-ocrv6",
+  "provenance": {
+    "capturedAtUtc": "2026-08-04T19:17:48.127748+00:00",
+    "gatewayCapture": {
+      "placeholderBase64": "AA==",
+      "rawResultBytes": 133054,
+      "rawResultSha256": "f3e686298ec1acca7063aec7aa25f10957cf628a610e670d3bc20ddb1c5b4c70",
+      "redactedInputPathCount": 2,
+      "sanitizedResultBytes": 7331,
+      "sanitizedResultSha256": "52cf6307cb84f84a90ebe5b0c0f6d3458cc12bf7930bec18a276599f9ac8f03f",
+      "schemaVersion": 1
+    },
+    "input": {
+      "bytes": 2592380,
+      "fileName": "ocr-smoke-2.tiff",
+      "sha256": "79516223ecb59dab9f6b9fd17cff55e408e3227af3533d9ab12a8bd5279929cd"
+    },
+    "mapperProofCanonicalSha256": "f933a7ddfa8d1736a716a039c8afdee0233c073084c4d0d8e3cc8d79f288fc2a",
+    "mapperProofCaptureSha256": "f933a7ddfa8d1736a716a039c8afdee0233c073084c4d0d8e3cc8d79f288fc2a",
+    "modelProvenanceLockSha256": "358f4e81456a5fd9407f809aecc9d430c0fc091979067c2aab53ae4293218c54",
+    "packageArtifacts": {
+      "Tairitsua.Monica.AI.OCR": {
+        "bytes": 104293,
+        "fileName": "Tairitsua.Monica.AI.OCR.0.1.0-alpha.1.nupkg",
+        "sha256": "39bcd8068773b085ef3f1af2ec90c889af4d20e6348a1ca27a5405f88aea2645"
+      },
+      "Tairitsua.Monica.AI.OCR.PaddleOCR": {
+        "bytes": 83337,
+        "fileName": "Tairitsua.Monica.AI.OCR.PaddleOCR.0.1.0-alpha.1.nupkg",
+        "sha256": "5825a34706899b441b2292b646ef246f8c36ea3f4b326aefe0488d20424d4ac9"
+      }
+    },
+    "packageVersion": "0.1.0-alpha.1"
+  },
+  "provider": {
+    "paddleOcrCommit": "b03f46425e8ff4442b268ce449e3eef758146cd4",
+    "paddleOcrVersion": "3.7.0",
+    "paddleXCommit": "e0068ce0bfe75b2992e5b38d06a0393c70f887f7",
+    "paddleXVersion": "3.7.0"
+  },
+  "schemaVersion": 1
+}

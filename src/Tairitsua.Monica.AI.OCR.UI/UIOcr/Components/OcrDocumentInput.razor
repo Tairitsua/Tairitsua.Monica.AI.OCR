@@ -1,0 +1,150 @@
+@implements IDisposable
+@inject IStringLocalizer<OcrUIResource> L
+@inject ISnackbar Snackbar
+
+<section class="ocr-input" aria-labelledby="ocr-input-heading" data-testid="ocr-document-input">
+  <MudPaper Class="ocr-input__surface" Elevation="1">
+    <header class="ocr-input__heading">
+      <MudText Typo="Typo.h6" id="ocr-input-heading">@L["Input:Title"]</MudText>
+      <MudText Typo="Typo.body2" Color="Color.Secondary">@L["Input:Subtitle"]</MudText>
+    </header>
+
+    <MudFileUpload T="IBrowserFile"
+                   @ref="_fileUpload"
+                   FilesChanged="@OnFileChangedAsync"
+                   Accept="@AcceptedFiles"
+                   DragAndDrop="true"
+                   Hidden="true"
+                   MaximumFileCount="1"
+                   MaxFileSize="@State.MaximumInputBytes"
+                   Disabled="@(!State.CanSelectDocument)">
+      <CustomContent Context="upload">
+        <div class="ocr-input__drop-zone">
+          <MudAvatar Color="Color.Primary" Variant="Variant.Outlined" Size="Size.Large">
+            <MudIcon Icon="@Icons.Material.Filled.UploadFile" Size="Size.Large" />
+          </MudAvatar>
+          <div class="ocr-input__drop-copy">
+            <MudText Typo="Typo.subtitle1">@L["Input:DropTitle"]</MudText>
+            <MudText Typo="Typo.body2" Color="Color.Secondary">@L["Input:DropHint"]</MudText>
+          </div>
+          <MudText Typo="Typo.caption" Color="Color.Secondary">
+            @L["Input:SupportedFormats", SupportedFormatNames, OcrUIFormatting.FormatBytes(State.MaximumInputBytes)]
+          </MudText>
+          <div class="ocr-input__buttons">
+            <MudButton Variant="Variant.Outlined"
+                       Color="Color.Primary"
+                       StartIcon="@Icons.Material.Filled.FolderOpen"
+                       Disabled="@(!State.CanSelectDocument)"
+                       OnClick="@upload.OpenFilePickerAsync">
+              @(State.Document is null ? L["Input:ChooseFile"] : L["Input:ReplaceFile"])
+            </MudButton>
+            <MudButton Variant="Variant.Text"
+                       Color="Color.Secondary"
+                       StartIcon="@Icons.Material.Filled.ContentPaste"
+                       Disabled="@(!State.CanSelectDocument)"
+                       OnClick="@(_ => PasteRequested.InvokeAsync())">
+              @L["Input:PasteImage"]
+            </MudButton>
+          </div>
+        </div>
+      </CustomContent>
+    </MudFileUpload>
+
+    @if (State.Document is { } document)
+    {
+      <section class="ocr-input__selection"
+               aria-labelledby="ocr-selected-file-heading"
+               data-testid="ocr-selected-document">
+        <div class="ocr-input__selection-main">
+          <MudAvatar Color="Color.Info" Variant="Variant.Outlined" Size="Size.Medium">
+            <MudIcon Icon="@GetDocumentIcon(document.Extension)" />
+          </MudAvatar>
+          <div class="ocr-input__file-copy">
+            <MudText Typo="Typo.overline" Color="Color.Primary" id="ocr-selected-file-heading">
+              @L["Input:SelectedFile"]
+            </MudText>
+            <MudText Typo="Typo.subtitle2"><strong>@document.FileName</strong></MudText>
+            <MudText Typo="Typo.caption" Color="Color.Secondary">
+              @L["Input:FileSize", document.MediaType, OcrUIFormatting.FormatBytes(document.Length)]
+            </MudText>
+            <MudText Typo="Typo.caption" Color="Color.Secondary">
+              @(State.KnownPageCount is { } pageCount
+                ? GetPageCountLabel(pageCount)
+                : L["Input:PageCountPending"])
+            </MudText>
+          </div>
+        </div>
+        <MudIconButton Icon="@Icons.Material.Filled.DeleteOutline"
+                       Color="Color.Error"
+                       Disabled="@State.IsBusy"
+                       OnClick="@ClearAsync"
+                       aria-label="@L["Actions:Clear"]" />
+      </section>
+    }
+  </MudPaper>
+</section>
+
+@code {
+  [Parameter, EditorRequired]
+  public OcrWorkbenchState State { get; set; } = null!;
+
+  [Parameter, EditorRequired]
+  public EventCallback PasteRequested { get; set; }
+
+  private MudFileUpload<IBrowserFile>? _fileUpload;
+  private bool _disposed;
+
+  private string AcceptedFiles => string.Join(',', State.Processors
+    .SelectMany(static processor => processor.SupportedExtensions)
+    .Distinct(StringComparer.OrdinalIgnoreCase)
+    .Order(StringComparer.OrdinalIgnoreCase));
+
+  private string SupportedFormatNames => string.Join(
+    " / ",
+    State.Processors
+      .SelectMany(static processor => processor.SupportedExtensions)
+      .Distinct(StringComparer.OrdinalIgnoreCase)
+      .Order(StringComparer.OrdinalIgnoreCase)
+      .Select(static extension => extension.TrimStart('.').ToUpperInvariant()));
+
+  private async Task OnFileChangedAsync(IBrowserFile? file)
+  {
+    var feedback = await State.LoadFileAsync(file);
+    if (_disposed)
+    {
+      return;
+    }
+
+    if (feedback.Kind is OcrWorkbenchFeedbackKind.Warning or OcrWorkbenchFeedbackKind.Error)
+    {
+      await (_fileUpload?.ClearAsync() ?? Task.CompletedTask);
+    }
+
+    ShowFeedback(feedback);
+  }
+
+  private async Task ClearAsync()
+  {
+    State.Clear();
+    await (_fileUpload?.ClearAsync() ?? Task.CompletedTask);
+  }
+
+  private void ShowFeedback(OcrWorkbenchFeedback feedback)
+  {
+    var message = OcrUIFormatting.ResolveFeedback(feedback, L);
+    if (message.Length > 0)
+    {
+      Snackbar.Add(message, OcrUIFormatting.GetFeedbackSeverity(feedback.Kind));
+    }
+  }
+
+  private static string GetDocumentIcon(string extension) => extension == ".pdf"
+    ? Icons.Material.Filled.PictureAsPdf
+    : Icons.Material.Filled.Image;
+
+  private string GetPageCountLabel(int pageCount) => pageCount == 1
+    ? L["Input:PageCountOne"]
+    : L["Input:PageCountMany", pageCount];
+
+  public void Dispose() => _disposed = true;
+}

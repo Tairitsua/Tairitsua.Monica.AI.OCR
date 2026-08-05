@@ -1,0 +1,6 @@
+# PaddleX 3.7.0 defaults this value to 0.5 for vLLM. That reservation loads
+# PaddleOCR-VL-1.6-0.9B on a 12 GiB RTX A2000 but leaves no KV-cache blocks.
+# PaddleX's documented backend_config mechanism supports this vLLM setting.
+# Keep every other upstream default unchanged, including BF16, no
+# quantization, max-model-len 16384, and max-num-batched-tokens 131072.
+gpu-memory-utilization: 0.7

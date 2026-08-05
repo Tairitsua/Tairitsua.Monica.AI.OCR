@@ -1,0 +1,944 @@
+{
+  "binaryPayloads": [
+    {
+      "decodedBytes": 125760,
+      "fileName": null,
+      "jsonPointer": "/pages/0/alignedPageImage/data",
+      "mediaType": "image/png",
+      "sha256": "f7a36ca00afe7ab4a1c9626bc850d4437a5107f9f97e8791c2a1d912ebde042c"
+    },
+    {
+      "decodedBytes": 36731,
+      "fileName": "page-1.docx",
+      "jsonPointer": "/pages/0/docx/data",
+      "mediaType": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+      "sha256": "6e446fd4b83b86c4a5fd27c9d7936ceec6d3337e2acab91de5aa2e7221fd7bcd"
+    },
+    {
+      "decodedBytes": 126556,
+      "fileName": null,
+      "jsonPointer": "/pages/1/alignedPageImage/data",
+      "mediaType": "image/png",
+      "sha256": "4831dcf69dddff5cd53f32fa194298e2b31c79f2eae9eec53f16a3e44b50c079"
+    },
+    {
+      "decodedBytes": 36731,
+      "fileName": "page-2.docx",
+      "jsonPointer": "/pages/1/docx/data",
+      "mediaType": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+      "sha256": "6573013c44139f0d3d860fc892948a810c1e27fc0bd8a1024ccc69eefb3ccc70"
+    },
+    {
+      "decodedBytes": 126675,
+      "fileName": null,
+      "jsonPointer": "/pages/2/alignedPageImage/data",
+      "mediaType": "image/png",
+      "sha256": "e48f3c3c0a2b725c1b9006a437904edcd08e82160045d1db4db0f43a8c11f006"
+    },
+    {
+      "decodedBytes": 36731,
+      "fileName": "page-3.docx",
+      "jsonPointer": "/pages/2/docx/data",
+      "mediaType": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+      "sha256": "6e99ac88e8fe4a75ce11d3ebfc458bee062c79a5e535213cea534beb488988a4"
+    },
+    {
+      "decodedBytes": 125999,
+      "fileName": null,
+      "jsonPointer": "/pages/3/alignedPageImage/data",
+      "mediaType": "image/png",
+      "sha256": "255fd8c03be71898992a7897bf5dc26db0c2e91c14d251cd2cb639955b0710a3"
+    },
+    {
+      "decodedBytes": 36731,
+      "fileName": "page-4.docx",
+      "jsonPointer": "/pages/3/docx/data",
+      "mediaType": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+      "sha256": "667637c5ca1a505995294c78d9c52907f01008dcde27fd8cf9d14e3ad989dd21"
+    }
+  ],
+  "fixtureKind": "paddlex-live-gateway-result",
+  "gatewayResult": {
+    "pages": [
+      {
+        "alignedPageImage": {
+          "data": "AA==",
+          "fileName": null,
+          "height": 1584,
+          "mediaType": "image/png",
+          "width": 1224
+        },
+        "coordinateHeight": 1584,
+        "coordinateWidth": 1224,
+        "docx": {
+          "data": "AA==",
+          "fileName": "page-1.docx",
+          "height": null,
+          "mediaType": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+          "width": null
+        },
+        "inputHeight": 1584,
+        "inputWidth": 1224,
+        "markdown": {
+          "text": "## MONICA OCR PADDLE OCR PAGE 1 CONFIDENCE 98"
+        },
+        "pageNumber": 1,
+        "providerResult": {
+          "doc_preprocessor_res": {
+            "angle": 0,
+            "input_path": null,
+            "model_settings": {
+              "use_doc_orientation_classify": true,
+              "use_doc_unwarping": true
+            },
+            "page_index": null
+          },
+          "height": 1584,
+          "input_path": "<redacted-input-path>",
+          "layout_det_res": {
+            "boxes": [
+              {
+                "cls_id": 17,
+                "coordinate": [
+                  84,
+                  144,
+                  968,
+                  532
+                ],
+                "label": "paragraph_title",
+                "order": 1,
+                "polygon_points": [
+                  [
+                    84.0,
+                    144.0
+                  ],
+                  [
+                    968.0,
+                    144.0
+                  ],
+                  [
+                    968.0,
+                    532.0
+                  ],
+                  [
+                    84.0,
+                    532.0
+                  ]
+                ],
+                "score": 0.5595263838768005
+              }
+            ],
+            "input_path": null,
+            "page_index": null
+          },
+          "model_settings": {
+            "format_block_content": true,
+            "markdown_ignore_labels": [
+              "number",
+              "footnote",
+              "header",
+              "header_image",
+              "footer",
+              "footer_image",
+              "aside_text"
+            ],
+            "merge_layout_blocks": true,
+            "return_layout_polygon_points": true,
+            "use_chart_recognition": true,
+            "use_doc_preprocessor": true,
+            "use_layout_detection": true,
+            "use_ocr_for_image_block": true,
+            "use_seal_recognition": true
+          },
+          "page_count": 4,
+          "page_index": 0,
+          "parsing_res_list": [
+            {
+              "block_bbox": [
+                84,
+                144,
+                968,
+                532
+              ],
+              "block_content": "## MONICA OCR PADDLE OCR PAGE 1 CONFIDENCE 98",
+              "block_id": 0,
+              "block_label": "paragraph_title",
+              "block_order": 1,
+              "block_polygon_points": [
+                [
+                  84.0,
+                  144.0
+                ],
+                [
+                  968.0,
+                  144.0
+                ],
+                [
+                  968.0,
+                  532.0
+                ],
+                [
+                  84.0,
+                  532.0
+                ]
+              ],
+              "group_id": 0
+            }
+          ],
+          "width": 1224
+        },
+        "resources": {}
+      },
+      {
+        "alignedPageImage": {
+          "data": "AA==",
+          "fileName": null,
+          "height": 1584,
+          "mediaType": "image/png",
+          "width": 1224
+        },
+        "coordinateHeight": 1584,
+        "coordinateWidth": 1224,
+        "docx": {
+          "data": "AA==",
+          "fileName": "page-2.docx",
+          "height": null,
+          "mediaType": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+          "width": null
+        },
+        "inputHeight": 1584,
+        "inputWidth": 1224,
+        "markdown": {
+          "text": "## MONICA OCR PADDLE OCR PAGE 2 CONFIDENCE 98"
+        },
+        "pageNumber": 2,
+        "providerResult": {
+          "doc_preprocessor_res": {
+            "angle": 0,
+            "input_path": null,
+            "model_settings": {
+              "use_doc_orientation_classify": true,
+              "use_doc_unwarping": true
+            },
+            "page_index": null
+          },
+          "height": 1584,
+          "input_path": "<redacted-input-path>",
+          "layout_det_res": {
+            "boxes": [
+              {
+                "cls_id": 17,
+                "coordinate": [
+                  84,
+                  146,
+                  975,
+                  534
+                ],
+                "label": "paragraph_title",
+                "order": 1,
+                "polygon_points": [
+                  [
+                    84.0,
+                    146.0
+                  ],
+                  [
+                    975.0,
+                    146.0
+                  ],
+                  [
+                    975.0,
+                    534.0
+                  ],
+                  [
+                    84.0,
+                    534.0
+                  ]
+                ],
+                "score": 0.5987418293952942
+              }
+            ],
+            "input_path": null,
+            "page_index": null
+          },
+          "model_settings": {
+            "format_block_content": true,
+            "markdown_ignore_labels": [
+              "number",
+              "footnote",
+              "header",
+              "header_image",
+              "footer",
+              "footer_image",
+              "aside_text"
+            ],
+            "merge_layout_blocks": true,
+            "return_layout_polygon_points": true,
+            "use_chart_recognition": true,
+            "use_doc_preprocessor": true,
+            "use_layout_detection": true,
+            "use_ocr_for_image_block": true,
+            "use_seal_recognition": true
+          },
+          "page_count": 4,
+          "page_index": 1,
+          "parsing_res_list": [
+            {
+              "block_bbox": [
+                84,
+                146,
+                975,
+                534
+              ],
+              "block_content": "## MONICA OCR PADDLE OCR PAGE 2 CONFIDENCE 98",
+              "block_id": 0,
+              "block_label": "paragraph_title",
+              "block_order": 1,
+              "block_polygon_points": [
+                [
+                  84.0,
+                  146.0
+                ],
+                [
+                  975.0,
+                  146.0
+                ],
+                [
+                  975.0,
+                  534.0
+                ],
+                [
+                  84.0,
+                  534.0
+                ]
+              ],
+              "group_id": 0
+            }
+          ],
+          "width": 1224
+        },
+        "resources": {}
+      },
+      {
+        "alignedPageImage": {
+          "data": "AA==",
+          "fileName": null,
+          "height": 1584,
+          "mediaType": "image/png",
+          "width": 1224
+        },
+        "coordinateHeight": 1584,
+        "coordinateWidth": 1224,
+        "docx": {
+          "data": "AA==",
+          "fileName": "page-3.docx",
+          "height": null,
+          "mediaType": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+          "width": null
+        },
+        "inputHeight": 1584,
+        "inputWidth": 1224,
+        "markdown": {
+          "text": "## MONICA OCR PADDLE OCR PAGE 3 CONFIDENCE 98"
+        },
+        "pageNumber": 3,
+        "providerResult": {
+          "doc_preprocessor_res": {
+            "angle": 0,
+            "input_path": null,
+            "model_settings": {
+              "use_doc_orientation_classify": true,
+              "use_doc_unwarping": true
+            },
+            "page_index": null
+          },
+          "height": 1584,
+          "input_path": "<redacted-input-path>",
+          "layout_det_res": {
+            "boxes": [
+              {
+                "cls_id": 17,
+                "coordinate": [
+                  83,
+                  146,
+                  976,
+                  535
+                ],
+                "label": "paragraph_title",
+                "order": 1,
+                "polygon_points": [
+                  [
+                    83.0,
+                    146.0
+                  ],
+                  [
+                    976.0,
+                    146.0
+                  ],
+                  [
+                    976.0,
+                    535.0
+                  ],
+                  [
+                    83.0,
+                    535.0
+                  ]
+                ],
+                "score": 0.6210309863090515
+              }
+            ],
+            "input_path": null,
+            "page_index": null
+          },
+          "model_settings": {
+            "format_block_content": true,
+            "markdown_ignore_labels": [
+              "number",
+              "footnote",
+              "header",
+              "header_image",
+              "footer",
+              "footer_image",
+              "aside_text"
+            ],
+            "merge_layout_blocks": true,
+            "return_layout_polygon_points": true,
+            "use_chart_recognition": true,
+            "use_doc_preprocessor": true,
+            "use_layout_detection": true,
+            "use_ocr_for_image_block": true,
+            "use_seal_recognition": true
+          },
+          "page_count": 4,
+          "page_index": 2,
+          "parsing_res_list": [
+            {
+              "block_bbox": [
+                83,
+                146,
+                976,
+                535
+              ],
+              "block_content": "## MONICA OCR PADDLE OCR PAGE 3 CONFIDENCE 98",
+              "block_id": 0,
+              "block_label": "paragraph_title",
+              "block_order": 1,
+              "block_polygon_points": [
+                [
+                  83.0,
+                  146.0
+                ],
+                [
+                  976.0,
+                  146.0
+                ],
+                [
+                  976.0,
+                  535.0
+                ],
+                [
+                  83.0,
+                  535.0
+                ]
+              ],
+              "group_id": 0
+            }
+          ],
+          "width": 1224
+        },
+        "resources": {}
+      },
+      {
+        "alignedPageImage": {
+          "data": "AA==",
+          "fileName": null,
+          "height": 1584,
+          "mediaType": "image/png",
+          "width": 1224
+        },
+        "coordinateHeight": 1584,
+        "coordinateWidth": 1224,
+        "docx": {
+          "data": "AA==",
+          "fileName": "page-4.docx",
+          "height": null,
+          "mediaType": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+          "width": null
+        },
+        "inputHeight": 1584,
+        "inputWidth": 1224,
+        "markdown": {
+          "text": "## MONICA OCR PADDLE OCR PAGE 4 CONFIDENCE 98"
+        },
+        "pageNumber": 4,
+        "providerResult": {
+          "doc_preprocessor_res": {
+            "angle": 0,
+            "input_path": null,
+            "model_settings": {
+              "use_doc_orientation_classify": true,
+              "use_doc_unwarping": true
+            },
+            "page_index": null
+          },
+          "height": 1584,
+          "input_path": "<redacted-input-path>",
+          "layout_det_res": {
+            "boxes": [
+              {
+                "cls_id": 17,
+                "coordinate": [
+                  83,
+                  145,
+                  971,
+                  530
+                ],
+                "label": "paragraph_title",
+                "order": 1,
+                "polygon_points": [
+                  [
+                    83.0,
+                    145.0
+                  ],
+                  [
+                    971.0,
+                    145.0
+                  ],
+                  [
+                    971.0,
+                    530.0
+                  ],
+                  [
+                    83.0,
+                    530.0
+                  ]
+                ],
+                "score": 0.5888733267784119
+              }
+            ],
+            "input_path": null,
+            "page_index": null
+          },
+          "model_settings": {
+            "format_block_content": true,
+            "markdown_ignore_labels": [
+              "number",
+              "footnote",
+              "header",
+              "header_image",
+              "footer",
+              "footer_image",
+              "aside_text"
+            ],
+            "merge_layout_blocks": true,
+            "return_layout_polygon_points": true,
+            "use_chart_recognition": true,
+            "use_doc_preprocessor": true,
+            "use_layout_detection": true,
+            "use_ocr_for_image_block": true,
+            "use_seal_recognition": true
+          },
+          "page_count": 4,
+          "page_index": 3,
+          "parsing_res_list": [
+            {
+              "block_bbox": [
+                83,
+                145,
+                971,
+                530
+              ],
+              "block_content": "## MONICA OCR PADDLE OCR PAGE 4 CONFIDENCE 98",
+              "block_id": 0,
+              "block_label": "paragraph_title",
+              "block_order": 1,
+              "block_polygon_points": [
+                [
+                  83.0,
+                  145.0
+                ],
+                [
+                  971.0,
+                  145.0
+                ],
+                [
+                  971.0,
+                  530.0
+                ],
+                [
+                  83.0,
+                  530.0
+                ]
+              ],
+              "group_id": 0
+            }
+          ],
+          "width": 1224
+        },
+        "resources": {}
+      }
+    ],
+    "processorId": "paddle.paddleocr-vl-1.6",
+    "providerVersion": "3.7.0"
+  },
+  "mapperProof": {
+    "alignedPageCount": 4,
+    "blockKinds": {
+      "Text": 4
+    },
+    "canonicalJsonBytes": 9082,
+    "canonicalJsonSha256": "9e5a72dbf3573e933162ce6c67de8f2fc43c01c3b132d3b8c7385383ed898486",
+    "durationMilliseconds": 11565.0458,
+    "elementCount": 4,
+    "expectedPages": 4,
+    "markdownCharacters": 186,
+    "operation": "documentParsing",
+    "pageCount": 4,
+    "polygonVertexCount": 16,
+    "processorId": "paddle.paddleocr-vl-1.6",
+    "progress": [
+      {
+        "accuracy": "Measured",
+        "completedUnits": 0,
+        "elapsedMilliseconds": 0.66,
+        "estimatedRemainingMilliseconds": null,
+        "stage": "Uploading",
+        "totalUnits": 1639,
+        "unit": "Bytes"
+      },
+      {
+        "accuracy": "Measured",
+        "completedUnits": 1639,
+        "elapsedMilliseconds": 12.3118,
+        "estimatedRemainingMilliseconds": null,
+        "stage": "Uploading",
+        "totalUnits": 1639,
+        "unit": "Bytes"
+      },
+      {
+        "accuracy": "Indeterminate",
+        "completedUnits": null,
+        "elapsedMilliseconds": 17.2153,
+        "estimatedRemainingMilliseconds": null,
+        "stage": "Queued",
+        "totalUnits": null,
+        "unit": null
+      },
+      {
+        "accuracy": "Measured",
+        "completedUnits": 0,
+        "elapsedMilliseconds": 25.3216,
+        "estimatedRemainingMilliseconds": null,
+        "stage": "Analyzing",
+        "totalUnits": 4,
+        "unit": "Pages"
+      },
+      {
+        "accuracy": "Measured",
+        "completedUnits": 0,
+        "elapsedMilliseconds": 1875.7286,
+        "estimatedRemainingMilliseconds": null,
+        "stage": "Analyzing",
+        "totalUnits": 4,
+        "unit": "Pages"
+      },
+      {
+        "accuracy": "Measured",
+        "completedUnits": 0,
+        "elapsedMilliseconds": 2615.882,
+        "estimatedRemainingMilliseconds": null,
+        "stage": "Analyzing",
+        "totalUnits": 4,
+        "unit": "Pages"
+      },
+      {
+        "accuracy": "Measured",
+        "completedUnits": 0,
+        "elapsedMilliseconds": 2881.0858,
+        "estimatedRemainingMilliseconds": null,
+        "stage": "Analyzing",
+        "totalUnits": 4,
+        "unit": "Pages"
+      },
+      {
+        "accuracy": "Measured",
+        "completedUnits": 0,
+        "elapsedMilliseconds": 4939.912,
+        "estimatedRemainingMilliseconds": null,
+        "stage": "Analyzing",
+        "totalUnits": 4,
+        "unit": "Pages"
+      },
+      {
+        "accuracy": "Measured",
+        "completedUnits": 0,
+        "elapsedMilliseconds": 5194.7748,
+        "estimatedRemainingMilliseconds": null,
+        "stage": "Analyzing",
+        "totalUnits": 4,
+        "unit": "Pages"
+      },
+      {
+        "accuracy": "Measured",
+        "completedUnits": 0,
+        "elapsedMilliseconds": 5457.442,
+        "estimatedRemainingMilliseconds": null,
+        "stage": "Analyzing",
+        "totalUnits": 4,
+        "unit": "Pages"
+      },
+      {
+        "accuracy": "Measured",
+        "completedUnits": 0,
+        "elapsedMilliseconds": 5710.0024,
+        "estimatedRemainingMilliseconds": null,
+        "stage": "Analyzing",
+        "totalUnits": 4,
+        "unit": "Pages"
+      },
+      {
+        "accuracy": "Measured",
+        "completedUnits": 0,
+        "elapsedMilliseconds": 5974.3258,
+        "estimatedRemainingMilliseconds": null,
+        "stage": "Analyzing",
+        "totalUnits": 4,
+        "unit": "Pages"
+      },
+      {
+        "accuracy": "Measured",
+        "completedUnits": 0,
+        "elapsedMilliseconds": 6236.3628,
+        "estimatedRemainingMilliseconds": null,
+        "stage": "Analyzing",
+        "totalUnits": 4,
+        "unit": "Pages"
+      },
+      {
+        "accuracy": "Measured",
+        "completedUnits": 0,
+        "elapsedMilliseconds": 6498.9942,
+        "estimatedRemainingMilliseconds": null,
+        "stage": "Analyzing",
+        "totalUnits": 4,
+        "unit": "Pages"
+      },
+      {
+        "accuracy": "Measured",
+        "completedUnits": 0,
+        "elapsedMilliseconds": 6762.1822,
+        "estimatedRemainingMilliseconds": null,
+        "stage": "Analyzing",
+        "totalUnits": 4,
+        "unit": "Pages"
+      },
+      {
+        "accuracy": "Measured",
+        "completedUnits": 0,
+        "elapsedMilliseconds": 7025.4997,
+        "estimatedRemainingMilliseconds": null,
+        "stage": "Analyzing",
+        "totalUnits": 4,
+        "unit": "Pages"
+      },
+      {
+        "accuracy": "Measured",
+        "completedUnits": 0,
+        "elapsedMilliseconds": 7288.6778,
+        "estimatedRemainingMilliseconds": null,
+        "stage": "Analyzing",
+        "totalUnits": 4,
+        "unit": "Pages"
+      },
+      {
+        "accuracy": "Measured",
+        "completedUnits": 0,
+        "elapsedMilliseconds": 7551.1227,
+        "estimatedRemainingMilliseconds": null,
+        "stage": "Analyzing",
+        "totalUnits": 4,
+        "unit": "Pages"
+      },
+      {
+        "accuracy": "Measured",
+        "completedUnits": 0,
+        "elapsedMilliseconds": 7813.774,
+        "estimatedRemainingMilliseconds": null,
+        "stage": "Analyzing",
+        "totalUnits": 4,
+        "unit": "Pages"
+      },
+      {
+        "accuracy": "Measured",
+        "completedUnits": 0,
+        "elapsedMilliseconds": 8078.9197,
+        "estimatedRemainingMilliseconds": null,
+        "stage": "Analyzing",
+        "totalUnits": 4,
+        "unit": "Pages"
+      },
+      {
+        "accuracy": "Measured",
+        "completedUnits": 0,
+        "elapsedMilliseconds": 8342.1997,
+        "estimatedRemainingMilliseconds": null,
+        "stage": "Analyzing",
+        "totalUnits": 4,
+        "unit": "Pages"
+      },
+      {
+        "accuracy": "Measured",
+        "completedUnits": 0,
+        "elapsedMilliseconds": 8605.5234,
+        "estimatedRemainingMilliseconds": null,
+        "stage": "Analyzing",
+        "totalUnits": 4,
+        "unit": "Pages"
+      },
+      {
+        "accuracy": "Measured",
+        "completedUnits": 0,
+        "elapsedMilliseconds": 8868.5353,
+        "estimatedRemainingMilliseconds": null,
+        "stage": "Analyzing",
+        "totalUnits": 4,
+        "unit": "Pages"
+      },
+      {
+        "accuracy": "Measured",
+        "completedUnits": 0,
+        "elapsedMilliseconds": 9131.2515,
+        "estimatedRemainingMilliseconds": null,
+        "stage": "Analyzing",
+        "totalUnits": 4,
+        "unit": "Pages"
+      },
+      {
+        "accuracy": "Measured",
+        "completedUnits": 0,
+        "elapsedMilliseconds": 9395.5914,
+        "estimatedRemainingMilliseconds": null,
+        "stage": "Analyzing",
+        "totalUnits": 4,
+        "unit": "Pages"
+      },
+      {
+        "accuracy": "Measured",
+        "completedUnits": 0,
+        "elapsedMilliseconds": 9660.0124,
+        "estimatedRemainingMilliseconds": null,
+        "stage": "Analyzing",
+        "totalUnits": 4,
+        "unit": "Pages"
+      },
+      {
+        "accuracy": "Measured",
+        "completedUnits": 0,
+        "elapsedMilliseconds": 9924.5168,
+        "estimatedRemainingMilliseconds": null,
+        "stage": "Analyzing",
+        "totalUnits": 4,
+        "unit": "Pages"
+      },
+      {
+        "accuracy": "Measured",
+        "completedUnits": 0,
+        "elapsedMilliseconds": 10190.3748,
+        "estimatedRemainingMilliseconds": null,
+        "stage": "Analyzing",
+        "totalUnits": 4,
+        "unit": "Pages"
+      },
+      {
+        "accuracy": "Measured",
+        "completedUnits": 0,
+        "elapsedMilliseconds": 10456.1655,
+        "estimatedRemainingMilliseconds": null,
+        "stage": "Analyzing",
+        "totalUnits": 4,
+        "unit": "Pages"
+      },
+      {
+        "accuracy": "Measured",
+        "completedUnits": 0,
+        "elapsedMilliseconds": 10717.6213,
+        "estimatedRemainingMilliseconds": null,
+        "stage": "Analyzing",
+        "totalUnits": 4,
+        "unit": "Pages"
+      },
+      {
+        "accuracy": "Measured",
+        "completedUnits": 0,
+        "elapsedMilliseconds": 10983.1552,
+        "estimatedRemainingMilliseconds": null,
+        "stage": "Analyzing",
+        "totalUnits": 4,
+        "unit": "Pages"
+      },
+      {
+        "accuracy": "Measured",
+        "completedUnits": 2,
+        "elapsedMilliseconds": 11247.485,
+        "estimatedRemainingMilliseconds": 11232.8331,
+        "stage": "Analyzing",
+        "totalUnits": 4,
+        "unit": "Pages"
+      },
+      {
+        "accuracy": "Indeterminate",
+        "completedUnits": null,
+        "elapsedMilliseconds": 11509.8479,
+        "estimatedRemainingMilliseconds": null,
+        "stage": "Finalizing",
+        "totalUnits": null,
+        "unit": null
+      }
+    ],
+    "providerVersion": "3.7.0",
+    "reportedConfidenceCount": 0,
+    "resourceBytes": 651914,
+    "resourceCount": 8,
+    "schemaVersion": 1
+  },
+  "processorId": "paddle.paddleocr-vl-1.6",
+  "provenance": {
+    "capturedAtUtc": "2026-08-04T19:24:52.879035+00:00",
+    "gatewayCapture": {
+      "placeholderBase64": "AA==",
+      "rawResultBytes": 875713,
+      "rawResultSha256": "3e0d776b4de039cd9bdee3c1bf5c9076319378db62e53d244f234affed3aeb8d",
+      "redactedInputPathCount": 4,
+      "sanitizedResultBytes": 13118,
+      "sanitizedResultSha256": "151718f9ad4ad8869c200d2046a34f06c06a27d79fc0b5bbc64eea289da2a7db",
+      "schemaVersion": 1
+    },
+    "input": {
+      "bytes": 1639,
+      "fileName": "ocr-smoke-4.pdf",
+      "sha256": "2f55289a94b96b60b8918e416969e866f05a89071c156162d903d210c99d30a2"
+    },
+    "mapperProofCanonicalSha256": "11d6598dd3c22263d0b600271369a41138c75489a985b6c22dd1aaf5d29b7922",
+    "mapperProofCaptureSha256": "11d6598dd3c22263d0b600271369a41138c75489a985b6c22dd1aaf5d29b7922",
+    "modelProvenanceLockSha256": "358f4e81456a5fd9407f809aecc9d430c0fc091979067c2aab53ae4293218c54",
+    "packageArtifacts": {
+      "Tairitsua.Monica.AI.OCR": {
+        "bytes": 104293,
+        "fileName": "Tairitsua.Monica.AI.OCR.0.1.0-alpha.1.nupkg",
+        "sha256": "39bcd8068773b085ef3f1af2ec90c889af4d20e6348a1ca27a5405f88aea2645"
+      },
+      "Tairitsua.Monica.AI.OCR.PaddleOCR": {
+        "bytes": 83337,
+        "fileName": "Tairitsua.Monica.AI.OCR.PaddleOCR.0.1.0-alpha.1.nupkg",
+        "sha256": "5825a34706899b441b2292b646ef246f8c36ea3f4b326aefe0488d20424d4ac9"
+      }
+    },
+    "packageVersion": "0.1.0-alpha.1"
+  },
+  "provider": {
+    "paddleOcrCommit": "b03f46425e8ff4442b268ce449e3eef758146cd4",
+    "paddleOcrVersion": "3.7.0",
+    "paddleXCommit": "e0068ce0bfe75b2992e5b38d06a0393c70f887f7",
+    "paddleXVersion": "3.7.0"
+  },
+  "schemaVersion": 1
+}

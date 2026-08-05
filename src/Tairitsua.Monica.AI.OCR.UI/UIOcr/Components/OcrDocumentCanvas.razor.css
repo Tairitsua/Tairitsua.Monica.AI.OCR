@@ -1,0 +1,159 @@
+.ocr-canvas {
+  display: grid;
+  min-width: 0;
+  min-height: 0;
+  gap: 0.75rem;
+  padding: 1rem;
+  border: 1px solid var(--mud-palette-lines-default);
+  border-radius: var(--mud-default-borderradius);
+  background: var(--mud-palette-surface);
+}
+
+.ocr-canvas__heading,
+.ocr-canvas__toolbar,
+.ocr-canvas__tool-group {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.ocr-canvas__heading,
+.ocr-canvas__toolbar {
+  justify-content: space-between;
+}
+
+.ocr-canvas__heading > div:first-child {
+  display: grid;
+  min-width: 0;
+  gap: 0.2rem;
+}
+
+.ocr-canvas__toolbar {
+  flex-wrap: wrap;
+  padding-block: 0.25rem;
+}
+
+.ocr-canvas__viewport,
+.ocr-canvas__input-preview {
+  display: grid;
+  min-width: 0;
+  min-height: 22rem;
+  max-height: min(70vh, 58rem);
+  place-items: center;
+  border: 1px solid var(--mud-palette-lines-default);
+  border-radius: var(--mud-default-borderradius);
+  background: color-mix(in srgb, var(--mud-palette-dark) 6%, var(--mud-palette-background));
+  overflow: hidden;
+}
+
+.ocr-canvas__svg {
+  display: block;
+  width: 100%;
+  height: min(70vh, 58rem);
+  min-height: 22rem;
+  cursor: default;
+  outline: none;
+  touch-action: pan-y pinch-zoom;
+}
+
+.ocr-canvas__svg.is-pannable {
+  cursor: grab;
+  touch-action: none;
+}
+
+.ocr-canvas__svg.is-pannable:active {
+  cursor: grabbing;
+}
+
+.ocr-canvas__svg:focus-visible {
+  outline: 2px solid var(--mud-palette-primary);
+  outline-offset: -2px;
+}
+
+.ocr-canvas__polygon {
+  fill: color-mix(in srgb, var(--mud-palette-primary) 12%, transparent);
+  stroke: var(--mud-palette-primary);
+  stroke-width: 2;
+  vector-effect: non-scaling-stroke;
+  cursor: pointer;
+  transition: fill 120ms ease, stroke-width 120ms ease;
+}
+
+.ocr-canvas__polygon--table,
+.ocr-canvas__polygon--keyvalue {
+  fill: color-mix(in srgb, var(--mud-palette-info) 12%, transparent);
+  stroke: var(--mud-palette-info);
+}
+
+.ocr-canvas__polygon--formula {
+  fill: color-mix(in srgb, var(--mud-palette-secondary) 12%, transparent);
+  stroke: var(--mud-palette-secondary);
+}
+
+.ocr-canvas__polygon--chart,
+.ocr-canvas__polygon--image {
+  fill: color-mix(in srgb, var(--mud-palette-success) 12%, transparent);
+  stroke: var(--mud-palette-success);
+}
+
+.ocr-canvas__polygon--seal {
+  fill: color-mix(in srgb, var(--mud-palette-warning) 12%, transparent);
+  stroke: var(--mud-palette-warning);
+}
+
+.ocr-canvas__polygon--unknown {
+  fill: color-mix(in srgb, var(--mud-palette-text-secondary) 10%, transparent);
+  stroke: var(--mud-palette-text-secondary);
+}
+
+.ocr-canvas__polygon:is(:hover, :focus-visible, .is-active, .is-pinned) {
+  fill: color-mix(in srgb, var(--mud-palette-primary) 28%, transparent);
+  stroke-width: 4;
+}
+
+.ocr-canvas__polygon.is-pinned {
+  stroke: var(--mud-palette-warning);
+}
+
+.ocr-canvas__input-preview ::deep .ocr-canvas__preview-image {
+  width: 100%;
+  max-height: min(70vh, 58rem);
+}
+
+.ocr-canvas__unavailable {
+  display: grid;
+  min-width: 0;
+  min-height: 22rem;
+  place-items: center;
+  align-content: center;
+  gap: 0.65rem;
+  padding: 1.5rem;
+  border: 1px dashed var(--mud-palette-lines-default);
+  border-radius: var(--mud-default-borderradius);
+  background: color-mix(in srgb, var(--mud-palette-primary) 3%, var(--mud-palette-surface));
+  text-align: center;
+}
+
+@media (max-width: 600px) {
+  .ocr-canvas {
+    padding: 0.75rem;
+  }
+
+  .ocr-canvas__heading,
+  .ocr-canvas__toolbar {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .ocr-canvas__viewport,
+  .ocr-canvas__input-preview,
+  .ocr-canvas__svg {
+    min-height: 18rem;
+    height: min(58vh, 36rem);
+  }
+
+  .ocr-canvas__unavailable {
+    min-height: 18rem;
+  }
+}

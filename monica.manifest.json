@@ -1,0 +1,153 @@
+{
+  "schemaVersion": 2,
+  "repositoryId": "Tairitsua.Monica.AI.OCR",
+  "solutionPath": "Tairitsua.Monica.AI.OCR.slnx",
+  "version": "0.1.0-alpha.1",
+  "authors": "Tairitsua",
+  "nugetOwner": "Tairitsua",
+  "repositoryUrl": "https://github.com/Tairitsua/Tairitsua.Monica.AI.OCR",
+  "projectUrl": "https://github.com/Tairitsua/Tairitsua.Monica.AI.OCR",
+  "supportUrl": "https://github.com/Tairitsua/Tairitsua.Monica.AI.OCR/issues",
+  "securityUrl": "https://github.com/Tairitsua/Tairitsua.Monica.AI.OCR/security/policy",
+  "source": {
+    "available": true,
+    "provider": "github",
+    "sourceLinkVersion": "10.0.102"
+  },
+  "distribution": "public",
+  "publishing": {
+    "target": "nuget.org"
+  },
+  "targetFramework": "net10.0",
+  "monicaVersion": "1.0.0-rc.6",
+  "license": {
+    "openSource": true,
+    "expression": "MIT"
+  },
+  "branding": {
+    "icon": {
+      "kind": "compatibility-mark"
+    },
+    "showOpenSourceBadge": false
+  },
+  "packages": [
+    {
+      "packageId": "Tairitsua.Monica.AI.OCR",
+      "projectPath": "src/Tairitsua.Monica.AI.OCR/Tairitsua.Monica.AI.OCR.csproj",
+      "description": "Provider-neutral text recognition and structured document parsing abstractions, progress, confidence, timing, and Facades for Monica.",
+      "capabilityTags": ["ai", "ocr", "document-parsing", "computer-vision"],
+      "packageDependencies": [],
+      "modules": [
+        {
+          "name": "Ocr",
+          "kind": "infrastructure",
+          "key": "Tairitsua.Monica.AI.OCR"
+        }
+      ]
+    },
+    {
+      "packageId": "Tairitsua.Monica.AI.OCR.PaddleOCR",
+      "projectPath": "src/Tairitsua.Monica.AI.OCR.PaddleOCR/Tairitsua.Monica.AI.OCR.PaddleOCR.csproj",
+      "description": "PaddleOCR 3.7 connectors for PP-OCRv6, PP-StructureV3, and PaddleOCR-VL-1.6 companion services.",
+      "capabilityTags": ["ai", "ocr", "document-parsing", "paddleocr", "gpu"],
+      "packageDependencies": ["Tairitsua.Monica.AI.OCR"],
+      "modules": [
+        {
+          "name": "PaddleOcrV6",
+          "kind": "provider",
+          "key": "Tairitsua.Monica.AI.OCR.PaddleOCR.PPOcrV6",
+          "dependsOn": ["Tairitsua.Monica.AI.OCR"],
+          "providerFor": "Tairitsua.Monica.AI.OCR"
+        },
+        {
+          "name": "PaddleStructureV3",
+          "kind": "provider",
+          "key": "Tairitsua.Monica.AI.OCR.PaddleOCR.PPStructureV3",
+          "dependsOn": ["Tairitsua.Monica.AI.OCR"],
+          "providerFor": "Tairitsua.Monica.AI.OCR"
+        },
+        {
+          "name": "PaddleOcrVl16",
+          "kind": "provider",
+          "key": "Tairitsua.Monica.AI.OCR.PaddleOCR.PaddleOcrVl16",
+          "dependsOn": ["Tairitsua.Monica.AI.OCR"],
+          "providerFor": "Tairitsua.Monica.AI.OCR"
+        }
+      ]
+    },
+    {
+      "packageId": "Tairitsua.Monica.AI.OCR.UI",
+      "projectPath": "src/Tairitsua.Monica.AI.OCR.UI/Tairitsua.Monica.AI.OCR.UI.csproj",
+      "description": "Localized, responsive OCR and document-parsing workbench with synchronized visual review.",
+      "capabilityTags": ["ai", "ocr", "document-parsing", "ui", "blazor", "mudblazor"],
+      "packageDependencies": ["Tairitsua.Monica.AI.OCR"],
+      "modules": [
+        {
+          "name": "OcrUI",
+          "kind": "ui",
+          "key": "Tairitsua.Monica.AI.OCR.UI",
+          "dependsOn": ["Tairitsua.Monica.AI.OCR"]
+        }
+      ]
+    }
+  ],
+  "ociImages": [
+    {
+      "id": "paddleocr-services",
+      "repository": "ghcr.io/tairitsua/monica-ai-ocr-paddleocr",
+      "companionPackageId": "Tairitsua.Monica.AI.OCR.PaddleOCR",
+      "contextPath": "containers/paddleocr",
+      "dockerfilePath": "containers/paddleocr/Dockerfile",
+      "bakeFilePath": "docker-bake.hcl",
+      "releaseGates": {
+        "cpuSmokeCommand": "python scripts/smoke_images.py --root . --accelerator cpu",
+        "nvidiaSmokeCommand": "python scripts/smoke_images.py --root . --accelerator nvidia",
+        "managedNvidiaRunnerLabels": ["self-hosted", "linux", "x64", "nvidia"]
+      },
+      "targets": [
+        {
+          "bakeTarget": "pp-ocrv6-cpu-amd64",
+          "stage": "runtime-pp-ocrv6-cpu",
+          "platform": "linux/amd64",
+          "accelerator": "cpu",
+          "tagSuffix": "pp-ocrv6-cpu-amd64"
+        },
+        {
+          "bakeTarget": "pp-ocrv6-nvidia-cu126-amd64",
+          "stage": "runtime-pp-ocrv6-nvidia-cu126",
+          "platform": "linux/amd64",
+          "accelerator": "nvidia",
+          "tagSuffix": "pp-ocrv6-nvidia-cu126-amd64"
+        },
+        {
+          "bakeTarget": "pp-structure-v3-cpu-amd64",
+          "stage": "runtime-pp-structure-v3-cpu",
+          "platform": "linux/amd64",
+          "accelerator": "cpu",
+          "tagSuffix": "pp-structure-v3-cpu-amd64"
+        },
+        {
+          "bakeTarget": "pp-structure-v3-nvidia-cu126-amd64",
+          "stage": "runtime-pp-structure-v3-nvidia-cu126",
+          "platform": "linux/amd64",
+          "accelerator": "nvidia",
+          "tagSuffix": "pp-structure-v3-nvidia-cu126-amd64"
+        },
+        {
+          "bakeTarget": "paddleocr-vl-1-6-nvidia-cu126-amd64",
+          "stage": "runtime-paddleocr-vl-1-6-nvidia-cu126",
+          "platform": "linux/amd64",
+          "accelerator": "nvidia",
+          "tagSuffix": "paddleocr-vl-1-6-nvidia-cu126-amd64"
+        },
+        {
+          "bakeTarget": "paddleocr-vl-1-6-vllm-nvidia-cu128-amd64",
+          "stage": "runtime-paddleocr-vl-1-6-vllm-nvidia-cu128",
+          "platform": "linux/amd64",
+          "accelerator": "nvidia",
+          "tagSuffix": "paddleocr-vl-1-6-vllm-nvidia-cu128-amd64"
+        }
+      ]
+    }
+  ]
+}

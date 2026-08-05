@@ -1,0 +1,10 @@
+# Direct inputs for requirements.lock. PaddleOCR's own metadata constrains
+# PaddleX to >=3.7.0,<3.8.0; the explicit equality keeps both at the audited
+# 3.7.0 release. Regenerate the hash lock with the uv command in its header.
+paddleocr[doc-parser]==3.7.0
+paddlex[ocr,genai-client,serving]==3.7.0
+networkx==3.4.2
+opt-einsum==3.3.0
+protobuf==7.35.1
+python-docx==1.2.0
+python-multipart==0.0.32

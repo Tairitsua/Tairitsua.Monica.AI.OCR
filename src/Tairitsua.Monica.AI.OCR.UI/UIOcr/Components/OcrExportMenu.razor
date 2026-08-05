@@ -1,0 +1,47 @@
+@inject IStringLocalizer<OcrUIResource> L
+
+@if (State.Review.Result is { Exports.Count: > 0 } result)
+{
+  <div data-testid="ocr-export-menu">
+    <MudMenu Label="@L["Exports:Title"]"
+             StartIcon="@Icons.Material.Filled.Download"
+             Variant="Variant.Outlined"
+             Color="Color.Primary">
+      @foreach (var export in result.Exports)
+      {
+        <MudMenuItem Icon="@GetExportIcon(export.Kind)"
+                     data-ocr-export="@export.Id"
+                     OnClick="@(() => ExportRequested.InvokeAsync(export.Id))"
+                     @key="@export.Id">
+          @GetExportLabel(export)
+        </MudMenuItem>
+      }
+    </MudMenu>
+  </div>
+}
+
+@code {
+  [Parameter, EditorRequired]
+  public OcrWorkbenchState State { get; set; } = null!;
+
+  [Parameter, EditorRequired]
+  public EventCallback<string> ExportRequested { get; set; }
+
+  private static string GetExportIcon(OcrExportKind kind) => kind switch
+  {
+    OcrExportKind.CanonicalJson => Icons.Material.Filled.DataObject,
+    OcrExportKind.PlainText => Icons.Material.Filled.Notes,
+    OcrExportKind.MarkdownArchive => Icons.Material.Filled.FolderZip,
+    OcrExportKind.Docx => Icons.Material.Filled.Description,
+    _ => Icons.Material.Filled.Download
+  };
+
+  private string GetExportLabel(OcrExportFile export) => export.Kind switch
+  {
+    OcrExportKind.CanonicalJson => L["Exports:CanonicalJson"],
+    OcrExportKind.PlainText => L["Exports:PlainText"],
+    OcrExportKind.MarkdownArchive => L["Exports:MarkdownArchive"],
+    OcrExportKind.Docx => L["Exports:DocxFile", export.FileName],
+    _ => L["Exports:Title"]
+  };
+}

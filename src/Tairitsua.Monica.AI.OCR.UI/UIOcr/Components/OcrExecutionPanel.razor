@@ -1,0 +1,266 @@
+@implements IDisposable
+@inject IStringLocalizer<OcrUIResource> L
+@inject ISnackbar Snackbar
+
+<section class="ocr-execution" aria-labelledby="ocr-execution-heading" data-testid="ocr-execution">
+  <MudPaper Class="ocr-execution__surface" Elevation="1">
+    <div class="ocr-execution__heading">
+      <div>
+        <MudText Typo="Typo.h6" id="ocr-execution-heading">@L["Execution:Title"]</MudText>
+        <MudText Typo="Typo.body2" Color="Color.Secondary">@L["Execution:Subtitle"]</MudText>
+      </div>
+      <div class="ocr-execution__health" aria-live="polite">
+        <MudChip T="string"
+                 Size="Size.Small"
+                 Variant="Variant.Outlined"
+                 Color="@GetHealthColor()"
+                 Icon="@GetHealthIcon()">
+          @GetHealthLabel()
+        </MudChip>
+        @if (State.ProcessorHealth is { } health)
+        {
+          <MudText Typo="Typo.caption" Color="Color.Secondary">
+            @L["Execution:HealthLatency", OcrUIFormatting.FormatDuration(health.Latency, L)]
+          </MudText>
+        }
+      </div>
+    </div>
+
+    @if (State.Activity is OcrWorkbenchActivity.Running or OcrWorkbenchActivity.Cancelling ||
+         State.Progress is not null)
+    {
+      <div class="ocr-execution__progress"
+           role="status"
+           aria-live="polite"
+           data-testid="ocr-progress"
+           data-progress-stage="@State.Progress?.Stage.ToString()"
+           data-progress-accuracy="@State.Progress?.Accuracy.ToString()">
+        <div class="ocr-execution__progress-heading">
+          <div class="ocr-execution__stage" data-testid="ocr-progress-stage">
+            <MudIcon Icon="@GetStageIcon()" Color="Color.Primary" Size="Size.Small" />
+            <MudText Typo="Typo.subtitle2">@GetStageLabel()</MudText>
+          </div>
+          @if (State.Progress is { } progress)
+          {
+            <span data-testid="ocr-progress-accuracy">
+              <MudChip T="string" Size="Size.Small" Variant="Variant.Outlined" Color="@GetAccuracyColor(progress.Accuracy)">
+                @GetAccuracyLabel(progress.Accuracy)
+              </MudChip>
+            </span>
+          }
+        </div>
+
+        @if (State.Progress is { Fraction: { } fraction } measured)
+        {
+          <MudProgressLinear Value="@(fraction * 100d)"
+                             Min="0"
+                             Max="100"
+                             Color="Color.Primary"
+                             Rounded="true" />
+          <div class="ocr-execution__progress-meta">
+            <span data-testid="ocr-progress-count">
+              <MudText Typo="Typo.caption" Color="Color.Secondary">
+                @FormatProgressCount(measured)
+              </MudText>
+            </span>
+            <MudText Typo="Typo.caption" Color="Color.Secondary">
+              @OcrUIFormatting.FormatWholePercentage(fraction)
+            </MudText>
+          </div>
+        }
+        else
+        {
+          <MudProgressLinear Indeterminate="true" Color="Color.Primary" Rounded="true" />
+        }
+
+        @if (State.Progress is { } timing)
+        {
+          <div class="ocr-execution__timing">
+            <div data-testid="ocr-progress-elapsed">
+              <OcrMetricCard Label="@L["Progress:Elapsed"]"
+                             Value="@OcrUIFormatting.FormatDuration(timing.Elapsed, L)"
+                             Icon="@Icons.Material.Filled.Timer" />
+            </div>
+            @if (timing.EstimatedRemaining is { } remaining)
+            {
+              <div data-testid="ocr-progress-eta">
+                <OcrMetricCard Label="@L["Progress:EstimatedRemaining"]"
+                               Value="@OcrUIFormatting.FormatDuration(remaining, L)"
+                               Icon="@Icons.Material.Filled.HourglassBottom" />
+              </div>
+            }
+          </div>
+        }
+      </div>
+    }
+
+    <div class="ocr-execution__actions">
+      @if (State.Activity is OcrWorkbenchActivity.Running or OcrWorkbenchActivity.Cancelling)
+      {
+        <MudButton Variant="Variant.Filled"
+                   Color="Color.Warning"
+                   data-testid="ocr-cancel"
+                   StartIcon="@Icons.Material.Filled.StopCircle"
+                   Disabled="@(State.Activity is OcrWorkbenchActivity.Cancelling || State.SelectedProcessor?.SupportsCancellation is not true)"
+                   OnClick="@State.RequestCancellation">
+          @(State.Activity is OcrWorkbenchActivity.Cancelling ? L["Actions:Cancelling"] : L["Actions:Cancel"])
+        </MudButton>
+      }
+      else
+      {
+        <MudButton Variant="Variant.Filled"
+                   Color="Color.Primary"
+                   data-testid="ocr-run"
+                   StartIcon="@GetRunIcon()"
+                   Disabled="@(!State.CanRun)"
+                   OnClick="@RunAsync">
+          @(State.Mode is OcrWorkbenchMode.Recognition ? L["Actions:Recognize"] : L["Actions:Parse"])
+        </MudButton>
+      }
+
+      <MudButton Variant="Variant.Outlined"
+                 Color="Color.Secondary"
+                 data-testid="ocr-health-check"
+                 StartIcon="@Icons.Material.Filled.MonitorHeart"
+                 Disabled="@State.IsBusy"
+                 OnClick="@CheckProcessorAsync">
+        @L["Actions:CheckProcessor"]
+      </MudButton>
+
+      <MudButton Variant="Variant.Text"
+                 Color="Color.Inherit"
+                 data-testid="ocr-clear"
+                 StartIcon="@Icons.Material.Filled.ClearAll"
+                 Disabled="@(State.IsBusy || State.Document is null && State.Review.Result is null)"
+                 OnClick="@State.Clear">
+        @L["Actions:Clear"]
+      </MudButton>
+    </div>
+  </MudPaper>
+</section>
+
+@code {
+  [Parameter, EditorRequired]
+  public OcrWorkbenchState State { get; set; } = null!;
+
+  private bool _disposed;
+
+  private async Task RunAsync()
+  {
+    var feedback = await State.RunAsync();
+    if (!_disposed)
+    {
+      ShowFeedback(feedback);
+    }
+  }
+
+  private async Task CheckProcessorAsync()
+  {
+    var feedback = await State.CheckProcessorAsync();
+    if (!_disposed)
+    {
+      ShowFeedback(feedback);
+    }
+  }
+
+  private void ShowFeedback(OcrWorkbenchFeedback feedback)
+  {
+    var message = OcrUIFormatting.ResolveFeedback(feedback, L);
+    if (message.Length > 0)
+    {
+      Snackbar.Add(message, OcrUIFormatting.GetFeedbackSeverity(feedback.Kind));
+    }
+  }
+
+  private string GetRunIcon() => State.Mode is OcrWorkbenchMode.Recognition
+    ? Icons.Material.Filled.DocumentScanner
+    : Icons.Material.Filled.AccountTree;
+
+  private string GetStageIcon() => State.Progress?.Stage switch
+  {
+    OcrWorkbenchProgressStage.Uploading => Icons.Material.Filled.CloudUpload,
+    OcrWorkbenchProgressStage.Queued => Icons.Material.Filled.Schedule,
+    OcrWorkbenchProgressStage.Analyzing => Icons.Material.Filled.AutoAwesome,
+    OcrWorkbenchProgressStage.Finalizing => Icons.Material.Filled.FactCheck,
+    OcrWorkbenchProgressStage.Completed => Icons.Material.Filled.CheckCircle,
+    _ => Icons.Material.Filled.HourglassTop
+  };
+
+  private string GetStageLabel()
+  {
+    if (State.Activity is OcrWorkbenchActivity.Cancelling)
+    {
+      return L["Progress:Cancelling"];
+    }
+
+    return State.Progress?.Stage switch
+    {
+      OcrWorkbenchProgressStage.Uploading => L["Progress:Uploading"],
+      OcrWorkbenchProgressStage.Queued => L["Progress:Queued"],
+      OcrWorkbenchProgressStage.Analyzing => L["Progress:Analyzing"],
+      OcrWorkbenchProgressStage.Finalizing => L["Progress:Finalizing"],
+      OcrWorkbenchProgressStage.Completed => L["Progress:Completed"],
+      _ => L["Progress:Preparing"]
+    };
+  }
+
+  private string GetAccuracyLabel(OcrWorkbenchProgressAccuracy accuracy) => accuracy switch
+  {
+    OcrWorkbenchProgressAccuracy.Measured => L["Progress:Measured"],
+    OcrWorkbenchProgressAccuracy.Estimated => L["Progress:Estimated"],
+    _ => L["Progress:Indeterminate"]
+  };
+
+  private static Color GetAccuracyColor(OcrWorkbenchProgressAccuracy accuracy) => accuracy switch
+  {
+    OcrWorkbenchProgressAccuracy.Measured => Color.Success,
+    OcrWorkbenchProgressAccuracy.Estimated => Color.Warning,
+    _ => Color.Default
+  };
+
+  private string FormatProgressCount(OcrWorkbenchProgress progress)
+  {
+    if (progress.CompletedUnits is not { } completed || progress.TotalUnits is not { } total)
+    {
+      return L["Progress:Working"];
+    }
+
+    return progress.Unit switch
+    {
+      "Bytes" => L["Progress:Bytes", OcrUIFormatting.FormatBytes(completed), OcrUIFormatting.FormatBytes(total)],
+      "Blocks" => L["Progress:Blocks", completed, total],
+      _ => L["Progress:Pages", completed, total]
+    };
+  }
+
+  private string GetHealthLabel()
+  {
+    if (State.Activity is OcrWorkbenchActivity.CheckingProcessor)
+    {
+      return L["Health:Checking"];
+    }
+
+    return State.ProcessorHealth switch
+    {
+      { IsAvailable: true } => L["Health:Available"],
+      { IsAvailable: false } => L["Health:Unavailable"],
+      _ => L["Health:Unknown"]
+    };
+  }
+
+  private Color GetHealthColor() => State.ProcessorHealth switch
+  {
+    { IsAvailable: true } => Color.Success,
+    { IsAvailable: false } => Color.Error,
+    _ => Color.Default
+  };
+
+  private string GetHealthIcon() => State.ProcessorHealth switch
+  {
+    { IsAvailable: true } => Icons.Material.Filled.CheckCircle,
+    { IsAvailable: false } => Icons.Material.Filled.Error,
+    _ => Icons.Material.Filled.HelpOutline
+  };
+
+  public void Dispose() => _disposed = true;
+}

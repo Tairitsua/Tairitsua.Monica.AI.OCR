@@ -1,0 +1,95 @@
+name: monica-ai-ocr
+
+x-hardened-runtime: &hardened-runtime
+  restart: unless-stopped
+  read_only: true
+  cap_drop:
+    - ALL
+  security_opt:
+    - no-new-privileges:true
+  pids_limit: 512
+
+x-paddle-runtime: &paddle-runtime
+  <<: *hardened-runtime
+  shm_size: 1gb
+  tmpfs:
+    - /tmp:rw,noexec,nosuid,nodev,size=536870912
+    - /home/paddleocr/.cache:rw,noexec,nosuid,nodev,uid=10001,gid=10001,mode=0700,size=1073741824
+    - /home/paddleocr/.paddlex/locks:rw,noexec,nosuid,nodev,uid=10001,gid=10001,mode=0700,size=16777216
+    - /home/paddleocr/.paddlex/temp:rw,noexec,nosuid,nodev,uid=10001,gid=10001,mode=0700,size=536870912
+    - /home/paddleocr/.paddlex/func_ret:rw,noexec,nosuid,nodev,uid=10001,gid=10001,mode=0700,size=67108864
+
+x-vllm-runtime: &vllm-runtime
+  <<: *hardened-runtime
+  shm_size: 4gb
+  environment:
+    HOME: /tmp/vllm-home
+    XDG_CACHE_HOME: /tmp/vllm-cache
+  tmpfs:
+    # Triton and TorchInductor load JIT-compiled CUDA modules from their
+    # temporary caches. Keep this executable only for the isolated vLLM
+    # sidecar; the Paddle gateways retain noexec temporary filesystems.
+    - /tmp:rw,exec,nosuid,nodev,size=4294967296
+
+x-nvidia-device: &nvidia-device
+  resources:
+    reservations:
+      devices:
+        - driver: nvidia
+          count: all
+          capabilities: [gpu]
+
+services:
+  pp-ocrv6-cpu:
+    <<: *paddle-runtime
+    profiles: [ocr-cpu]
+    image: ${IMAGE_REPOSITORY:-ghcr.io/tairitsua/monica-ai-ocr-paddleocr}:${RELEASE_VERSION:-0.1.0-alpha.1}-pp-ocrv6-cpu-amd64
+    ports:
+      - "127.0.0.1:${PPOCRV6_CPU_HOST_PORT:-8080}:8080"
+
+  pp-ocrv6-nvidia:
+    <<: *paddle-runtime
+    profiles: [ocr-gpu]
+    image: ${IMAGE_REPOSITORY:-ghcr.io/tairitsua/monica-ai-ocr-paddleocr}:${RELEASE_VERSION:-0.1.0-alpha.1}-pp-ocrv6-nvidia-cu126-amd64
+    ports:
+      - "127.0.0.1:${PPOCRV6_GPU_HOST_PORT:-8081}:8080"
+    deploy: *nvidia-device
+
+  pp-structure-v3-cpu:
+    <<: *paddle-runtime
+    profiles: [structure-cpu]
+    image: ${IMAGE_REPOSITORY:-ghcr.io/tairitsua/monica-ai-ocr-paddleocr}:${RELEASE_VERSION:-0.1.0-alpha.1}-pp-structure-v3-cpu-amd64
+    ports:
+      - "127.0.0.1:${PPSTRUCTURE_CPU_HOST_PORT:-8082}:8080"
+
+  pp-structure-v3-nvidia:
+    <<: *paddle-runtime
+    profiles: [structure-gpu]
+    image: ${IMAGE_REPOSITORY:-ghcr.io/tairitsua/monica-ai-ocr-paddleocr}:${RELEASE_VERSION:-0.1.0-alpha.1}-pp-structure-v3-nvidia-cu126-amd64
+    ports:
+      - "127.0.0.1:${PPSTRUCTURE_GPU_HOST_PORT:-8083}:8080"
+    deploy: *nvidia-device
+
+  paddleocr-vl-vllm:
+    <<: *vllm-runtime
+    profiles: [vl-gpu]
+    image: ${IMAGE_REPOSITORY:-ghcr.io/tairitsua/monica-ai-ocr-paddleocr}:${RELEASE_VERSION:-0.1.0-alpha.1}-paddleocr-vl-1-6-vllm-nvidia-cu128-amd64
+    expose:
+      - "8000"
+    deploy: *nvidia-device
+
+  paddleocr-vl:
+    <<: *paddle-runtime
+    profiles: [vl-gpu]
+    image: ${IMAGE_REPOSITORY:-ghcr.io/tairitsua/monica-ai-ocr-paddleocr}:${RELEASE_VERSION:-0.1.0-alpha.1}-paddleocr-vl-1-6-nvidia-cu126-amd64
+    environment:
+      OCR_VLM_SERVER_URL: http://paddleocr-vl-vllm:8000/v1
+      OCR_VLM_MODEL_NAME: PaddleOCR-VL-1.6-0.9B
+      NO_PROXY: localhost,127.0.0.1,paddleocr-vl-vllm
+      no_proxy: localhost,127.0.0.1,paddleocr-vl-vllm
+    depends_on:
+      paddleocr-vl-vllm:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:${PADDLEOCR_VL_HOST_PORT:-8084}:8080"
+    deploy: *nvidia-device
