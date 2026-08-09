@@ -33,7 +33,7 @@ public sealed class OcrModuleCompositionTests
         scope.Resolve<OcrRecognitionFacade>().Processors.Should().ContainSingle();
         scope.Resolve<DocumentParsingFacade>().Processors.Should().ContainSingle();
         application.ModuleSnapshots.Should().ContainSingle(snapshot =>
-            snapshot.ModuleKey.Value == ModuleOcr.ModuleKeyValue);
+            snapshot.ModuleType == typeof(ModuleOcr));
     }
 
     [Fact]

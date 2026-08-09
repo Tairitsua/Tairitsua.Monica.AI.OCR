@@ -28,8 +28,8 @@ This repository publishes version `0.1.0-alpha.1` of three NuGet packages:
 | `Tairitsua.Monica.AI.OCR.PaddleOCR` | One connector package containing additive PP-OCRv6, PP-StructureV3, and PaddleOCR-VL-1.6 Monica modules |
 | `Tairitsua.Monica.AI.OCR.UI` | Localized, provider-neutral `/ai-ocr` test and review workbench |
 
-All Monica dependencies are exact NuGet references to `1.0.0-rc.6`. There is no
-local Monica source override.
+All projects consume Monica `1.0.0-rc.12` packages from NuGet. There is no local
+Monica source override.
 
 ## Workbench preview
 
@@ -91,17 +91,17 @@ using Tairitsua.Monica.AI.OCR.UI.Modules;
 
 builder.AddMonica(monica =>
 {
-    monica.AddOcr(options =>
+    var ocr = monica.AddOcr(options =>
         {
             options.MaximumInputBytes = 20 * 1024 * 1024;
             options.MaximumPageCount = 10;
-        })
-        .AddPaddleOcrV6(options =>
-            options.BaseAddress = new Uri("http://127.0.0.1:8081/"))
-        .AddPaddleStructureV3(options =>
-            options.BaseAddress = new Uri("http://127.0.0.1:8083/"))
-        .AddPaddleOcrVl16(options =>
-            options.BaseAddress = new Uri("http://127.0.0.1:8084/"));
+        });
+    ocr.UsePaddleOcrV6Provider(options =>
+        options.BaseAddress = new Uri("http://127.0.0.1:8081/"));
+    ocr.UsePaddleStructureV3Provider(options =>
+        options.BaseAddress = new Uri("http://127.0.0.1:8083/"));
+    ocr.UsePaddleOcrVl16Provider(options =>
+        options.BaseAddress = new Uri("http://127.0.0.1:8084/"));
 
     monica.AddOcrUI();
     monica.AddUIShell()
@@ -110,7 +110,7 @@ builder.AddMonica(monica =>
 ```
 
 The explicit addresses above match the GPU-only Compose profiles. The
-`.AddPaddleOcrProcessors()` convenience method retains the package defaults on
+`.UsePaddleOcrProviders()` convenience method retains the package defaults on
 ports 8080/8082/8084 for CPU-first or mixed local deployments.
 
 ### Input and result limits
@@ -205,7 +205,7 @@ Provider authors implement the public contracts in
 `IOcrProcessor`; a recognition provider also implements `IOcrRecognizer`, and a
 structured document provider implements `IDocumentParser`. A single provider
 may implement both capability interfaces. Register the implementation through
-`ModuleOcrGuide.AddProcessor<TProcessor>()`.
+`ModuleRegistration<ModuleOcr, ModuleOcrOption>.AddProcessor<TProcessor>()`.
 
 When another Monica module integrates with OCR, it consumes
 `IOcrRecognitionService` or `IDocumentParsingService` plus the data types from

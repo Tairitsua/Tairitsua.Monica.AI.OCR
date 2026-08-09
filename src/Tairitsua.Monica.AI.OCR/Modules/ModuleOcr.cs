@@ -4,8 +4,6 @@ using Microsoft.Extensions.Options;
 using Monica.Core;
 using Monica.Core.Modularity;
 using Monica.Core.Modularity.Abstractions;
-using Monica.Core.Modularity.Annotations;
-using Monica.Core.Modularity.Models;
 using Tairitsua.Monica.AI.OCR.Abstractions;
 using Tairitsua.Monica.AI.OCR.Facades;
 using Tairitsua.Monica.AI.OCR.Services;
@@ -14,24 +12,28 @@ using Tairitsua.Monica.AI.OCR.Services.Support;
 namespace Tairitsua.Monica.AI.OCR.Modules;
 
 /// <summary>Registers provider-neutral OCR services and presentation Facades.</summary>
-[ModuleKey("Tairitsua.Monica.AI.OCR")]
-public sealed class ModuleOcr(ModuleOcrOption option)
-    : ModuleBase<ModuleOcr, ModuleOcrOption, ModuleOcrGuide>(option)
+public sealed class ModuleOcr : MonicaModule<ModuleOcrOption>
 {
-    /// <summary>Gets the stable ecosystem module key.</summary>
-    public const string ModuleKeyValue = "Tairitsua.Monica.AI.OCR";
+    /// <inheritdoc />
+    public override void ValidateOptions(ModuleOcrOption options, string? profileName)
+    {
+        if (options.MaximumInputBytes is < 1024 or > 100 * 1024 * 1024)
+        {
+            throw new InvalidOperationException(
+                $"{nameof(ModuleOcrOption.MaximumInputBytes)} must be between 1 KiB and 100 MiB.");
+        }
+
+        if (options.MaximumPageCount is < 1 or > 1000)
+        {
+            throw new InvalidOperationException(
+                $"{nameof(ModuleOcrOption.MaximumPageCount)} must be between 1 and 1000.");
+        }
+    }
 
     /// <inheritdoc />
-    public override void ConfigureServices(IServiceCollection services)
+    public override void ConfigureServices(ModuleContext<ModuleOcrOption> context)
     {
-        services.AddOptions<ModuleOcrOption>()
-            .Validate(
-                static value => value.MaximumInputBytes is >= 1024 and <= 100 * 1024 * 1024,
-                $"{nameof(ModuleOcrOption.MaximumInputBytes)} must be between 1 KiB and 100 MiB.")
-            .Validate(
-                static value => value.MaximumPageCount is >= 1 and <= 1000,
-                $"{nameof(ModuleOcrOption.MaximumPageCount)} must be between 1 and 1000.")
-            .ValidateOnStart();
+        var services = context.Services;
         services.TryAddSingleton<IOcrProcessorCatalog, OcrProcessorCatalog>();
         services.TryAddEnumerable(
             ServiceDescriptor.Singleton<
@@ -49,33 +51,30 @@ public sealed class ModuleOcr(ModuleOcrOption option)
 /// <summary>Adds provider-neutral OCR to a Monica host.</summary>
 public static class ModuleOcrBuilderExtensions
 {
-    /// <summary>Registers OCR abstractions and returns the additive processor guide.</summary>
-    public static ModuleOcrGuide AddOcr(
+    /// <summary>Registers OCR abstractions and returns the host-bound module registration.</summary>
+    public static ModuleRegistration<ModuleOcr, ModuleOcrOption> AddOcr(
         this IMonicaBuilder builder,
         Action<ModuleOcrOption>? configure = null)
     {
         ArgumentNullException.ThrowIfNull(builder);
-        return builder.AddModule<ModuleOcr, ModuleOcrOption, ModuleOcrGuide>(configure);
+        return builder.AddModule<ModuleOcr, ModuleOcrOption>(configure);
     }
 }
 
-/// <summary>Configures additive OCR processors used by a host.</summary>
-public sealed class ModuleOcrGuide : ModuleGuide<ModuleOcr, ModuleOcrOption, ModuleOcrGuide>
+/// <summary>Adds processor implementations to a host-bound OCR registration.</summary>
+public static class ModuleOcrRegistrationExtensions
 {
     /// <summary>Registers one processor without replacing existing processors.</summary>
     /// <typeparam name="TProcessor">Concrete processor implementation.</typeparam>
-    /// <returns>The current guide.</returns>
-    public ModuleOcrGuide AddProcessor<TProcessor>()
+    /// <returns>The current OCR registration.</returns>
+    public static ModuleRegistration<ModuleOcr, ModuleOcrOption> AddProcessor<TProcessor>(
+        this ModuleRegistration<ModuleOcr, ModuleOcrOption> registration)
         where TProcessor : class, IOcrProcessor
     {
-        ConfigureServices(
-            context =>
-            {
-                context.Services.TryAddEnumerable(
-                    ServiceDescriptor.Singleton<IOcrProcessor, TProcessor>());
-            },
-            secondKey: typeof(TProcessor).FullName);
-        return this;
+        ArgumentNullException.ThrowIfNull(registration);
+        return registration.ConfigureServices(context =>
+            context.Services.TryAddEnumerable(
+                ServiceDescriptor.Singleton<IOcrProcessor, TProcessor>()));
     }
 }
 

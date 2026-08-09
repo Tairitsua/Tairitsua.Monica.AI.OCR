@@ -19,13 +19,13 @@ class InspectPackagesTests(unittest.TestCase):
 
         self.assertNotIn("MTPA027", {finding.code for finding in findings})
 
-    def test_monica_dependency_requires_exact_manifest_version(self) -> None:
-        findings = self._inspect("[0.1.0-alpha.1]", "1.0.0-rc.5")
+    def test_monica_dependency_requires_manifest_version(self) -> None:
+        findings = self._inspect("[0.1.0-alpha.1]", "[1.0.0-rc.12]")
 
         self.assertIn("MTPA029", {finding.code for finding in findings})
 
-    def test_monica_dependency_accepts_exact_manifest_version(self) -> None:
-        findings = self._inspect("[0.1.0-alpha.1]", "[1.0.0-rc.6]")
+    def test_monica_dependency_accepts_manifest_version(self) -> None:
+        findings = self._inspect("[0.1.0-alpha.1]", "1.0.0-rc.12")
 
         self.assertNotIn("MTPA029", {finding.code for finding in findings})
 
@@ -37,7 +37,7 @@ class InspectPackagesTests(unittest.TestCase):
     @staticmethod
     def _inspect(
         dependency_version: str,
-        monica_dependency_version: str | None = "[1.0.0-rc.6]",
+        monica_dependency_version: str | None = "1.0.0-rc.12",
     ) -> list[inspect_packages.Finding]:
         package_id = "Tairitsua.Monica.AI.OCR.UI"
         dependency_id = "Tairitsua.Monica.AI.OCR"
@@ -80,7 +80,7 @@ class InspectPackagesTests(unittest.TestCase):
                 package_id,
                 {dependency_id.casefold()},
                 {package_id.casefold(), dependency_id.casefold()},
-                "1.0.0-rc.6",
+                "1.0.0-rc.12",
             )
 
 

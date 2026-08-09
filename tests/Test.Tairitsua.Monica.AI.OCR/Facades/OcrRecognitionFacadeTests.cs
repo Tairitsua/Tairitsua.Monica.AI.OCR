@@ -1,9 +1,6 @@
 using System.Diagnostics.CodeAnalysis;
 using System.Text.Json;
 using AwesomeAssertions;
-using Microsoft.Extensions.DependencyInjection;
-using Microsoft.Extensions.Logging.Abstractions;
-using Microsoft.Extensions.Options;
 using Monica.Core.Results;
 using Tairitsua.Monica.AI.OCR.Abstractions;
 using Tairitsua.Monica.AI.OCR.Extensions;
@@ -263,18 +260,8 @@ public sealed class OcrRecognitionFacadeTests
 
     private static OcrRecognitionFacade CreateFacade(
         IOcrProcessor processor,
-        ModuleOcrOption? options = null)
-    {
-        var configuredOptions = options ?? new ModuleOcrOption();
-        var services = new ServiceCollection();
-        services.AddSingleton<IOcrProcessorCatalog>(new TestCatalog(processor));
-        services.AddSingleton(Options.Create(configuredOptions));
-        new ModuleOcr(configuredOptions).ConfigureServices(services);
-        var service = services
-            .BuildServiceProvider()
-            .GetRequiredService<IOcrRecognitionService>();
-        return new OcrRecognitionFacade(service, NullLogger<OcrRecognitionFacade>.Instance);
-    }
+        ModuleOcrOption? options = null) =>
+        OcrFacadeTestFactory.CreateRecognitionFacade(new TestCatalog(processor), options);
 
     private static OcrProcessorDescriptor CreateRecognitionDescriptor(OcrExecutionCapabilities execution) =>
         new(

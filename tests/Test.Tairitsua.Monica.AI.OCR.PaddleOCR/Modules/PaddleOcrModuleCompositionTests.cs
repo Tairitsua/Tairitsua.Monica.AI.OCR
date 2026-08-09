@@ -24,11 +24,11 @@ public sealed class PaddleOcrModuleCompositionTests
                 "paddle.paddleocr-vl-1.6",
                 "paddle.pp-ocrv6",
                 "paddle.pp-structure-v3");
-        application.ModuleSnapshots.Select(static snapshot => snapshot.ModuleKey.Value).Should().Contain([
-            ModuleOcr.ModuleKeyValue,
-            ModulePaddleOcrV6.ModuleKeyValue,
-            ModulePaddleStructureV3.ModuleKeyValue,
-            ModulePaddleOcrVl16.ModuleKeyValue
+        application.ModuleSnapshots.Select(static snapshot => snapshot.ModuleType).Should().Contain([
+            typeof(ModuleOcr),
+            typeof(ModulePaddleOcrV6),
+            typeof(ModulePaddleStructureV3),
+            typeof(ModulePaddleOcrVl16)
         ]);
     }
 
@@ -42,7 +42,7 @@ public sealed class PaddleOcrModuleCompositionTests
 
         protected override void ConfigureMonica(IMonicaBuilder builder)
         {
-            builder.AddOcr().AddPaddleOcrProcessors();
+            builder.AddOcr().UsePaddleOcrProviders();
         }
     }
 }

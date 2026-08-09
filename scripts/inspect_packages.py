@@ -135,15 +135,14 @@ def inspect_archive(
             ]
             if not monica_dependencies:
                 add("MTPA028", "Package must declare at least one direct Monica dependency.")
-            exact_monica_range = f"[{expected_monica_version}]"
             for dependency in monica_dependencies:
                 dependency_id = (dependency.get("id") or "").strip()
                 dependency_version = (dependency.get("version") or "").strip()
-                if dependency_version != exact_monica_range:
+                if dependency_version != expected_monica_version:
                     add(
                         "MTPA029",
-                        f"Monica dependency '{dependency_id}' must use exact range "
-                        f"'{exact_monica_range}', found '{dependency_version}'.",
+                        f"Monica dependency '{dependency_id}' must match manifest version "
+                        f"'{expected_monica_version}', found '{dependency_version}'.",
                     )
 
         expected_name = f"{package_id}.{version}.nupkg".casefold()

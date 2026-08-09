@@ -1,37 +1,32 @@
 using Microsoft.Extensions.DependencyInjection;
 using Monica.Core.Modularity.Abstractions;
-using Monica.Core.Modularity.Annotations;
-using Monica.Core.Modularity.Models;
 using Tairitsua.Monica.AI.OCR.Modules;
 using Tairitsua.Monica.AI.OCR.PaddleOCR.Services;
 
 namespace Tairitsua.Monica.AI.OCR.PaddleOCR.Modules;
 
 /// <summary>Registers the PP-OCRv6 Medium recognition processor.</summary>
-[ModuleKey("Tairitsua.Monica.AI.OCR.PaddleOCR.PPOcrV6")]
-public sealed class ModulePaddleOcrV6(ModulePaddleOcrV6Option option)
-    : ModuleBase<ModulePaddleOcrV6, ModulePaddleOcrV6Option, ModulePaddleOcrV6Guide>(option), IModuleProvider
+public sealed class ModulePaddleOcrV6 : MonicaModule<ModulePaddleOcrV6Option>, IModuleProvider
 {
-    /// <summary>Gets the package-owned Monica module key.</summary>
-    public const string ModuleKeyValue = "Tairitsua.Monica.AI.OCR.PaddleOCR.PPOcrV6";
+    /// <inheritdoc />
+    public Type ProvidesFor => typeof(Tairitsua.Monica.AI.OCR.Modules.ModuleOcr);
 
     /// <inheritdoc />
-    public ModuleKey ProvidesFor => "Tairitsua.Monica.AI.OCR";
-
-    /// <inheritdoc />
-    public override void ClaimDependencies()
+    public override void Describe(ModuleDescriptor module)
     {
-        DependsOnModule<ModuleOcrGuide>().Register();
+        module.Require<
+            Tairitsua.Monica.AI.OCR.Modules.ModuleOcr,
+            Tairitsua.Monica.AI.OCR.Modules.ModuleOcrOption>();
     }
 
     /// <inheritdoc />
-    public override void ConfigureServices(IServiceCollection services) =>
-        PaddleModuleRegistration.Configure<ModulePaddleOcrV6Option>(services);
-}
+    public override void ValidateOptions(ModulePaddleOcrV6Option options, string? profileName) =>
+        PaddleModuleOptionValidator.Validate(options);
 
-/// <summary>Configures the PP-OCRv6 Medium module.</summary>
-public sealed class ModulePaddleOcrV6Guide
-    : ModuleGuide<ModulePaddleOcrV6, ModulePaddleOcrV6Option, ModulePaddleOcrV6Guide>;
+    /// <inheritdoc />
+    public override void ConfigureServices(ModuleContext<ModulePaddleOcrV6Option> context) =>
+        PaddleModuleRegistration.Configure(context.Services);
+}
 
 /// <summary>Controls the PP-OCRv6 companion-service connection.</summary>
 public sealed class ModulePaddleOcrV6Option : PaddleProcessorModuleOption<ModulePaddleOcrV6>
@@ -41,30 +36,27 @@ public sealed class ModulePaddleOcrV6Option : PaddleProcessorModuleOption<Module
 }
 
 /// <summary>Registers the PP-StructureV3 structured-document parser.</summary>
-[ModuleKey("Tairitsua.Monica.AI.OCR.PaddleOCR.PPStructureV3")]
-public sealed class ModulePaddleStructureV3(ModulePaddleStructureV3Option option)
-    : ModuleBase<ModulePaddleStructureV3, ModulePaddleStructureV3Option, ModulePaddleStructureV3Guide>(option), IModuleProvider
+public sealed class ModulePaddleStructureV3 : MonicaModule<ModulePaddleStructureV3Option>, IModuleProvider
 {
-    /// <summary>Gets the package-owned Monica module key.</summary>
-    public const string ModuleKeyValue = "Tairitsua.Monica.AI.OCR.PaddleOCR.PPStructureV3";
+    /// <inheritdoc />
+    public Type ProvidesFor => typeof(Tairitsua.Monica.AI.OCR.Modules.ModuleOcr);
 
     /// <inheritdoc />
-    public ModuleKey ProvidesFor => "Tairitsua.Monica.AI.OCR";
-
-    /// <inheritdoc />
-    public override void ClaimDependencies()
+    public override void Describe(ModuleDescriptor module)
     {
-        DependsOnModule<ModuleOcrGuide>().Register();
+        module.Require<
+            Tairitsua.Monica.AI.OCR.Modules.ModuleOcr,
+            Tairitsua.Monica.AI.OCR.Modules.ModuleOcrOption>();
     }
 
     /// <inheritdoc />
-    public override void ConfigureServices(IServiceCollection services) =>
-        PaddleModuleRegistration.Configure<ModulePaddleStructureV3Option>(services);
-}
+    public override void ValidateOptions(ModulePaddleStructureV3Option options, string? profileName) =>
+        PaddleModuleOptionValidator.Validate(options);
 
-/// <summary>Configures the PP-StructureV3 module.</summary>
-public sealed class ModulePaddleStructureV3Guide
-    : ModuleGuide<ModulePaddleStructureV3, ModulePaddleStructureV3Option, ModulePaddleStructureV3Guide>;
+    /// <inheritdoc />
+    public override void ConfigureServices(ModuleContext<ModulePaddleStructureV3Option> context) =>
+        PaddleModuleRegistration.Configure(context.Services);
+}
 
 /// <summary>Controls the PP-StructureV3 companion-service connection.</summary>
 public sealed class ModulePaddleStructureV3Option : PaddleProcessorModuleOption<ModulePaddleStructureV3>
@@ -74,46 +66,53 @@ public sealed class ModulePaddleStructureV3Option : PaddleProcessorModuleOption<
 }
 
 /// <summary>Registers the PaddleOCR-VL-1.6 structured-document parser.</summary>
-[ModuleKey("Tairitsua.Monica.AI.OCR.PaddleOCR.PaddleOcrVl16")]
-public sealed class ModulePaddleOcrVl16(ModulePaddleOcrVl16Option option)
-    : ModuleBase<ModulePaddleOcrVl16, ModulePaddleOcrVl16Option, ModulePaddleOcrVl16Guide>(option), IModuleProvider
+public sealed class ModulePaddleOcrVl16 : MonicaModule<ModulePaddleOcrVl16Option>, IModuleProvider
 {
-    /// <summary>Gets the package-owned Monica module key.</summary>
-    public const string ModuleKeyValue = "Tairitsua.Monica.AI.OCR.PaddleOCR.PaddleOcrVl16";
+    /// <inheritdoc />
+    public Type ProvidesFor => typeof(Tairitsua.Monica.AI.OCR.Modules.ModuleOcr);
 
     /// <inheritdoc />
-    public ModuleKey ProvidesFor => "Tairitsua.Monica.AI.OCR";
-
-    /// <inheritdoc />
-    public override void ClaimDependencies()
+    public override void Describe(ModuleDescriptor module)
     {
-        DependsOnModule<ModuleOcrGuide>().Register();
+        module.Require<
+            Tairitsua.Monica.AI.OCR.Modules.ModuleOcr,
+            Tairitsua.Monica.AI.OCR.Modules.ModuleOcrOption>();
     }
 
     /// <inheritdoc />
-    public override void ConfigureServices(IServiceCollection services)
+    public override void ValidateOptions(ModulePaddleOcrVl16Option options, string? profileName)
     {
-        PaddleModuleRegistration.Configure<ModulePaddleOcrVl16Option>(services);
-        services.AddOptions<ModulePaddleOcrVl16Option>()
-            .Validate(
-                static value => value.Temperature is null or >= 0d and <= 2d,
-                "The PaddleOCR-VL temperature must be between zero and two.")
-            .Validate(
-                static value => value.TopP is null or > 0d and <= 1d,
-                "The PaddleOCR-VL top-p value must be greater than zero and at most one.")
-            .Validate(
-                static value => value.RepetitionPenalty is null or > 0d and <= 2d,
-                "The PaddleOCR-VL repetition penalty must be greater than zero and at most two.")
-            .Validate(
-                static value => value.MaximumNewTokens is null or >= 1 and <= 8192,
-                "The PaddleOCR-VL output-token limit must be between one and 8192.")
-            .ValidateOnStart();
+        PaddleModuleOptionValidator.Validate(options);
+
+        if (options.Temperature is not null and (< 0d or > 2d))
+        {
+            throw new InvalidOperationException(
+                "The PaddleOCR-VL temperature must be between zero and two.");
+        }
+
+        if (options.TopP is not null and (<= 0d or > 1d))
+        {
+            throw new InvalidOperationException(
+                "The PaddleOCR-VL top-p value must be greater than zero and at most one.");
+        }
+
+        if (options.RepetitionPenalty is not null and (<= 0d or > 2d))
+        {
+            throw new InvalidOperationException(
+                "The PaddleOCR-VL repetition penalty must be greater than zero and at most two.");
+        }
+
+        if (options.MaximumNewTokens is not null and (< 1 or > 8192))
+        {
+            throw new InvalidOperationException(
+                "The PaddleOCR-VL output-token limit must be between one and 8192.");
+        }
     }
+
+    /// <inheritdoc />
+    public override void ConfigureServices(ModuleContext<ModulePaddleOcrVl16Option> context) =>
+        PaddleModuleRegistration.Configure(context.Services);
 }
-
-/// <summary>Configures the PaddleOCR-VL-1.6 module.</summary>
-public sealed class ModulePaddleOcrVl16Guide
-    : ModuleGuide<ModulePaddleOcrVl16, ModulePaddleOcrVl16Option, ModulePaddleOcrVl16Guide>;
 
 /// <summary>Controls the PaddleOCR-VL-1.6 companion-service connection and generation defaults.</summary>
 public sealed class ModulePaddleOcrVl16Option : PaddleProcessorModuleOption<ModulePaddleOcrVl16>
@@ -154,47 +153,51 @@ public abstract class PaddleProcessorModuleOption<TModule> : ModuleOptions<TModu
     public int MaximumResponseBytes { get; set; } = 128 * 1024 * 1024;
 }
 
-/// <summary>Adds one or all PaddleOCR processors to the provider-neutral OCR guide.</summary>
-public static class PaddleOcrGuideExtensions
+/// <summary>Selects one or all PaddleOCR providers for a host-bound OCR registration.</summary>
+public static class PaddleOcrRegistrationExtensions
 {
-    /// <summary>Adds PP-OCRv6 Medium recognition.</summary>
-    public static ModuleOcrGuide AddPaddleOcrV6(
-        this ModuleOcrGuide guide,
+    /// <summary>Selects the PP-OCRv6 Medium recognition provider.</summary>
+    public static ModuleRegistration<ModulePaddleOcrV6, ModulePaddleOcrV6Option> UsePaddleOcrV6Provider(
+        this ModuleRegistration<ModuleOcr, ModuleOcrOption> target,
         Action<ModulePaddleOcrV6Option>? configure = null)
     {
-        ArgumentNullException.ThrowIfNull(guide);
-        guide.AddModule<ModulePaddleOcrV6, ModulePaddleOcrV6Option, ModulePaddleOcrV6Guide>(configure);
-        return guide.AddProcessor<PaddleOcrV6Recognizer>();
+        ArgumentNullException.ThrowIfNull(target);
+        var provider = target.Include<ModulePaddleOcrV6, ModulePaddleOcrV6Option>(configure);
+        target.AddProcessor<PaddleOcrV6Recognizer>();
+        return provider;
     }
 
-    /// <summary>Adds PP-StructureV3 document parsing.</summary>
-    public static ModuleOcrGuide AddPaddleStructureV3(
-        this ModuleOcrGuide guide,
+    /// <summary>Selects the PP-StructureV3 document-parsing provider.</summary>
+    public static ModuleRegistration<ModulePaddleStructureV3, ModulePaddleStructureV3Option> UsePaddleStructureV3Provider(
+        this ModuleRegistration<ModuleOcr, ModuleOcrOption> target,
         Action<ModulePaddleStructureV3Option>? configure = null)
     {
-        ArgumentNullException.ThrowIfNull(guide);
-        guide.AddModule<ModulePaddleStructureV3, ModulePaddleStructureV3Option, ModulePaddleStructureV3Guide>(configure);
-        return guide.AddProcessor<PaddleStructureV3Parser>();
+        ArgumentNullException.ThrowIfNull(target);
+        var provider = target.Include<ModulePaddleStructureV3, ModulePaddleStructureV3Option>(configure);
+        target.AddProcessor<PaddleStructureV3Parser>();
+        return provider;
     }
 
-    /// <summary>Adds PaddleOCR-VL-1.6 document parsing.</summary>
-    public static ModuleOcrGuide AddPaddleOcrVl16(
-        this ModuleOcrGuide guide,
+    /// <summary>Selects the PaddleOCR-VL-1.6 document-parsing provider.</summary>
+    public static ModuleRegistration<ModulePaddleOcrVl16, ModulePaddleOcrVl16Option> UsePaddleOcrVl16Provider(
+        this ModuleRegistration<ModuleOcr, ModuleOcrOption> target,
         Action<ModulePaddleOcrVl16Option>? configure = null)
     {
-        ArgumentNullException.ThrowIfNull(guide);
-        guide.AddModule<ModulePaddleOcrVl16, ModulePaddleOcrVl16Option, ModulePaddleOcrVl16Guide>(configure);
-        return guide.AddProcessor<PaddleOcrVl16Parser>();
+        ArgumentNullException.ThrowIfNull(target);
+        var provider = target.Include<ModulePaddleOcrVl16, ModulePaddleOcrVl16Option>(configure);
+        target.AddProcessor<PaddleOcrVl16Parser>();
+        return provider;
     }
 
-    /// <summary>Adds all three PaddleOCR processors with their default endpoints.</summary>
-    public static ModuleOcrGuide AddPaddleOcrProcessors(this ModuleOcrGuide guide)
+    /// <summary>Selects all three PaddleOCR providers with their default endpoints.</summary>
+    public static ModuleRegistration<ModuleOcr, ModuleOcrOption> UsePaddleOcrProviders(
+        this ModuleRegistration<ModuleOcr, ModuleOcrOption> target)
     {
-        ArgumentNullException.ThrowIfNull(guide);
-        return guide
-            .AddPaddleOcrV6()
-            .AddPaddleStructureV3()
-            .AddPaddleOcrVl16();
+        ArgumentNullException.ThrowIfNull(target);
+        target.UsePaddleOcrV6Provider();
+        target.UsePaddleStructureV3Provider();
+        target.UsePaddleOcrVl16Provider();
+        return target;
     }
 }
 
@@ -219,31 +222,8 @@ public interface IPaddleJobClientOptions
 
 internal static class PaddleModuleRegistration
 {
-    internal static void Configure<TOptions>(IServiceCollection services)
-        where TOptions : class, IPaddleJobClientOptions
+    internal static void Configure(IServiceCollection services)
     {
-        services.AddOptions<TOptions>()
-            .Validate(
-                static value => value.BaseAddress.IsAbsoluteUri &&
-                                value.BaseAddress.Scheme is "http" or "https" &&
-                                value.BaseAddress.AbsolutePath is "" or "/",
-                "The PaddleOCR service address must be an absolute HTTP(S) root URI.")
-            .Validate(
-                static value => value.RequestTimeout >= TimeSpan.FromSeconds(1) &&
-                                value.RequestTimeout <= TimeSpan.FromMinutes(30),
-                "The PaddleOCR request timeout must be between one second and 30 minutes.")
-            .Validate(
-                static value => value.HealthCheckTimeout >= TimeSpan.FromSeconds(1) &&
-                                value.HealthCheckTimeout <= TimeSpan.FromSeconds(30),
-                "The PaddleOCR health timeout must be between one and 30 seconds.")
-            .Validate(
-                static value => value.PollInterval >= TimeSpan.FromMilliseconds(100) &&
-                                value.PollInterval <= TimeSpan.FromSeconds(5),
-                "The PaddleOCR polling interval must be between 100 milliseconds and five seconds.")
-            .Validate(
-                static value => value.MaximumResponseBytes is >= 1024 and <= 256 * 1024 * 1024,
-                "The PaddleOCR response limit must be between 1 KiB and 256 MiB.")
-            .ValidateOnStart();
         services.AddHttpClient(PaddleJobClient.HttpClientName, static client =>
         {
             client.Timeout = Timeout.InfiniteTimeSpan;
@@ -256,4 +236,45 @@ internal static class PaddleModuleRegistration
         // endpoints are fixed by the validated module BaseAddress.
         AllowAutoRedirect = false
     };
+}
+
+internal static class PaddleModuleOptionValidator
+{
+    internal static void Validate(IPaddleJobClientOptions options)
+    {
+        if (!options.BaseAddress.IsAbsoluteUri ||
+            options.BaseAddress.Scheme is not ("http" or "https") ||
+            options.BaseAddress.AbsolutePath is not ("" or "/"))
+        {
+            throw new InvalidOperationException(
+                "The PaddleOCR service address must be an absolute HTTP(S) root URI.");
+        }
+
+        if (options.RequestTimeout < TimeSpan.FromSeconds(1) ||
+            options.RequestTimeout > TimeSpan.FromMinutes(30))
+        {
+            throw new InvalidOperationException(
+                "The PaddleOCR request timeout must be between one second and 30 minutes.");
+        }
+
+        if (options.HealthCheckTimeout < TimeSpan.FromSeconds(1) ||
+            options.HealthCheckTimeout > TimeSpan.FromSeconds(30))
+        {
+            throw new InvalidOperationException(
+                "The PaddleOCR health timeout must be between one and 30 seconds.");
+        }
+
+        if (options.PollInterval < TimeSpan.FromMilliseconds(100) ||
+            options.PollInterval > TimeSpan.FromSeconds(5))
+        {
+            throw new InvalidOperationException(
+                "The PaddleOCR polling interval must be between 100 milliseconds and five seconds.");
+        }
+
+        if (options.MaximumResponseBytes is < 1024 or > 256 * 1024 * 1024)
+        {
+            throw new InvalidOperationException(
+                "The PaddleOCR response limit must be between 1 KiB and 256 MiB.");
+        }
+    }
 }

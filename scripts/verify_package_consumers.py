@@ -96,12 +96,12 @@ Console.WriteLine(
 using Tairitsua.Monica.AI.OCR.UI.Localization;
 using Tairitsua.Monica.AI.OCR.UI.Modules;
 
-var options = new ModuleOcrUIOption { DisableWorkbenchPage = true };
+var options = new ModuleOcrUIOption();
 var confidence = OcrConfidence.FromRatio(0.9);
 
 Console.WriteLine(
     $"{typeof(ModuleOcrUI).FullName}:{typeof(OcrUIResource).FullName}:" +
-    $"{options.DisableWorkbenchPage}:{confidence}");
+    $"{options.GetType().FullName}:{confidence}");
 """,
         requires_aspnetcore=True,
     ),

@@ -1,8 +1,5 @@
 using System.Diagnostics.CodeAnalysis;
 using AwesomeAssertions;
-using Microsoft.Extensions.DependencyInjection;
-using Microsoft.Extensions.Logging.Abstractions;
-using Microsoft.Extensions.Options;
 using Monica.Core.Results;
 using Tairitsua.Monica.AI.OCR.Abstractions;
 using Tairitsua.Monica.AI.OCR.Extensions;
@@ -161,18 +158,8 @@ public sealed class DocumentParsingFacadeTests
 
     private static DocumentParsingFacade CreateFacade(
         IOcrProcessor processor,
-        ModuleOcrOption? options = null)
-    {
-        var configuredOptions = options ?? new ModuleOcrOption();
-        var services = new ServiceCollection();
-        services.AddSingleton<IOcrProcessorCatalog>(new TestCatalog(processor));
-        services.AddSingleton(Options.Create(configuredOptions));
-        new ModuleOcr(configuredOptions).ConfigureServices(services);
-        var service = services
-            .BuildServiceProvider()
-            .GetRequiredService<IDocumentParsingService>();
-        return new DocumentParsingFacade(service, NullLogger<DocumentParsingFacade>.Instance);
-    }
+        ModuleOcrOption? options = null) =>
+        OcrFacadeTestFactory.CreateDocumentParsingFacade(new TestCatalog(processor), options);
 
     private static DocumentParsingPage CreatePage(int pageNumber) =>
         new(

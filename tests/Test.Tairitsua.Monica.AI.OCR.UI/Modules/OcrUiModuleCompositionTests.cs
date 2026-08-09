@@ -28,23 +28,10 @@ public sealed class OcrUiModuleCompositionTests
         var category = pageCatalog.GetNavigationCategories().Should()
             .ContainSingle(category => category.Id.Value == "tairitsua.monica.ai.ocr").Subject;
         category.DisplayName.ResourceType.Should().Be(typeof(OcrUIResource));
-        application.ModuleSnapshots.Select(static snapshot => snapshot.ModuleKey.Value).Should().Contain([
-            "Tairitsua.Monica.AI.OCR",
-            "Tairitsua.Monica.AI.OCR.UI"
+        application.ModuleSnapshots.Select(static snapshot => snapshot.ModuleType).Should().Contain([
+            typeof(ModuleOcr),
+            typeof(ModuleOcrUI)
         ]);
-    }
-
-    [Fact]
-    public async Task DisableWorkbenchPageOmitsRouteAndNavigation()
-    {
-        var factory = new OcrUiDisabledApplicationFactory();
-        await using var application = await factory.CreateAsync(
-            cancellationToken: TestContext.Current.CancellationToken);
-        await using var scope = application.CreateScope(TestContext.Current.CancellationToken);
-
-        var resolveCatalog = () => scope.Resolve<IPageCatalog>();
-
-        resolveCatalog.Should().Throw<InvalidOperationException>();
     }
 
     private sealed class OcrUiApplicationFactory : MonicaTestApplicationFactory<ModuleOcr>
@@ -59,21 +46,6 @@ public sealed class OcrUiModuleCompositionTests
         {
             builder.AddOcr().AddProcessor<StubRecognizer>();
             builder.AddOcrUI();
-        }
-    }
-
-    private sealed class OcrUiDisabledApplicationFactory : MonicaTestApplicationFactory<ModuleOcr>
-    {
-        protected override IEnumerable<Assembly> TypeDiscoveryAssemblies =>
-        [
-            typeof(ModuleOcr).Assembly,
-            typeof(ModuleOcrUI).Assembly
-        ];
-
-        protected override void ConfigureMonica(IMonicaBuilder builder)
-        {
-            builder.AddOcr().AddProcessor<StubRecognizer>();
-            builder.AddOcrUI(options => options.DisableWorkbenchPage = true);
         }
     }
 

@@ -82,7 +82,7 @@ builder.AddMonica(monica =>
         options.AppName = "Monica OCR";
     });
 
-    monica.AddOcr(options =>
+    var ocr = monica.AddOcr(options =>
         {
             options.MaximumInputBytes = ocrLimits.GetValue(
                 nameof(options.MaximumInputBytes),
@@ -90,10 +90,10 @@ builder.AddMonica(monica =>
             options.MaximumPageCount = ocrLimits.GetValue(
                 nameof(options.MaximumPageCount),
                 options.MaximumPageCount);
-        })
-        .AddPaddleOcrV6(options => options.BaseAddress = ocrV6Address)
-        .AddPaddleStructureV3(options => options.BaseAddress = structureV3Address)
-        .AddPaddleOcrVl16(options => options.BaseAddress = ocrVl16Address);
+        });
+    ocr.UsePaddleOcrV6Provider(options => options.BaseAddress = ocrV6Address);
+    ocr.UsePaddleStructureV3Provider(options => options.BaseAddress = structureV3Address);
+    ocr.UsePaddleOcrVl16Provider(options => options.BaseAddress = ocrVl16Address);
     monica.AddOcrUI();
     monica.AddUIShell()
         .AddRouteRedirect("/", "/ai-ocr");

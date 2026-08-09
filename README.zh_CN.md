@@ -28,7 +28,7 @@
 | `Tairitsua.Monica.AI.OCR.PaddleOCR` | 一个连接器包，包含可增量注册的 PP-OCRv6、PP-StructureV3 与 PaddleOCR-VL-1.6 Monica 模块 |
 | `Tairitsua.Monica.AI.OCR.UI` | Provider 无关、本地化的 `/ai-ocr` 测试与审阅工作台 |
 
-所有 Monica 依赖均严格从 NuGet 引用 `1.0.0-rc.6`，不存在本地 Monica 源码替换。
+所有项目均从 NuGet 使用 Monica `1.0.0-rc.12` 包，不存在本地 Monica 源码替换。
 
 ## 工作台预览
 
@@ -88,17 +88,17 @@ using Tairitsua.Monica.AI.OCR.UI.Modules;
 
 builder.AddMonica(monica =>
 {
-    monica.AddOcr(options =>
+    var ocr = monica.AddOcr(options =>
         {
             options.MaximumInputBytes = 20 * 1024 * 1024;
             options.MaximumPageCount = 10;
-        })
-        .AddPaddleOcrV6(options =>
-            options.BaseAddress = new Uri("http://127.0.0.1:8081/"))
-        .AddPaddleStructureV3(options =>
-            options.BaseAddress = new Uri("http://127.0.0.1:8083/"))
-        .AddPaddleOcrVl16(options =>
-            options.BaseAddress = new Uri("http://127.0.0.1:8084/"));
+        });
+    ocr.UsePaddleOcrV6Provider(options =>
+        options.BaseAddress = new Uri("http://127.0.0.1:8081/"));
+    ocr.UsePaddleStructureV3Provider(options =>
+        options.BaseAddress = new Uri("http://127.0.0.1:8083/"));
+    ocr.UsePaddleOcrVl16Provider(options =>
+        options.BaseAddress = new Uri("http://127.0.0.1:8084/"));
 
     monica.AddOcrUI();
     monica.AddUIShell()
@@ -106,7 +106,7 @@ builder.AddMonica(monica =>
 });
 ```
 
-上述显式地址对应纯 GPU Compose Profile。`.AddPaddleOcrProcessors()` 便捷方法仍
+上述显式地址对应纯 GPU Compose Profile。`.UsePaddleOcrProviders()` 便捷方法仍
 保留包的 8080/8082/8084 默认端口，适合 CPU 优先或混合的本地部署。
 
 ### 输入与结果限制
@@ -191,7 +191,9 @@ var parsed = await documentParsingService.ParseAsync(
 Provider 作者实现 `Tairitsua.Monica.AI.OCR.Abstractions` 中的公共契约。每个
 Provider 都实现 `IOcrProcessor`；文本识别 Provider 还实现 `IOcrRecognizer`，
 结构化文档 Provider 实现 `IDocumentParser`。同一个 Provider 可以同时实现两个
-能力接口。通过 `ModuleOcrGuide.AddProcessor<TProcessor>()` 注册实现。
+能力接口。通过
+`ModuleRegistration<ModuleOcr, ModuleOcrOption>.AddProcessor<TProcessor>()`
+注册实现。
 
 其他 Monica 模块集成 OCR 时，应使用 `IOcrRecognitionService` 或
 `IDocumentParsingService` 以及 `Models` 中的数据类型。`IOcrRecognizer` 与

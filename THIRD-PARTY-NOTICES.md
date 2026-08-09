@@ -10,7 +10,7 @@ The exact resolved .NET dependency graph is recorded in each checked-in
 
 | Component | Exact release | License | Source |
 | --- | --- | --- | --- |
-| Monica | `1.0.0-rc.6` | MIT | https://github.com/Tairitsua/Monica |
+| Monica | `1.0.0-rc.12` | MIT | https://github.com/Tairitsua/Monica |
 | MudBlazor and MudBlazor.Markdown | `9.0.0`, transitively supplied by Monica.UI | MIT | https://github.com/MudBlazor/MudBlazor |
 
 ## Companion OCI images

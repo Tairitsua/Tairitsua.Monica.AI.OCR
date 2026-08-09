@@ -27,9 +27,9 @@ def _write_package_only_assets(
         }
         for index, package_id in enumerate(PACKAGE_IDS)
     }
-    libraries["Monica.Core/1.0.0-rc.6"] = {
+    libraries["Monica.Core/1.0.0-rc.12"] = {
         "type": "package",
-        "path": "monica.core/1.0.0-rc.6",
+        "path": "monica.core/1.0.0-rc.12",
     }
     obj = host / "obj"
     obj.mkdir()

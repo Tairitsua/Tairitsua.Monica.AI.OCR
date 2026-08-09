@@ -26,22 +26,22 @@
       },
       "Monica.Testing": {
         "type": "Direct",
-        "requested": "[1.0.0-rc.6, 1.0.0-rc.6]",
-        "resolved": "1.0.0-rc.6",
-        "contentHash": "2viyw9OgKTMaB1ZNkPBLGU5AuMPDvPvFPkMqlAnK02seUYOdZrI35do31nmY8OINdv/8R2lPQB+iHA5IKXMAhQ==",
+        "requested": "[1.0.0-rc.12, )",
+        "resolved": "1.0.0-rc.12",
+        "contentHash": "idCn1XcwGh/tbm/lOUIOWGoTuHPuy45A2meCANg40+9yMXEc34W8HPZkNvUYi9nmUk+2rMyff60MP/b6GYjszQ==",
         "dependencies": {
           "AwesomeAssertions": "9.4.0",
           "Microsoft.AspNetCore.TestHost": "10.0.9",
           "Microsoft.EntityFrameworkCore.InMemory": "10.0.9",
           "Microsoft.EntityFrameworkCore.Sqlite": "10.0.9",
-          "Monica.Authority": "1.0.0-rc.6",
-          "Monica.Core": "1.0.0-rc.6",
-          "Monica.DependencyInjection": "1.0.0-rc.6",
-          "Monica.EventBus": "1.0.0-rc.6",
-          "Monica.JobScheduler": "1.0.0-rc.6",
-          "Monica.Repository": "1.0.0-rc.6",
-          "Monica.StateStore": "1.0.0-rc.6",
-          "Monica.WebApi": "1.0.0-rc.6",
+          "Monica.Authority": "1.0.0-rc.12",
+          "Monica.Core": "1.0.0-rc.12",
+          "Monica.DependencyInjection": "1.0.0-rc.12",
+          "Monica.EventBus": "1.0.0-rc.12",
+          "Monica.JobScheduler": "1.0.0-rc.12",
+          "Monica.Repository": "1.0.0-rc.12",
+          "Monica.StateStore": "1.0.0-rc.12",
+          "Monica.WebApi": "1.0.0-rc.12",
           "NSubstitute": "5.3.0",
           "SQLitePCLRaw.bundle_e_sqlite3": "3.0.3",
           "xunit.v3.extensibility.core": "3.2.2"
@@ -817,29 +817,29 @@
       },
       "Monica.Authority": {
         "type": "Transitive",
-        "resolved": "1.0.0-rc.6",
-        "contentHash": "1Yg1LYwxVBmLfieAf/ASwGzqPnKK3Q44XYBd7FrkgGrXEOpvvxHh4o2SbvEEgAAbansdwPmXFyixNnrQhQsMuA==",
+        "resolved": "1.0.0-rc.12",
+        "contentHash": "oDKvEUOeu8hPBA/Yjj5hDAe1WB8oo10Jvei3dayIZ3OnJBs5wesITObw2Gjd9E9YZN5Ehul5NFIhzwUM10PWGw==",
         "dependencies": {
           "Microsoft.AspNetCore.Authentication.JwtBearer": "10.0.2",
-          "Monica.Core": "1.0.0-rc.6"
+          "Monica.Core": "1.0.0-rc.12"
         }
       },
       "Monica.AutoModel": {
         "type": "Transitive",
-        "resolved": "1.0.0-rc.6",
-        "contentHash": "2+iBh6wwG3nLjq1tW/Fh0I8nL0w11QNh2quIbPRuDPDmxLstqK0I4eKUOYDTM6iyaAZURkPXKSn/T9w0rXSVBg==",
+        "resolved": "1.0.0-rc.12",
+        "contentHash": "Sk+t21xIhwrVdl6TIQZ5ym42fmIeMBhxpXpn46611m/linRRagBUD5YU6zSnUSGqcNYuPsGcJQraAzZP+VWk/Q==",
         "dependencies": {
           "Microsoft.AspNetCore.OpenApi": "10.0.2",
           "Microsoft.EntityFrameworkCore": "10.0.2",
-          "Monica.Core": "1.0.0-rc.6",
+          "Monica.Core": "1.0.0-rc.12",
           "System.Linq.Async": "7.0.0",
           "System.Linq.Dynamic.Core": "1.7.1"
         }
       },
       "Monica.Core": {
         "type": "Transitive",
-        "resolved": "1.0.0-rc.6",
-        "contentHash": "IdYwVhS7VMKnxjUMpOAOyOYWmmrg62vB7vmNUWXiZgt7DBa8t4BVZzB9JB8tjq8gbSY0BxnY3MejJ7pwQ/qhLw==",
+        "resolved": "1.0.0-rc.12",
+        "contentHash": "DKgv1rhWjjzki30ZInNyz/ts9HFfqAP7YAToLoR5HaZlINYnxrBtFFYOhUfykdMBV7ADsyHl4l+JQvLF/oBdNg==",
         "dependencies": {
           "ExpressionDebugger": "2.2.1",
           "Mapster": "7.4.0",
@@ -849,100 +849,100 @@
           "Microsoft.Extensions.DependencyModel": "10.0.2",
           "Microsoft.Extensions.Resilience": "10.2.0",
           "Microsoft.OpenApi": "2.10.0",
-          "Monica.Tool": "1.0.0-rc.6"
+          "Monica.Tool": "1.0.0-rc.12"
         }
       },
       "Monica.DependencyInjection": {
         "type": "Transitive",
-        "resolved": "1.0.0-rc.6",
-        "contentHash": "/qZkJBws+3Ax+oKE1nwEUBhx554YxgpyvhVDOikfGnV1t1kd4lHo7Xfcx8cxDdDiPYnfGt2yPkjAQayK9OGRzA==",
+        "resolved": "1.0.0-rc.12",
+        "contentHash": "MwH+HxwG6fU1LRBivkYPF8TV/dcdG/QrOAfStafwe9acnT7hzDRV58ZWJ4obKkoYceAjdcoPvp0yviUsieZNpg==",
         "dependencies": {
-          "Monica.Core": "1.0.0-rc.6"
+          "Monica.Core": "1.0.0-rc.12"
         }
       },
       "Monica.EventBus": {
         "type": "Transitive",
-        "resolved": "1.0.0-rc.6",
-        "contentHash": "J32C8jT/q7HonR8ukECUL5+wP6nJxloK4kxrgC5awsZujJvouNqv28/IiweZ6vf+sx7Cb8ASBra8Bmfx/AEa5g==",
+        "resolved": "1.0.0-rc.12",
+        "contentHash": "Hp+JPdjobGPCxvizOFBZ3ekSyp8iGgL5pDq/65DZqNA4MTx5gCYBbCcZ4mOvyf52sgr1PuMNDx2LkyHWpJ9Wqw==",
         "dependencies": {
-          "Monica.Core": "1.0.0-rc.6"
+          "Monica.Core": "1.0.0-rc.12"
         }
       },
       "Monica.JobScheduler": {
         "type": "Transitive",
-        "resolved": "1.0.0-rc.6",
-        "contentHash": "W6d9yoD5F8q3+aB7CtkBbWY7oKezR64o148rig1Nf6kfMlhsQylHmpFGfjOPfyEbNli8oGtQzx8eT1lrmIA9hg==",
+        "resolved": "1.0.0-rc.12",
+        "contentHash": "pCwnwNcVwbUOvF8txKGZFpwaivzF+QAiVbAcQm478Ec61Y7xDo5BzlOG5t7rx8UV+X7lsOimf7R4RMHGwef1vg==",
         "dependencies": {
           "Cronos": "0.11.1",
-          "Monica.Core": "1.0.0-rc.6",
-          "Monica.EventBus": "1.0.0-rc.6",
-          "Monica.ServiceDiscovery": "1.0.0-rc.6",
-          "Monica.StateStore": "1.0.0-rc.6"
+          "Monica.Core": "1.0.0-rc.12",
+          "Monica.EventBus": "1.0.0-rc.12",
+          "Monica.ServiceDiscovery": "1.0.0-rc.12",
+          "Monica.StateStore": "1.0.0-rc.12"
         }
       },
       "Monica.Repository": {
         "type": "Transitive",
-        "resolved": "1.0.0-rc.6",
-        "contentHash": "NJyNzI6f8hJOOy4dt6gLHgD69T2GLXxFwQXNE35zUwWrTw/0GMTOg2T5edn8RZrgPYiKuqNoYvMC8J3Oqv27DQ==",
+        "resolved": "1.0.0-rc.12",
+        "contentHash": "rMt1+jjNcaTxMZg+K1JNYcuehKGvnLyk/mLSzJ47K9oF9JE6VYAvIuAVYoJkCpEpkWyYOlLjWC2domAUX2D6Sg==",
         "dependencies": {
           "Microsoft.EntityFrameworkCore": "10.0.2",
           "Microsoft.EntityFrameworkCore.Abstractions": "10.0.2",
           "Microsoft.EntityFrameworkCore.Analyzers": "10.0.2",
           "Microsoft.EntityFrameworkCore.Relational": "10.0.2",
-          "Monica.Authority": "1.0.0-rc.6",
-          "Monica.Core": "1.0.0-rc.6",
-          "Monica.DependencyInjection": "1.0.0-rc.6",
-          "Monica.EventBus": "1.0.0-rc.6"
+          "Monica.Authority": "1.0.0-rc.12",
+          "Monica.Core": "1.0.0-rc.12",
+          "Monica.DependencyInjection": "1.0.0-rc.12",
+          "Monica.EventBus": "1.0.0-rc.12"
         }
       },
       "Monica.ServiceDiscovery": {
         "type": "Transitive",
-        "resolved": "1.0.0-rc.6",
-        "contentHash": "ovhyPbKTfKUk/hU+ViOkhCeO9cjC0oiXgHwgSU+y0Xxpt0J71aEE0tR6/6KgJM+hhWsWLWgfpT9CAMtXOiymMA==",
+        "resolved": "1.0.0-rc.12",
+        "contentHash": "nXkYaIjBZR9rn5X4hbHEi6ddIEZP1vcf2x0UGHePEYKMtlBPeRAL+RReyFJoleFrDu64PkpL4nJQU1PA3UxpWQ==",
         "dependencies": {
-          "Monica.Core": "1.0.0-rc.6",
-          "Monica.StateStore": "1.0.0-rc.6",
-          "Monica.UI": "1.0.0-rc.6"
+          "Monica.Core": "1.0.0-rc.12",
+          "Monica.StateStore": "1.0.0-rc.12",
+          "Monica.UI": "1.0.0-rc.12"
         }
       },
       "Monica.StateStore": {
         "type": "Transitive",
-        "resolved": "1.0.0-rc.6",
-        "contentHash": "oaurkk7VIUJMBm5krgEyuAB9ZtNszTS+YA0txAY4PHQ7h7TYbWZ4Gh/JSKgtldhO+DtiSU2UFM4WlN6r40mXig==",
+        "resolved": "1.0.0-rc.12",
+        "contentHash": "7S1TFMh1fZOxTMeGyMuTBA23YWRNUzm1cbY4tQccMoLEgegOK2c+/1iI6Cy/vO9Det6vEwhvxrF3+VNdDS266A==",
         "dependencies": {
-          "Monica.Core": "1.0.0-rc.6"
+          "Monica.Core": "1.0.0-rc.12"
         }
       },
       "Monica.Tool": {
         "type": "Transitive",
-        "resolved": "1.0.0-rc.6",
-        "contentHash": "sGxGc0dC6SvtFd+8v7Rryx53TFLTfFosvDPdr78XIhtkVLGsuBFkD3CwLI0fYTDlRsTowXz2E7aRfX7Ez+svkA==",
+        "resolved": "1.0.0-rc.12",
+        "contentHash": "91SuE+Aush/e88GPOKJ4cDxHTDKVVkZW+azN70lQYI2F7/VJ8lwLFCzIu2T8Ldnbrr3331ULmvlEiua26vExqA==",
         "dependencies": {
           "JetBrains.Annotations": "2025.2.4"
         }
       },
       "Monica.UI": {
         "type": "Transitive",
-        "resolved": "1.0.0-rc.6",
-        "contentHash": "dD380fkdvZ0wcI7abmlCr+vAXVHRUEQn7iDWQpA+/sTC9gG5LLcO/QCUlngJShakOchZm1XHVqkTstjkojisFQ==",
+        "resolved": "1.0.0-rc.12",
+        "contentHash": "EWl3Fw0tfjlWJxm95g7+nn1xBKWk2MZUYXUWSeXJYSjlb2hzguiHX+hZkUrtrZJRqaG/JlrkdEpzmXs0ughMFA==",
         "dependencies": {
-          "Monica.Core": "1.0.0-rc.6",
+          "Monica.Core": "1.0.0-rc.12",
           "MudBlazor": "9.0.0",
           "MudBlazor.Markdown": "9.0.0"
         }
       },
       "Monica.WebApi": {
         "type": "Transitive",
-        "resolved": "1.0.0-rc.6",
-        "contentHash": "IE3ph3Mv7+f8yvsviuFrx0BUFiTMc7r0RQD+8w36GtArmhtpS4jpeIwo3mAipg8RfAsliziW+FuHWlMUqm1uSQ==",
+        "resolved": "1.0.0-rc.12",
+        "contentHash": "OTQXZXvPU4ez1wQzesptcDZcRlSNA5OTvFOJ7cs48BzP1Tv8NQFFbb/UJOhJCHNCsEuO9KNtM6q9h9z9QulPhw==",
         "dependencies": {
           "Microsoft.EntityFrameworkCore.DynamicLinq": "10.7.1",
           "Microsoft.Extensions.Http": "10.0.0",
-          "Monica.Authority": "1.0.0-rc.6",
-          "Monica.AutoModel": "1.0.0-rc.6",
-          "Monica.Core": "1.0.0-rc.6",
-          "Monica.DependencyInjection": "1.0.0-rc.6",
-          "Monica.Repository": "1.0.0-rc.6",
+          "Monica.Authority": "1.0.0-rc.12",
+          "Monica.AutoModel": "1.0.0-rc.12",
+          "Monica.Core": "1.0.0-rc.12",
+          "Monica.DependencyInjection": "1.0.0-rc.12",
+          "Monica.Repository": "1.0.0-rc.12",
           "Swashbuckle.AspNetCore": "10.1.0",
           "System.Security.Cryptography.Xml": "10.0.10",
           "System.ServiceModel.Primitives": "10.0.652802"
@@ -1200,7 +1200,7 @@
       "tairitsua.monica.ai.ocr": {
         "type": "Project",
         "dependencies": {
-          "Monica.Core": "[1.0.0-rc.6, 1.0.0-rc.6]"
+          "Monica.Core": "[1.0.0-rc.12, )"
         }
       }
     }

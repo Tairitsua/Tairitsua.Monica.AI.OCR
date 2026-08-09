@@ -13,7 +13,7 @@
     <RestoreLockedMode Condition="'$(CI)' == 'true'">true</RestoreLockedMode>
 
     <Version>0.1.0-alpha.1</Version>
-    <MonicaVersion>1.0.0-rc.6</MonicaVersion>
+    <MonicaVersion>1.0.0-rc.12</MonicaVersion>
     <Authors>Tairitsua</Authors>
     <NuGetOwner>Tairitsua</NuGetOwner>
     <Company>Tairitsua</Company>
