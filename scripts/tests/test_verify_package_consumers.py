@@ -1,10 +1,12 @@
 from __future__ import annotations
 
 import json
-from pathlib import Path
+from pathlib import Path, PurePosixPath, PureWindowsPath
 import subprocess
 import tempfile
 import unittest
+from types import SimpleNamespace
+from unittest.mock import patch
 import zipfile
 
 from scripts import verify_package_consumers
@@ -28,6 +30,24 @@ def _write_package(path: Path, package_id: str, version: str = VERSION) -> None:
 
 
 class PackageConsumerVerificationTests(unittest.TestCase):
+    def test_native_windows_dotnet_preserves_native_feed_path(self) -> None:
+        native = PureWindowsPath("D:/packages/local-feed")
+        path = SimpleNamespace(resolve=lambda: native)
+        with patch.object(verify_package_consumers.os, "name", "nt"):
+            self.assertEqual(
+                verify_package_consumers._format_source_path(path, True),
+                str(native),
+            )
+
+    def test_wsl_windows_dotnet_still_converts_mounted_drive(self) -> None:
+        mounted = PurePosixPath("/mnt/d/packages/local-feed")
+        path = SimpleNamespace(resolve=lambda: mounted)
+        with patch.object(verify_package_consumers.os, "name", "posix"):
+            self.assertEqual(
+                verify_package_consumers._format_source_path(path, True),
+                "D:\\packages\\local-feed",
+            )
+
     def test_loads_exact_three_package_contract(self) -> None:
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)

@@ -10,7 +10,7 @@
 
   <ItemGroup>
     <PackageReference Include="Monica.Core" Version="$(MonicaVersion)" />
-    <PackageReference Include="Microsoft.SourceLink.GitHub" Version="10.0.102" PrivateAssets="All" />
+    <PackageReference Include="Microsoft.SourceLink.GitHub" Version="10.0.303" PrivateAssets="All" />
   </ItemGroup>
 
   <ItemGroup>

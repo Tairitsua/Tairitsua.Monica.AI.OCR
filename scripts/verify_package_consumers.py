@@ -241,7 +241,7 @@ def _is_windows_dotnet(dotnet_path: str) -> bool:
 
 def _format_source_path(path: Path, windows_dotnet: bool) -> str:
     resolved = path.resolve()
-    if not windows_dotnet:
+    if not windows_dotnet or os.name == "nt":
         return str(resolved)
     parts = resolved.parts
     if len(parts) >= 4 and parts[1] == "mnt" and len(parts[2]) == 1:

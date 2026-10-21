@@ -57,7 +57,7 @@ class ReleaseWorkflowContractTests(unittest.TestCase):
 
         self.assertEqual(
             {
-                "version": "10.0.302",
+                "version": "10.0.401",
                 "rollForward": "disable",
                 "allowPrerelease": False,
             },
