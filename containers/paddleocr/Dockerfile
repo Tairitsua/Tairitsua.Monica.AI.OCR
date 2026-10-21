@@ -12,6 +12,8 @@ ENV PIP_DISABLE_PIP_VERSION_CHECK=1 \
 
 RUN --mount=type=cache,target=/var/cache/apt,sharing=locked \
     --mount=type=cache,target=/var/lib/apt,sharing=locked \
+    sed -i 's|http://deb.debian.org/|https://deb.debian.org/|g' \
+        /etc/apt/sources.list.d/debian.sources && \
     apt-get -o Acquire::Retries=5 update && \
     apt-get -o Acquire::Retries=5 -o APT::Keep-Downloaded-Packages=true \
         install --no-install-recommends --yes \
