@@ -140,7 +140,12 @@ public abstract class PaddleProcessorModuleOption<TModule> : ModuleOptions<TModu
     /// <summary>Gets or sets the absolute companion-service root URI.</summary>
     public abstract Uri BaseAddress { get; set; }
 
-    /// <summary>Gets or sets the end-to-end job deadline.</summary>
+    /// <summary>Gets or sets the end-to-end job deadline. Defaults to 15 minutes.</summary>
+    /// <remarks>
+    /// Status and result GETs retry transport failures without an HTTP status at most twice,
+    /// after 200 and 400 milliseconds, within this same deadline. Submission, cancellation,
+    /// HTTP failures, and invalid responses are never retried by the connector.
+    /// </remarks>
     public TimeSpan RequestTimeout { get; set; } = TimeSpan.FromMinutes(15);
 
     /// <summary>Gets or sets the health-probe deadline.</summary>

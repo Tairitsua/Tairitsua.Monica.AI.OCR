@@ -3,7 +3,7 @@ variable "IMAGE_REPOSITORY" {
 }
 
 variable "RELEASE_VERSION" {
-  default = "0.1.0-alpha.1"
+  default = "0.1.0-alpha.2"
 }
 
 variable "VCS_REF" {

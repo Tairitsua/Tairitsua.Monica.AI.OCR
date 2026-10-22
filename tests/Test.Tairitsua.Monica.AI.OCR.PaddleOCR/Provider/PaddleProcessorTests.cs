@@ -61,6 +61,244 @@ public sealed class PaddleProcessorTests
     }
 
     [Theory]
+    [InlineData("status")]
+    [InlineData("result")]
+    public async Task JobReadsWhenTransportResetsShouldRetrySameJobWithoutResubmitting(string phase)
+    {
+        var uploads = 0;
+        var failedReads = 0;
+        var paths = new List<string>();
+        var handler = new DelegateHttpMessageHandler((request, _) =>
+        {
+            var path = request.RequestUri!.AbsolutePath;
+            paths.Add(path);
+            if (request.Method == HttpMethod.Post)
+            {
+                uploads++;
+                return Task.FromResult(Json(HttpStatusCode.Accepted, CreateJob));
+            }
+
+            var isResult = path.EndsWith("/result", StringComparison.Ordinal);
+            if (isResult == (phase == "result") && ++failedReads <= 2)
+                throw new HttpRequestException("Connection reset by peer");
+            return Task.FromResult(Json(HttpStatusCode.OK,
+                isResult ? RecognitionResult(1) : Status("succeeded", "completed", 1, 1)));
+        });
+
+        var result = await CreateRecognizer(new TestHttpClientFactory(handler))
+            .RecognizeAsync(new OcrRecognitionRequest(Jpeg()), cancellationToken: TestContext.Current.CancellationToken);
+
+        uploads.Should().Be(1);
+        failedReads.Should().Be(3);
+        paths.Should().OnlyContain(path => path == "/v1/jobs" || path == $"/v1/jobs/{JobId}" || path == $"/v1/jobs/{JobId}/result");
+        result.Pages[0].Regions[0].Text.Should().Be("Monica OCR");
+    }
+
+    [Theory]
+    [InlineData("status")]
+    [InlineData("result")]
+    public async Task JobReadsWhenTransportRetriesExhaustShouldStopAfterThreeAttempts(string phase)
+    {
+        var uploads = 0;
+        var failedReads = 0;
+        var handler = new DelegateHttpMessageHandler((request, _) =>
+        {
+            if (request.Method == HttpMethod.Post)
+            {
+                uploads++;
+                return Task.FromResult(Json(HttpStatusCode.Accepted, CreateJob));
+            }
+            if (request.RequestUri!.AbsolutePath.EndsWith("/result", StringComparison.Ordinal) == (phase == "result"))
+            {
+                failedReads++;
+                throw new HttpRequestException("Connection reset by peer");
+            }
+            return Task.FromResult(Json(HttpStatusCode.OK, Status("succeeded", "completed", 1, 1)));
+        });
+
+        var act = () => CreateRecognizer(new TestHttpClientFactory(handler))
+            .RecognizeAsync(new OcrRecognitionRequest(Jpeg()), cancellationToken: TestContext.Current.CancellationToken);
+
+        (await act.Should().ThrowAsync<OcrException>()).Which.ErrorCode.Should().Be(OcrErrorCode.ProcessorUnavailable);
+        uploads.Should().Be(1);
+        failedReads.Should().Be(3);
+    }
+
+    [Fact]
+    public async Task SubmissionWhenTransportResetsShouldNeverRetryUpload()
+    {
+        var attempts = 0;
+        var handler = new DelegateHttpMessageHandler((request, _) =>
+        {
+            request.Method.Should().Be(HttpMethod.Post);
+            attempts++;
+            throw new HttpRequestException("Connection reset by peer");
+        });
+        var act = () => CreateRecognizer(new TestHttpClientFactory(handler))
+            .RecognizeAsync(new OcrRecognitionRequest(Jpeg()), cancellationToken: TestContext.Current.CancellationToken);
+
+        (await act.Should().ThrowAsync<OcrException>()).Which.ErrorCode.Should().Be(OcrErrorCode.ProcessorUnavailable);
+        attempts.Should().Be(1);
+    }
+
+    [Theory]
+    [InlineData("status")]
+    [InlineData("result")]
+    public async Task JobReadBodyResetDisposesFailedResponseBeforeRetry(string phase)
+    {
+        var reads = 0;
+        var uploads = 0;
+        using var stream = new ResetReadStream();
+        var handler = new DelegateHttpMessageHandler((request, _) =>
+        {
+            if (request.Method == HttpMethod.Post)
+            {
+                uploads++;
+                return Task.FromResult(Json(HttpStatusCode.Accepted, CreateJob));
+            }
+            var isResult = request.RequestUri!.AbsolutePath.EndsWith("/result", StringComparison.Ordinal);
+            if (isResult == (phase == "result"))
+            {
+                if (++reads == 1)
+                    return Task.FromResult(new HttpResponseMessage(HttpStatusCode.OK) { Content = new StreamContent(stream) });
+                stream.WasDisposed.Should().BeTrue();
+            }
+            return Task.FromResult(Json(HttpStatusCode.OK,
+                isResult ? RecognitionResult(1) : Status("succeeded", "completed", 1, 1)));
+        });
+
+        var result = await CreateRecognizer(new TestHttpClientFactory(handler))
+            .RecognizeAsync(new OcrRecognitionRequest(Jpeg()), cancellationToken: TestContext.Current.CancellationToken);
+
+        uploads.Should().Be(1);
+        reads.Should().Be(2);
+        result.Pages[0].Regions[0].Text.Should().Be("Monica OCR");
+    }
+
+    [Theory]
+    [InlineData("status", "http-response")]
+    [InlineData("result", "http-response")]
+    [InlineData("status", "status-bearing-exception")]
+    [InlineData("result", "status-bearing-exception")]
+    [InlineData("status", "json")]
+    [InlineData("result", "json")]
+    public async Task JobReadsWhenFailureIsNotTransportShouldNotRetryAndDisposeResponse(string phase, string failure)
+    {
+        var reads = 0;
+        TrackedStringContent? content = null;
+        var handler = new DelegateHttpMessageHandler((request, _) =>
+        {
+            if (request.Method == HttpMethod.Post)
+                return Task.FromResult(Json(HttpStatusCode.Accepted, CreateJob));
+            if (request.RequestUri!.AbsolutePath.EndsWith("/result", StringComparison.Ordinal) != (phase == "result"))
+                return Task.FromResult(Json(HttpStatusCode.OK, Status("succeeded", "completed", 1, 1)));
+            reads++;
+            if (failure == "status-bearing-exception")
+                throw new HttpRequestException("HTTP failure", null, HttpStatusCode.ServiceUnavailable);
+            content = new TrackedStringContent(failure == "json" ? "not-json" : "private server error");
+            return Task.FromResult(new HttpResponseMessage(failure == "json" ? HttpStatusCode.OK : HttpStatusCode.ServiceUnavailable)
+            {
+                Content = content
+            });
+        });
+        var act = () => CreateRecognizer(new TestHttpClientFactory(handler))
+            .RecognizeAsync(new OcrRecognitionRequest(Jpeg()), cancellationToken: TestContext.Current.CancellationToken);
+
+        var error = await act.Should().ThrowAsync<OcrException>();
+        error.Which.ErrorCode.Should().Be(failure == "json" ? OcrErrorCode.InvalidProcessorResponse : OcrErrorCode.ProcessorUnavailable);
+        reads.Should().Be(1);
+        if (content is not null) content.WasDisposed.Should().BeTrue();
+    }
+
+    [Theory]
+    [InlineData("status")]
+    [InlineData("result")]
+    public async Task JobReadsWhenHttpErrorBodyResetsShouldNotRetry(string phase)
+    {
+        var reads = 0;
+        using var stream = new ResetReadStream();
+        var handler = new DelegateHttpMessageHandler((request, _) =>
+        {
+            if (request.Method == HttpMethod.Post)
+                return Task.FromResult(Json(HttpStatusCode.Accepted, CreateJob));
+            if (request.RequestUri!.AbsolutePath.EndsWith("/result", StringComparison.Ordinal) != (phase == "result"))
+                return Task.FromResult(Json(HttpStatusCode.OK, Status("succeeded", "completed", 1, 1)));
+            reads++;
+            return Task.FromResult(new HttpResponseMessage(HttpStatusCode.RequestEntityTooLarge)
+            {
+                Content = new StreamContent(stream)
+            });
+        });
+        var act = () => CreateRecognizer(new TestHttpClientFactory(handler))
+            .RecognizeAsync(new OcrRecognitionRequest(Jpeg()), cancellationToken: TestContext.Current.CancellationToken);
+
+        (await act.Should().ThrowAsync<OcrException>()).Which.ErrorCode.Should().Be(OcrErrorCode.ProcessorUnavailable);
+        reads.Should().Be(1);
+        stream.WasDisposed.Should().BeTrue();
+    }
+
+    [Fact]
+    public async Task JobReadsWhenCanceledDuringBackoffShouldStopReadsAndCancelJobOnlyOnce()
+    {
+        var firstFailure = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var reads = 0;
+        var deletes = 0;
+        var handler = new DelegateHttpMessageHandler((request, _) =>
+        {
+            if (request.Method == HttpMethod.Post)
+                return Task.FromResult(Json(HttpStatusCode.Accepted, CreateJob));
+            if (request.Method == HttpMethod.Delete)
+            {
+                deletes++;
+                throw new HttpRequestException("Cancellation transport failure");
+            }
+            reads++;
+            firstFailure.TrySetResult();
+            throw new HttpRequestException("Connection reset by peer");
+        });
+        using var cancellation = new CancellationTokenSource();
+        var execution = CreateRecognizer(new TestHttpClientFactory(handler))
+            .RecognizeAsync(new OcrRecognitionRequest(Jpeg()), cancellationToken: cancellation.Token);
+        await firstFailure.Task.WaitAsync(TimeSpan.FromSeconds(2), TestContext.Current.CancellationToken);
+        await cancellation.CancelAsync();
+        var act = async () => await execution;
+
+        await act.Should().ThrowAsync<OperationCanceledException>();
+        reads.Should().Be(1);
+        deletes.Should().Be(1);
+    }
+
+    [Fact]
+    public async Task JobReadsWhenDeadlineExpiresDuringBackoffShouldNotStartAnotherReadOrUpload()
+    {
+        var uploads = 0;
+        var reads = 0;
+        var deletes = 0;
+        var handler = new DelegateHttpMessageHandler((request, _) =>
+        {
+            if (request.Method == HttpMethod.Post)
+            {
+                uploads++;
+                return Task.FromResult(Json(HttpStatusCode.Accepted, CreateJob));
+            }
+            if (request.Method == HttpMethod.Delete)
+            {
+                deletes++;
+                return Task.FromResult(Json(HttpStatusCode.OK, "{}"));
+            }
+            reads++;
+            throw new HttpRequestException("Connection reset by peer");
+        });
+        var act = () => CreateRecognizer(new TestHttpClientFactory(handler), requestTimeout: TimeSpan.FromMilliseconds(50))
+            .RecognizeAsync(new OcrRecognitionRequest(Jpeg()), cancellationToken: TestContext.Current.CancellationToken);
+
+        (await act.Should().ThrowAsync<OcrException>()).Which.ErrorCode.Should().Be(OcrErrorCode.ProcessorTimeout);
+        uploads.Should().Be(1);
+        reads.Should().Be(1);
+        deletes.Should().Be(1);
+    }
+
+    [Theory]
     [InlineData("inputBytes", OcrLimitKind.InputBytes)]
     [InlineData("pageCount", OcrLimitKind.PageCount)]
     [InlineData("pageDimension", OcrLimitKind.PageDimension)]
@@ -811,10 +1049,12 @@ public sealed class PaddleProcessorTests
 
     private static PaddleOcrV6Recognizer CreateRecognizer(
         IHttpClientFactory factory,
-        TimeSpan? pollInterval = null) =>
+        TimeSpan? pollInterval = null,
+        TimeSpan? requestTimeout = null) =>
         new(factory, Options.Create(new ModulePaddleOcrV6Option
         {
             BaseAddress = new Uri("http://127.0.0.1:8080/"),
+            RequestTimeout = requestTimeout ?? TimeSpan.FromMinutes(15),
             PollInterval = pollInterval ?? TimeSpan.FromMilliseconds(100)
         }));
 
@@ -835,6 +1075,28 @@ public sealed class PaddleProcessorTests
             BaseAddress = new Uri("http://127.0.0.1:8084/"),
             PollInterval = pollInterval ?? TimeSpan.FromMilliseconds(100)
         }));
+
+    private sealed class ResetReadStream : MemoryStream
+    {
+        public bool WasDisposed { get; private set; }
+        public override ValueTask<int> ReadAsync(Memory<byte> buffer, CancellationToken cancellationToken = default) =>
+            ValueTask.FromException<int>(new HttpRequestException("Connection reset by peer"));
+        protected override void Dispose(bool disposing)
+        {
+            WasDisposed = true;
+            base.Dispose(disposing);
+        }
+    }
+
+    private sealed class TrackedStringContent(string text) : StringContent(text)
+    {
+        public bool WasDisposed { get; private set; }
+        protected override void Dispose(bool disposing)
+        {
+            WasDisposed = true;
+            base.Dispose(disposing);
+        }
+    }
 
     private static TestHttpClientFactory Factory(
         Func<HttpRequestMessage, CancellationToken, Task<HttpResponseMessage>> handler) =>

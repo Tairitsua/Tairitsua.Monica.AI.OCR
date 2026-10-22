@@ -20,7 +20,7 @@ visual review workbench.
 
 > Monica compatibility is self-attested by the publisher. This community package is independently maintained and is not affiliated with, endorsed by, or supported by the Monica project.
 
-This repository publishes version `0.1.0-alpha.1` of three NuGet packages:
+The three NuGet packages share version `0.1.0-alpha.2`:
 
 | Package | Purpose |
 | --- | --- |
@@ -74,8 +74,8 @@ and the [PaddleOCR-VL-1.6 description](https://www.paddleocr.ai/main/en/version3
 Install the packages required by the host:
 
 ```bash
-dotnet add package Tairitsua.Monica.AI.OCR.PaddleOCR --version 0.1.0-alpha.1
-dotnet add package Tairitsua.Monica.AI.OCR.UI --version 0.1.0-alpha.1
+dotnet add package Tairitsua.Monica.AI.OCR.PaddleOCR --version 0.1.0-alpha.2
+dotnet add package Tairitsua.Monica.AI.OCR.UI --version 0.1.0-alpha.2
 ```
 
 The provider package brings in the core abstractions transitively. Register any
@@ -251,6 +251,12 @@ GET    /v1/jobs/{id}/result  completed provider response and resources
 DELETE /v1/jobs/{id}         queued cancellation or next safe page boundary
 ```
 
+Status and result GETs retry a transport `HttpRequestException` with no HTTP
+status at most twice, after 200 ms and 400 ms. Each retry reads the same job
+within the original end-to-end deadline and honors cancellation. The connector
+does not retry uploads, cancellation requests, HTTP error responses, or invalid
+JSON/protocol results. A failed upload must not be automatically resubmitted.
+
 Remote URL inputs are forbidden. Each service runs one inference worker with a
 bounded four-job queue, accepts at most 20 MiB and ten pages, retains in-memory
 results for 15 minutes, cleans temporary files, and persists no document data.
@@ -411,7 +417,7 @@ python scripts/browser_workbench.py --root . --artifacts .tmp/browser-workbench/
 python scripts/browser_workbench.py \
   --root . \
   --package-artifacts artifacts \
-  --package-version 0.1.0-alpha.1 \
+  --package-version 0.1.0-alpha.2 \
   --artifacts .tmp/browser-workbench/packages
 ```
 

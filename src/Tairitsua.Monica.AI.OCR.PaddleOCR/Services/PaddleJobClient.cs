@@ -18,6 +18,8 @@ internal sealed class PaddleJobClient(
     internal const string HttpClientName = "Tairitsua.Monica.AI.OCR.PaddleOCR.Jobs";
     private const int MaximumHealthResponseBytes = 64 * 1024;
     private const int MaximumErrorResponseBytes = 16 * 1024;
+    private const int MAXIMUM_JOB_GET_RETRIES = 2;
+    private static readonly TimeSpan JOB_GET_RETRY_DELAY = TimeSpan.FromMilliseconds(200);
     private const string LimitErrorCode = "ocrLimitExceeded";
     private static readonly JsonSerializerOptions JsonOptions = new(JsonSerializerDefaults.Web);
 
@@ -189,15 +191,8 @@ internal sealed class PaddleJobClient(
 
         while (true)
         {
-            using var response = await Client.GetAsync(
-                CreateEndpoint($"v1/jobs/{jobId}"),
-                HttpCompletionOption.ResponseHeadersRead,
-                cancellationToken).ConfigureAwait(false);
-            await EnsureSuccessAsync(response, cancellationToken).ConfigureAwait(false);
-            var status = await ReadAsync<PaddleJobStatus>(
-                response.Content,
-                options.MaximumResponseBytes,
-                cancellationToken).ConfigureAwait(false);
+            var status = await ReadJobAsync<PaddleJobStatus>(
+                $"v1/jobs/{jobId}", cancellationToken).ConfigureAwait(false);
             ValidateStatus(
                 status,
                 jobId,
@@ -261,15 +256,8 @@ internal sealed class PaddleJobClient(
         int expectedPageCount,
         CancellationToken cancellationToken)
     {
-        using var response = await Client.GetAsync(
-            CreateEndpoint($"v1/jobs/{jobId}/result"),
-            HttpCompletionOption.ResponseHeadersRead,
-            cancellationToken).ConfigureAwait(false);
-        await EnsureSuccessAsync(response, cancellationToken).ConfigureAwait(false);
-        var result = await ReadAsync<PaddleJobResult>(
-            response.Content,
-            options.MaximumResponseBytes,
-            cancellationToken).ConfigureAwait(false);
+        var result = await ReadJobAsync<PaddleJobResult>(
+            $"v1/jobs/{jobId}/result", cancellationToken).ConfigureAwait(false);
         if (!string.Equals(result.ProcessorId, processorId, StringComparison.Ordinal) ||
             !string.Equals(result.ProviderVersion, "3.7.0", StringComparison.Ordinal) ||
             result.Pages is null ||
@@ -280,6 +268,32 @@ internal sealed class PaddleJobClient(
         }
 
         return result;
+    }
+
+    private async Task<T> ReadJobAsync<T>(string relativePath, CancellationToken cancellationToken)
+    {
+        for (var retry = 0; ; retry++)
+        {
+            var receivedHttpFailure = false;
+            try
+            {
+                using var response = await Client.GetAsync(
+                    CreateEndpoint(relativePath),
+                    HttpCompletionOption.ResponseHeadersRead,
+                    cancellationToken).ConfigureAwait(false);
+                receivedHttpFailure = !response.IsSuccessStatusCode;
+                await EnsureSuccessAsync(response, cancellationToken).ConfigureAwait(false);
+                return await ReadAsync<T>(response.Content, options.MaximumResponseBytes, cancellationToken)
+                    .ConfigureAwait(false);
+            }
+            catch (HttpRequestException exception) when (
+                !receivedHttpFailure && exception.StatusCode is null && retry < MAXIMUM_JOB_GET_RETRIES &&
+                !cancellationToken.IsCancellationRequested)
+            {
+                // Re-read the existing job only; never resubmit input or extend its deadline.
+                await Task.Delay(JOB_GET_RETRY_DELAY * (retry + 1), cancellationToken).ConfigureAwait(false);
+            }
+        }
     }
 
     private async Task TryCancelAsync(string jobId)

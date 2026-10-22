@@ -78,7 +78,7 @@ sources are the local artifact directory and NuGet.org:
 python scripts/browser_workbench.py \
   --root . \
   --package-artifacts artifacts \
-  --package-version 0.1.0-alpha.1 \
+  --package-version 0.1.0-alpha.2 \
   --artifacts .tmp/browser-workbench/packages
 ```
 

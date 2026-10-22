@@ -20,7 +20,7 @@
 > Monica 兼容性由发布者自行声明。本社区包由第三方独立维护，与 Monica 项目不
 > 存在隶属、背书或官方支持关系。
 
-本仓库发布三个版本为 `0.1.0-alpha.1` 的 NuGet 包：
+三个 NuGet 包共享版本 `0.1.0-alpha.2`：
 
 | 包 | 用途 |
 | --- | --- |
@@ -72,8 +72,8 @@ PP-OCRv6 Medium 自动覆盖 50 种输出语言。v6 的这些语言共用同一
 安装宿主需要的包：
 
 ```bash
-dotnet add package Tairitsua.Monica.AI.OCR.PaddleOCR --version 0.1.0-alpha.1
-dotnet add package Tairitsua.Monica.AI.OCR.UI --version 0.1.0-alpha.1
+dotnet add package Tairitsua.Monica.AI.OCR.PaddleOCR --version 0.1.0-alpha.2
+dotnet add package Tairitsua.Monica.AI.OCR.UI --version 0.1.0-alpha.2
 ```
 
 Provider 包会传递引用核心抽象包。宿主可以自由组合处理器；注册为增量添加，重复的
@@ -233,6 +233,10 @@ GET    /v1/jobs/{id}/result  完成后的 Provider 结果与资源
 DELETE /v1/jobs/{id}         立即取消排队任务，或在下一安全页边界取消运行任务
 ```
 
+状态和结果 GET 仅在没有 HTTP 状态码的传输 `HttpRequestException` 时，最多重试两次，
+分别等待 200 ms 和 400 ms。重试只读取同一任务，沿用原端到端截止时间并响应取消。
+连接器不重试上传、取消请求、HTTP 错误响应或无效 JSON／协议结果；失败上传不能自动重发。
+
 服务禁止远程 URL 输入。每个服务只有一个推理 Worker、容量为四的有界队列，最大
 输入 20 MiB、最多十页；结果仅在内存保留 15 分钟，临时文件会被清理，不持久化
 文档数据。
@@ -378,7 +382,7 @@ python scripts/browser_workbench.py --root . --artifacts .tmp/browser-workbench/
 python scripts/browser_workbench.py \
   --root . \
   --package-artifacts artifacts \
-  --package-version 0.1.0-alpha.1 \
+  --package-version 0.1.0-alpha.2 \
   --artifacts .tmp/browser-workbench/packages
 ```
 

@@ -43,14 +43,14 @@ services:
   pp-ocrv6-cpu:
     <<: *paddle-runtime
     profiles: [ocr-cpu]
-    image: ${IMAGE_REPOSITORY:-ghcr.io/tairitsua/monica-ai-ocr-paddleocr}:${RELEASE_VERSION:-0.1.0-alpha.1}-pp-ocrv6-cpu-amd64
+    image: ${IMAGE_REPOSITORY:-ghcr.io/tairitsua/monica-ai-ocr-paddleocr}:${RELEASE_VERSION:-0.1.0-alpha.2}-pp-ocrv6-cpu-amd64
     ports:
       - "127.0.0.1:${PPOCRV6_CPU_HOST_PORT:-8080}:8080"
 
   pp-ocrv6-nvidia:
     <<: *paddle-runtime
     profiles: [ocr-gpu]
-    image: ${IMAGE_REPOSITORY:-ghcr.io/tairitsua/monica-ai-ocr-paddleocr}:${RELEASE_VERSION:-0.1.0-alpha.1}-pp-ocrv6-nvidia-cu126-amd64
+    image: ${IMAGE_REPOSITORY:-ghcr.io/tairitsua/monica-ai-ocr-paddleocr}:${RELEASE_VERSION:-0.1.0-alpha.2}-pp-ocrv6-nvidia-cu126-amd64
     ports:
       - "127.0.0.1:${PPOCRV6_GPU_HOST_PORT:-8081}:8080"
     deploy: *nvidia-device
@@ -58,14 +58,14 @@ services:
   pp-structure-v3-cpu:
     <<: *paddle-runtime
     profiles: [structure-cpu]
-    image: ${IMAGE_REPOSITORY:-ghcr.io/tairitsua/monica-ai-ocr-paddleocr}:${RELEASE_VERSION:-0.1.0-alpha.1}-pp-structure-v3-cpu-amd64
+    image: ${IMAGE_REPOSITORY:-ghcr.io/tairitsua/monica-ai-ocr-paddleocr}:${RELEASE_VERSION:-0.1.0-alpha.2}-pp-structure-v3-cpu-amd64
     ports:
       - "127.0.0.1:${PPSTRUCTURE_CPU_HOST_PORT:-8082}:8080"
 
   pp-structure-v3-nvidia:
     <<: *paddle-runtime
     profiles: [structure-gpu]
-    image: ${IMAGE_REPOSITORY:-ghcr.io/tairitsua/monica-ai-ocr-paddleocr}:${RELEASE_VERSION:-0.1.0-alpha.1}-pp-structure-v3-nvidia-cu126-amd64
+    image: ${IMAGE_REPOSITORY:-ghcr.io/tairitsua/monica-ai-ocr-paddleocr}:${RELEASE_VERSION:-0.1.0-alpha.2}-pp-structure-v3-nvidia-cu126-amd64
     ports:
       - "127.0.0.1:${PPSTRUCTURE_GPU_HOST_PORT:-8083}:8080"
     deploy: *nvidia-device
@@ -73,7 +73,7 @@ services:
   paddleocr-vl-vllm:
     <<: *vllm-runtime
     profiles: [vl-gpu]
-    image: ${IMAGE_REPOSITORY:-ghcr.io/tairitsua/monica-ai-ocr-paddleocr}:${RELEASE_VERSION:-0.1.0-alpha.1}-paddleocr-vl-1-6-vllm-nvidia-cu128-amd64
+    image: ${IMAGE_REPOSITORY:-ghcr.io/tairitsua/monica-ai-ocr-paddleocr}:${RELEASE_VERSION:-0.1.0-alpha.2}-paddleocr-vl-1-6-vllm-nvidia-cu128-amd64
     expose:
       - "8000"
     deploy: *nvidia-device
@@ -81,7 +81,7 @@ services:
   paddleocr-vl:
     <<: *paddle-runtime
     profiles: [vl-gpu]
-    image: ${IMAGE_REPOSITORY:-ghcr.io/tairitsua/monica-ai-ocr-paddleocr}:${RELEASE_VERSION:-0.1.0-alpha.1}-paddleocr-vl-1-6-nvidia-cu126-amd64
+    image: ${IMAGE_REPOSITORY:-ghcr.io/tairitsua/monica-ai-ocr-paddleocr}:${RELEASE_VERSION:-0.1.0-alpha.2}-paddleocr-vl-1-6-nvidia-cu126-amd64
     environment:
       OCR_VLM_SERVER_URL: http://paddleocr-vl-vllm:8000/v1
       OCR_VLM_MODEL_NAME: PaddleOCR-VL-1.6-0.9B
