@@ -110,6 +110,7 @@ class ReleaseWorkflowContractTests(unittest.TestCase):
     def test_ci_runs_exact_playwright_workbench_gate(self) -> None:
         ci = self._workflow("ci.yml")
 
+        self.assertIn("runs-on: ubuntu-24.04", ci.split("dotnet-and-contracts:", 1)[1].split("cpu-image-smoke:", 1)[0])
         self.assertIn('"playwright==1.58.0"', ci)
         self.assertIn("python -m playwright install --with-deps chromium", ci)
         self.assertIn("python scripts/browser_workbench.py", ci)
