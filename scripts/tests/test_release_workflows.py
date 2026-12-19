@@ -7,6 +7,7 @@ import unittest
 
 
 ROOT = Path(__file__).resolve().parents[2]
+PACKAGE_VERSION = json.loads((ROOT / "monica.manifest.json").read_text(encoding="utf-8"))["version"]
 WORKFLOW_DIRECTORY = ROOT / ".github" / "workflows"
 ACTION_REFERENCE = re.compile(r"^\s*-\s+uses:\s+([^@\s]+)@([^\s#]+)", re.MULTILINE)
 FULL_COMMIT = re.compile(r"[0-9a-f]{40}")
@@ -113,7 +114,7 @@ class ReleaseWorkflowContractTests(unittest.TestCase):
         self.assertIn("python -m playwright install --with-deps chromium", ci)
         self.assertIn("python scripts/browser_workbench.py", ci)
         self.assertIn("--package-artifacts artifacts", ci)
-        self.assertIn("--package-version 0.1.0-alpha.1", ci)
+        self.assertIn(f"--package-version {PACKAGE_VERSION}", ci)
         self.assertIn("--artifacts .tmp/browser-workbench/ci", ci)
         self.assertLess(
             ci.index("Pack all three public packages"),
@@ -280,7 +281,7 @@ class ReleaseWorkflowContractTests(unittest.TestCase):
                 "${IMAGE_REPOSITORY:-ghcr.io/tairitsua/monica-ai-ocr-paddleocr}"
             ),
         )
-        self.assertEqual(6, compose.count("${RELEASE_VERSION:-0.1.0-alpha.1}"))
+        self.assertEqual(6, compose.count(f"${{RELEASE_VERSION:-{PACKAGE_VERSION}}}"))
 
     def test_canonical_image_smoke_executes_every_real_compose_profile(self) -> None:
         smoke = (ROOT / "scripts" / "smoke_images.py").read_text(encoding="utf-8")
