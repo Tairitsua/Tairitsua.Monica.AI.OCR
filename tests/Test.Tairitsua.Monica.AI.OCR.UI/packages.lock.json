@@ -742,7 +742,7 @@
         "dependencies": {
           "Monica.Core": "[1.0.0-rc.12, )",
           "Monica.UI": "[1.0.0-rc.12, )",
-          "Tairitsua.Monica.AI.OCR": "[0.1.0-alpha.1, )"
+          "Tairitsua.Monica.AI.OCR": "[0.1.0-alpha.2, )"
         }
       }
     }

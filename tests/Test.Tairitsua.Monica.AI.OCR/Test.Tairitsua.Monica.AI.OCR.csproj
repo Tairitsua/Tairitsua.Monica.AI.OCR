@@ -20,6 +20,7 @@
     <PackageReference Include="Microsoft.NET.Test.Sdk" Version="18.4.0" />
     <PackageReference Include="Monica.Testing" Version="$(MonicaVersion)" />
     <!-- Keep the test host cryptography dependency on the serviced .NET 10 patch. -->
+    <PackageReference Include="Microsoft.Extensions.Validation" Version="10.0.16" PrivateAssets="all" />
     <PackageReference Include="System.Security.Cryptography.Xml" Version="10.0.13" PrivateAssets="all" />
     <PackageReference Include="xunit.runner.visualstudio" Version="3.1.5">
       <PrivateAssets>all</PrivateAssets>
